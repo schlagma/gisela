@@ -1,0 +1,75 @@
+<?php
+
+use Illuminate\Support\Facades\Route;
+
+$availableLanguages = Config::get('app.available_locales');
+$lang = Request::getPreferredLanguage($availableLanguages);
+if ($lang) Config::set('app.locale', $lang);
+
+Route::group(['middleware'=>['auth']], function() {
+    Route::get('/', function() {
+        return redirect()->route('items-index');
+    })->name('home');
+
+    Route::get('/inventory/items', \App\Livewire\Inventory\Items\ItemsIndex::class)->name('items-index');
+    Route::get('/inventory/items/retired', \App\Livewire\Inventory\Items\ItemsRetired::class)->name('items-retired');
+    Route::get('/inventory/items/view/{id}', \App\Livewire\Inventory\Items\ItemsView::class)->name('items-view');
+    Route::get('/inventory/items/add', \App\Livewire\Inventory\Items\ItemsAdd::class)->name('items-add')->can('hv');
+    Route::get('/inventory/items/edit/{id}', \App\Livewire\Inventory\Items\ItemsEdit::class)->name('items-edit')->can('hv');
+
+    Route::get('/inventory/groups', \App\Livewire\Inventory\Groups\GroupsIndex::class)->name('groups-index');
+    Route::get('/inventory/groups/view/{id}', \App\Livewire\Inventory\Groups\GroupsView::class)->name('groups-view');
+    Route::get('/inventory/groups/add', \App\Livewire\Inventory\Groups\GroupsAdd::class)->name('groups-add')->can('hv');
+    Route::get('/inventory/groups/edit/{id}', \App\Livewire\Inventory\Groups\GroupsEdit::class)->name('groups-edit')->can('hv');
+
+    Route::get('/inventory/places', \App\Livewire\Inventory\Places\PlacesIndex::class)->name('places-index');
+    Route::get('/inventory/places/view/{id}', \App\Livewire\Inventory\Places\PlacesView::class)->name('places-view');
+    Route::get('/inventory/places/add', \App\Livewire\Inventory\Places\PlacesAdd::class)->name('places-add')->can('hv');
+    Route::get('/inventory/places/edit/{id}', \App\Livewire\Inventory\Places\PlacesEdit::class)->name('places-edit')->can('hv');
+
+    Route::get('/inventory/categories', \App\Livewire\Inventory\Categories\CategoriesIndex::class)->name('categories-index');
+    Route::get('/inventory/categories/add', \App\Livewire\Inventory\Categories\CategoriesAdd::class)->name('categories-add')->can('hv');
+    Route::get('/inventory/categories/edit/{id}', \App\Livewire\Inventory\Categories\CategoriesEdit::class)->name('categories-edit')->can('hv');
+
+    Route::get('/inventory/mass-actions', \App\Livewire\Inventory\MassActions::class)->name('mass-actions')->can('hv');
+    Route::get('/inventory/technical-inspection', \App\Livewire\Inventory\TechnicalInspection::class)->name('technical-inspection')->can('editor');
+    Route::get('/inventory/export', \App\Livewire\Inventory\Export::class)->name('export')->can('editor');
+
+    Route::get('/lending/my', \App\Livewire\Lending\MyApplications::class)->name('lending-my');
+    Route::get('/lending/my/past', \App\Livewire\Lending\LendingsMyPast::class)->name('lending-my-past');
+    Route::get('/lending/current', \App\Livewire\Lending\AllApplications::class)->name('lending-all')->can('editor');
+    Route::get('/lending/past', \App\Livewire\Lending\LendingsPast::class)->name('lending-past')->can('editor');
+    Route::get('/lending/new', \App\Livewire\Lending\NewApplication::class)->name('lending-new');
+    Route::get('/lending/{id}', \App\Livewire\Lending\LendingsView::class)->name('lending-view');
+    Route::get('/lending/edit/{id}', \App\Livewire\Lending\LendingsEdit::class)->name('lending-edit')->can('ab');
+
+    Route::get('/cart/add/{id}', [CartController::class, 'addToCart']);
+    Route::get('/cart/remove/{id}', [CartController::class, 'removeFromCart']);
+    Route::get('/cart/clear', [CartController::class, 'clearCart']);
+
+    Route::get('/stocktaking', \App\Livewire\Stocktaking\StocktakingIndex::class)->name('stocktaking')->can('hv');
+
+    Route::get('/legal/edit', \App\Livewire\Legal\Edit::class)->name('legal.edit')->can('admin');
+});
+
+Route::get('/imprint', \App\Livewire\Legal\Imprint::class)->name('imprint');
+Route::get('/privacy', \App\Livewire\Legal\Privacy::class)->name('privacy');
+Route::get('/accessibility', \App\Livewire\Legal\Accessibility::class)->name('accessibility');
+
+Route::get('/lending-regulations', function() {
+    return redirect(config('app.lending_regulations_url'));
+})->name('lending-regulations');
+
+Route::get('/source-code', function (){
+    return redirect(config('app.source_code_url'));
+})->name('source-code');
+
+Route::get('/documentation', function (){
+    return redirect(config('app.documentation_url'));
+})->name('documentation');
+
+Route::fallback(function() {
+    return view('errors.404');
+});
+
+require __DIR__.'/auth.php';

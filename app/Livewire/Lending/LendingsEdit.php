@@ -1,0 +1,86 @@
+<?php
+
+namespace App\Livewire\Lending;
+
+use App\Models\LendingRequest;
+use Illuminate\Support\Facades\Request;
+use Livewire\Component;
+
+class LendingsEdit extends Component
+{
+    public $id;
+    public $notFound = false;
+
+    public $projectName;
+    public $projectBegin;
+    public $projectEnd;
+    public $projectDescription;
+    public $organization;
+    public $name;
+    public $username;
+    public $address;
+    public $email;
+    public $phoneNumber;
+    public $pickup;
+    public $return;
+    public $notes;
+    public $editHistory = [];
+
+    public function mount($id)
+    {
+        $this->id = $id;
+    }
+    
+    public function render()
+    {
+        $lending = LendingRequest::where('id', $this->id)->first();
+        if (is_null($lending)) {
+            $this->notFound = true;
+        } else {
+            $this->projectName = $lending->project_name;
+            $this->projectDescription = $lending->project_description;
+            $this->projectBegin = $lending->project_begin;
+            $this->projectEnd = $lending->project_end;
+            $this->organization = $lending->organization;
+            $this->name = $lending->name;
+            $this->username = $lending->username;
+            $this->address = $lending->address;
+            $this->email = $lending->email;
+            $this->phoneNumber = $lending->phone;
+            $this->pickup = $lending->pickup;
+            $this->return = $lending->return;
+            $this->notes = $lending->notes;
+            if ($lending->edit_history) {
+                $this->editHistory = json_decode($lending->edit_history);
+            }
+        }
+        return view('livewire.lending.lendings-edit');
+    }
+
+    public function save()
+    {
+        array_push($this->editHistory, [
+            'name' => auth()->user()->name,
+            'username' => auth()->user()->username,
+            'date' => now()->format('Y-m-d H:i:s'),
+        ]);
+        LendingRequest::where('id', $this->id)->update([
+            'project_name' => $this->projectName,
+            'project_description' => $this->projectDescription,
+            'project_begin' => $this->projectBegin,
+            'project_end' => $this->projectEnd,
+            'organization' => $this->organization,
+            'name' => $this->name,
+            'username' => $this->username,
+            'address' => $this->address,
+            'email' => $this->email,
+            'phone' => $this->phoneNumber,
+            'pickup' => $this->pickup,
+            'return' => $this->return,
+            'notes' => $this->notes,
+            'edit_history' => json_encode($this->editHistory),
+        ]);
+
+        redirect()->route('lending-view', ['id' => $this->id]);
+    }
+}

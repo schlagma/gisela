@@ -1,0 +1,292 @@
+<?php
+
+namespace App\Livewire\Lending;
+
+use App\Mail\LendingReady;
+use App\Mail\LendingMessage;
+use App\Models\Group;
+use App\Models\LendingItem;
+use App\Models\LendingRequest;
+use Flux\Flux;
+use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Facades\Request;
+use Livewire\Attributes\Locked;
+use Livewire\Component;
+use Barryvdh\DomPDF\Facade\Pdf;
+
+class LendingsView extends Component
+{
+    public $id;
+    public $notFound = false;
+
+    #[Locked]
+    public $lending;
+
+    #[Locked]
+    public $items;
+
+    public $rejectReason;
+
+    public $deposit;
+
+    public $lastEdited;
+
+    public $newMessageText;
+
+    public function mount($id)
+    {
+        $this->id = $id;
+    }
+    
+    public function render()
+    {
+        // Get the group ID from the lending request
+        $groupAndUsername = LendingRequest::select('group_id', 'username')->where('id', $this->id)->first();
+        if (is_null($groupAndUsername)) {
+            abort(404);
+        }
+        $groupId = $groupAndUsername->group_id;
+
+        // Get the group roles for the current user
+        $idpGroup = Group::select('roles')->where('id', $groupId)->first();
+        $idpGroupRoles = json_decode($idpGroup->roles);
+
+        // Check if the user belongs to one of the roles that allow access for lending officers
+        $intersection = array_intersect($idpGroupRoles, json_decode(auth()->user()->groups));
+
+        // Check if the user is an admin or belongs to specific groups that allow access
+        // Return Forbidden error if not
+        if (
+            in_array(env('GROUP_ADMIN', 'admin'), json_decode(auth()->user()->groups)) ||
+            in_array(env('GROUP_AB', 'hv'), json_decode(auth()->user()->groups)) ||
+            in_array(env('GROUP_KV', 'kv'), json_decode(auth()->user()->groups)) ||
+            (
+                in_array(env('GROUP_AB', 'ab'), json_decode(auth()->user()->groups)) &&
+                count($intersection) > 0
+            ) ||
+            $groupAndUsername->username === auth()->user()->username
+        ) {
+            $lending = LendingRequest::where('id', $this->id)->first();
+            $items = LendingItem::where('lending', $this->id)
+                ->join('items', 'items.id', '=', 'lending_items.item')
+                ->join('places', 'places.id', '=', 'items.place')
+                ->select(
+                    'items.id',
+                    'items.title',
+                    'items.image',
+                    'places.id as place_id',
+                    'places.title as place_title',
+                    'lending_items.number',
+                )
+                ->get();
+
+            $this->lending = $lending;
+            $this->items = $items;
+            $this->rejectReason = $lending->reject_reason;
+            $this->deposit = $lending->deposit;
+            if ($lending->edit_history) {
+                $historyArray = json_decode($lending->edit_history, true);
+                $this->lastEdited = end($historyArray);
+            }
+        } else {
+            abort(403);
+        }
+
+        return view('livewire.lending.lendings-view');
+    }
+
+    public function setAbOk()
+    {
+        if ($this->lending->hv_ok_date) {
+            LendingRequest::where('id', $this->id)->update([
+                'status' => 3,
+                'ab_ok_date' => now(),
+                'ab_name' => auth()->user()->name,
+            ]);
+            Mail::to($this->lending->email)->send(new LendingReady($this->id, $this->lending->project_name));
+        } else {
+            LendingRequest::where('id', $this->id)->update([
+                'status' => 2,
+                'ab_ok_date' => now(),
+                'ab_name' => auth()->user()->name,
+            ]);
+        }
+
+        // Refresh the page
+        back();
+    }
+
+    public function setHvOk()
+    {
+        if ($this->lending->ab_ok_date) {
+            LendingRequest::where('id', $this->id)->update([
+                'status' => 3,
+                'hv_ok_date' => now(),
+                'hv_name' => auth()->user()->name,
+            ]);
+            Mail::to($this->lending->email)->send(new LendingReady($this->id, $this->lending->project_name));
+        } else {
+            LendingRequest::where('id', $this->id)->update([
+                'status' => 2,
+                'hv_ok_date' => now(),
+                'hv_name' => auth()->user()->name,
+            ]);
+        }
+
+        // Refresh the page
+        back();
+    }
+
+    public function setDepositPaid()
+    {
+        LendingRequest::where('id', $this->id)->update([
+            'deposit_paid_date' => now(),
+            'deposit_paid_name' => auth()->user()->name,
+        ]);
+
+        // Refresh the page
+        back();
+    }
+
+    public function setStatusWithdrawn()
+    {
+        LendingRequest::where('id', $this->id)->update([
+            'status' => 6,
+        ]);
+
+        // Refresh the page
+        back();
+    }
+
+    public function setStatusBorrowed()
+    {
+        LendingRequest::where('id', $this->id)->update([
+            'status' => 4,
+            'issued_date' => now(),
+            'issued_name' => auth()->user()->name,
+            'issued_username' => auth()->user()->username,
+        ]);
+
+        // Refresh the page
+        back();
+    }
+
+    public function setStatusReturned()
+    {
+        LendingRequest::where('id', $this->id)->update([
+            'status' => 5,
+            'returned_date' => now(),
+            'returned_name' => auth()->user()->name,
+            'returned_username' => auth()->user()->username,
+        ]);
+
+        // Refresh the page
+        back();
+    }
+
+    public function setStatusRejected()
+    {
+        LendingRequest::where('id', $this->id)->update([
+            'status' => 7,
+            'reject_date' => now(),
+            'reject_name' => auth()->user()->name,
+            'reject_reason' => $this->rejectReason,
+        ]);
+
+        // Refresh the page
+        back();
+    }
+
+    public function setRejectReason()
+    {
+        // Validate the reject reason input
+        $this->validate([
+            'rejectReason' => 'required|string|min:1',
+        ]);
+
+        // Update the reject reason in the database
+        LendingRequest::where('id', $this->id)->update([
+            'reject_reason' => $this->rejectReason,
+        ]);
+
+        // Refresh the page
+        back();
+    }
+
+    public function setDeposit()
+    {
+        // Validate the deposit input
+        $this->validate([
+            'deposit' => 'required|numeric|min:0',
+        ]);
+
+        // Update the deposit in the database
+        LendingRequest::where('id', $this->id)->update([
+            'deposit' => str_replace(',', '.', $this->deposit),
+        ]);
+
+        // Refresh the page
+        back();
+    }
+
+    /**
+     * Add a new message to the lending request.
+     */ 
+    public function sendMessage()
+    {
+        // Check if the new message text is not empty
+        if (!empty($this->newMessageText)) {   
+            // Decode existing messages or initialize an empty array
+            $messages = json_decode($this->lending->messages, true) ?? [];
+
+            // Create a new message
+            $newMessage = [
+                'name' => auth()->user()->name,
+                'username' => auth()->user()->username,
+                'date' => now(),
+                'text' => $this->newMessageText,
+            ];
+            
+            // Append the new message in JSON format to the existing messages in the database
+            LendingRequest::where('id', $this->id)->update([
+                'messages' => json_encode(array_merge($messages, [$newMessage])),
+            ]);
+                
+            // Clear the message input
+            $this->newMessageText = '';
+
+            $abEmail = Group::select('group_email')->where('group_id', $this->lending->group_id)->first();
+            foreach ([$this->lending->email, $abEmail->group_email, env('EMAIL_HV'), env('EMAIL_KV')] as $recipient) {
+                if (env('EMAIL_SEND_CONTENT')) {
+                    Mail::to($recipient)->send(new LendingMessage($this->id, $this->lending->project_name, $newMessage));
+                } else {
+                    Mail::to($recipient)->send(new LendingMessage($this->id, $this->lending->project_name, []));
+                }
+            }
+
+            // Refresh the page
+            back();
+        }
+    }
+
+    public function generatePdf()
+    {
+        dd($this->items);
+        $pdf = Pdf::loadView('pdfs.lending', [
+            'lending' => $this->lending,
+            'items' => $this->items,
+        ]);
+
+        return response()->streamDownload(function () use ($pdf) {
+            echo $pdf->stream();
+        }, 'ausleihe.pdf');
+    }
+
+    public function delete()
+    {
+        LendingItem::where('lending', $this->id)->delete();
+        LendingRequest::where('id', $this->id)->delete();
+        Flux::toast(variant: 'success', text: 'Lending request successfully deleted.');
+        $this->redirectRoute('lending-all'); 
+    }
+}

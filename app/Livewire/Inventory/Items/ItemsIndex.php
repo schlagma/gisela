@@ -1,0 +1,151 @@
+<?php
+
+namespace App\Livewire\Inventory\Items;
+
+use App\Models\Category;
+use App\Models\Group;
+use App\Models\Item;
+use App\Models\Place;
+use Flux\Flux;
+use Illuminate\Database\Query\Builder;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
+use Livewire\Attributes\Url;
+use Livewire\Component;
+use Livewire\WithPagination;
+
+class ItemsIndex extends Component
+{
+    use WithPagination;
+
+    #[Url]
+    public $itemID = '';
+    
+    #[Url]
+    public $title = '';
+    
+    #[Url]
+    public $description = '';
+
+    #[Url]
+    public $category = [];
+
+    #[Url]
+    public $group = [];
+
+    #[Url]
+    public $borrowable = 'yes';
+
+    public $retiredItemsExist = false;
+
+    public function render()
+    {
+        $query = DB::table('items')->whereNull('date_of_retirement');
+
+        if ($this->itemID != '') {
+            $query->where('id', 'like', '%' . $this->itemID . '%');
+        }
+        if ($this->title != '') {
+            $query->where('title', 'like', '%' . $this->title . '%');
+        }
+        if ($this->description != '') {
+            $query->where('description', 'like', '%' . $this->description . '%');
+        }
+        if ($this->borrowable == 'yes') {
+            $query->where('borrowable', true);
+        } elseif ($this->borrowable == 'no') {
+            $query->where('borrowable', false);
+        }
+
+        if (count($this->category) > 0) {
+            $query->where(function (Builder $categoryQuery) {
+                foreach ($this->category as $key => $category) {
+                    if ($key === 0) {
+                        $categoryQuery->where('category', $category);
+                    } else {
+                        $categoryQuery->orWhere('category', $category);
+                    }
+                }
+            });
+        }
+        if (count($this->group) > 0) {
+            $query->where(function (Builder $groupQuery) {
+                foreach ($this->group as $key => $group) {
+                    if ($key === 0) {
+                        $groupQuery->where('group', $group);
+                    } else {
+                        $groupQuery->orWhere('group', $group);
+                    }
+                }
+            });
+        }
+        
+        $query->join('categories', 'categories.id', '=', 'items.category');
+        $query->join('groups', 'groups.id', '=', 'items.group');
+        $query->join('places', 'places.id', '=', 'items.place');
+        $query->select(
+            'items.id',
+            'items.title',
+            'categories.title as category',
+            'groups.title as group',
+            'places.title as place',
+            'items.borrowable',
+        );
+        $items = $query->paginate(10);
+
+        $categories = Category::orderBy('title')->get();
+        $groups = Group::orderBy('title')->get();
+        $places = Place::orderBy('title')->get();
+
+        $retiredItems = DB::table('items')->where('date_of_retirement', '<', date("Y-m-d"))->paginate(1);
+        if (count($retiredItems) > 0) {
+            $this->retiredItemsExist = true;
+        }
+
+        return view('livewire.inventory.items.items-index', [
+            'items' => $items,
+            'categories' => $categories,
+            'groups' => $groups,
+            'places' => $places,
+        ]);
+    }
+
+    public function updating()
+    {
+        $this->resetPage();
+    }
+
+    public function addToCart($id)
+    {
+        $itemSelected = DB::table('items')->where('id', $id)->get();
+        if ($itemSelected[0]->borrowable == 1) {
+            $cart = session()->get('cart');
+            if (!$cart) {
+                $cart = [ ['id' => $id, 'number' => 1] ];
+                session()->put('cart', $cart);
+                $this->dispatch('cart-updated');
+                Flux::toast(variant: 'success', text: trans('inventory.itemAddedToCart'));
+            } else {
+                $searchResult = array_filter($cart, function($subarray) use ($id) {
+                    return isset($subarray['id']) && $subarray['id'] == $id;
+                });
+                if (empty($searchResult)) {
+                    $newCartItem = ['id' => $id, 'number' => 1];
+                    array_push($cart, $newCartItem);
+                    session()->put('cart', $cart);
+                    $this->dispatch('cart-updated');
+                    Flux::toast(variant: 'success', text: trans('inventory.itemAddedToCart'));
+                } else {
+                    Flux::toast(variant: 'warning', text: trans('inventory.itemAlreadyInCart'));
+                }
+            }
+        }
+    }
+
+    public function retireItem($id)
+    {
+        $item = Item::where('id', $id)->update([
+            'date_of_retirement' => date("Y-m-d"),
+        ]);
+    }
+}

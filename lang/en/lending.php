@@ -53,7 +53,6 @@ return [
     'rejected' => 'Rejected',
     'messages' => 'Messages',
     'miscellaneous' => 'Miscellaneous',
-    'lendingRegulations' => 'Lending Regulations',
     'notes' => 'Notes',
     'inProcess' => 'In Process',
     'items' => 'Items',

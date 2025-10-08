@@ -131,8 +131,9 @@ return [
     |--------------------------------------------------------------------------
     */
 
-    'source_code_url' => env('SOURCE_CODE_URL', 'https://github.com/schlagma/gisela'),
     'documentation_url' => env('DOCUMENTATION_URL', 'https://www.gisela-inventory.org/'),
+    'source_code_url' => env('SOURCE_CODE_URL', 'https://codeberg.org/schlagma/gisela'),
+    'translate_url' => env('TRANSLATE_URL', 'https://translate.codeberg.org/projects/gisela/'),
     'lending_regulations_url' => env('LENDING_REGULATIONS_URL'),
     'project_base_url' => env('PROJECT_BASE_URL'),
     'receipt_base_url' => env('RECEIPT_BASE_URL'),

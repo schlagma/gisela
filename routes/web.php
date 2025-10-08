@@ -60,13 +60,17 @@ Route::get('/lending-regulations', function() {
     return redirect(config('app.lending_regulations_url'));
 })->name('lending-regulations');
 
+Route::get('/documentation', function (){
+    return redirect(config('app.documentation_url'));
+})->name('documentation');
+
 Route::get('/source-code', function (){
     return redirect(config('app.source_code_url'));
 })->name('source-code');
 
-Route::get('/documentation', function (){
-    return redirect(config('app.documentation_url'));
-})->name('documentation');
+Route::get('/translate', function (){
+    return redirect(config('app.translate_url'));
+})->name('translate');
 
 Route::fallback(function() {
     return view('errors.404');

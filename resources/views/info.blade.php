@@ -29,6 +29,7 @@
             <div class="flex flex-wrap gap-2 justify-center">
                 <flux:button size="sm" icon="external-link" href="{{ route('documentation') }}" target="_blank">{{ __('common.documentation') }}</flux:button>
                 <flux:button size="sm" icon="external-link" href="{{ route('source-code') }}" target="_blank">{{ __('common.sourceCode') }}</flux:button>
+                <flux:button size="sm" icon="external-link" href="{{ route('translate') }}" target="_blank">{{ __('common.translate') }}</flux:button>
             </div>
         </div>
     </div>

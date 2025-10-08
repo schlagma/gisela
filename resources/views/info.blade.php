@@ -22,8 +22,12 @@
                 <flux:button size="sm" icon="external-link" wire:navigate href="{{ route('imprint') }}">{{ __('common.imprint') }}</flux:button>
                 <flux:button size="sm" icon="external-link" wire:navigate href="{{ route('privacy') }}">{{ __('common.privacyPolicy') }}</flux:button>
                 <flux:button size="sm" icon="external-link" wire:navigate href="{{ route('accessibility') }}">{{ __('common.accessibility') }}</flux:button>
-                <flux:button size="sm" icon="external-link" href="{{ route('source-code') }}" target="_blank">{{ __('common.sourceCode') }}</flux:button>
+            </div>
+        </div>
+        <div class="space-y-2 bg-zinc-100 dark:bg-zinc-800 border-t border-zinc-200 dark:border-zinc-700 -mx-6 -mb-6 px-6 py-5 mt-6">
+            <div class="flex flex-wrap gap-2 justify-center">
                 <flux:button size="sm" icon="external-link" href="{{ route('documentation') }}" target="_blank">{{ __('common.documentation') }}</flux:button>
+                <flux:button size="sm" icon="external-link" href="{{ route('source-code') }}" target="_blank">{{ __('common.sourceCode') }}</flux:button>
             </div>
         </div>
     </div>

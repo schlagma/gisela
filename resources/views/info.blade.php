@@ -3,10 +3,11 @@
         variant="ghost"
         icon="info"
         title="{{ __('common.about') }} GISELA &hellip;"
+        class="-mr-4!"
     />
 </flux:modal>
 
-<flux:modal name="info" class="max-w-md">
+<flux:modal name="info" class="max-w-lg">
     <flux:heading size="lg" class="modal-header">{{ config('app.name') }}</flux:heading>
     <div class="text-center">
         <h3 class="text-xl font-bold text-zinc-800 dark:text-white">{{ config('app.name') }} <span class="font-normal ml-1"> 1.0.0-alpha</span></h3>

@@ -141,6 +141,7 @@
         @apply -mt-2 -mr-2;
     }
 
+    /*
     nav a {
         @apply text-base!;
     }
@@ -148,6 +149,7 @@
     nav a svg {
         @apply mr-3!;
     }
+    */
 
     input:disabled {
         @apply bg-zinc-100 dark:bg-zinc-800 cursor-not-allowed;

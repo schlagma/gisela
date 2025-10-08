@@ -31,4 +31,5 @@ return [
     'filterBy' => 'Filter by',
     'licensedUnder' => 'Licensed under',
     'license' => 'EUPL 1.2 (or later)',
+    'translate' => 'Translate',
 ];

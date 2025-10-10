@@ -57,12 +57,36 @@
         background-color: #dddddd;
     }
 
+    .table .border-none {
+        border: none;
+    }
+
     .float-right {
         float: right;
     }
 
+    .align-right {
+        text-align: right;
+    }
+
     .text-small {
         font-size: 9pt;
+    }
+
+    .text-monospace {
+        font-family: monospace;
+    }
+
+    .min-w-id {
+        min-width: 1.4cm;
+    }
+
+    .min-w-cost {
+        min-width: 2.6cm;
+    }
+
+    .min-w-date {
+        min-width: 2cm;
     }
 
     .mt-4 {
@@ -87,6 +111,15 @@
         float: right;
         content: counter(page);
     }
+
+    td p {
+        margin: 0;
+        margin-bottom: .5rem;
+    }
+
+    td p:last-of-type {
+        margin-bottom: 0;
+    }
 </style>
 
 <div id="footer">
@@ -96,67 +129,70 @@
 <h1>{{ __('inventory.inventory') }}</h1>
 <p class="mb-6">
     {{ date('Y-m-d H:i') }}
-    @if ($groupActive)| {{ $current_group }}@endif
-    @if ($categoryActive)| {{ $current_category }}@endif
-    @if ($placeActive)| {{ $current_place }}@endif
+    @if($groupActive)| {{ $current_group }}@endif
+    @if($categoryActive)| {{ $current_category }}@endif
+    @if($placeActive)| {{ $current_place }}@endif
 </p>
 
-@if (count($items) > 0)
+@if(count($items) > 0)
 <table class="table">
     <thead>
         <tr>
-            @if ($columnInventoryNumberActive)
-            <th>{{ __('inventory.inventoryNumberShort') }}</th>
+            @if($columnInventoryNumberActive)
+                <th class="min-w-id">{{ __('inventory.inventoryNumberShort') }}</th>
             @endif
-            @if ($columnTitleActive)
-            <th>{{ __('inventory.title') }}</th>
+            @if($columnTitleActive)
+                <th>{{ __('inventory.title') }}</th>
             @endif
-            @if ($columnDescriptionActive)
-            <th>{{ __('inventory.description') }}</th>
+            @if($columnDescriptionActive)
+                <th>{{ __('inventory.description') }}</th>
             @endif
-            @if ($columnConditionActive)
-            <th>{{ __('inventory.condition') }}</th>
+            @if($columnConditionActive)
+                <th>{{ __('inventory.condition') }}</th>
             @endif
-            @if ($columnCategoryActive)
-            <th>{{ __('inventory.category') }}</th>
+            @if($columnCategoryActive)
+                <th>{{ __('inventory.category') }}</th>
             @endif
-            @if ($columnPlaceActive)
-            <th>{{ __('inventory.place') }}</th>
+            @if($columnPlaceActive)
+                <th>{{ __('inventory.place') }}</th>
             @endif
-            @if ($columnGroupActive)
-            <th>{{ __('inventory.group') }}</th>
+            @if($columnGroupActive)
+                <th>{{ __('inventory.group') }}</th>
             @endif
-            @if ($columnNumberActive)
-            <th>{{ __('inventory.number') }}</th>
+            @if($columnNumberActive)
+                <th>{{ __('inventory.number') }}</th>
             @endif
-            @if ($columnDateOfReceiptActive)
-            <th>{{ __('inventory.dateOfReceipt') }}</th>
+            @if($columnDateOfReceiptActive)
+                <th class="min-w-date">{{ __('inventory.dateOfReceipt') }}</th>
             @endif
-            @if ($columnDateOfRetirementActive)
-            <th>{{ __('inventory.dateOfRetirement') }}</th>
+            @if($columnDateOfRetirementActive)
+                <th class="min-w-date">{{ __('inventory.dateOfRetirement') }}</th>
             @endif
-            @if ($columnDateOfAccountingActive)
-            <th>{{ __('inventory.dateOfAccounting') }}</th>
+            @if($columnDateOfAccountingActive)
+                <th class="min-w-date">{{ __('inventory.dateOfAccounting') }}</th>
             @endif
-            @if ($columnAcquisitionCostActive)
-            <th>{{ __('inventory.acquisitionCostShort') }}</th>
+            @if($columnAcquisitionCostActive)
+                <th>{{ __('inventory.acquisitionCostShort') }}</th>
             @endif
-            @if ($columnProjectActive)
-            <th>{{ __('inventory.project') }}</th>
+            @if($columnProjectActive)
+                <th>{{ __('inventory.project') }}</th>
             @endif
-            @if ($columnReceiptActive)
-            <th>{{ __('inventory.receipt') }}</th>
+            @if($columnReceiptActive)
+                <th>{{ __('inventory.receipt') }}</th>
             @endif
-            @if ($columnSupplierActive)
-            <th>{{ __('inventory.supplier') }}</th>
+            @if($columnSupplierActive)
+                <th>{{ __('inventory.supplier') }}</th>
             @endif
-            @if ($columnGuaranteeUntilActive)
-            <th>{{ __('inventory.guaranteeUntil') }}</th>
+            @if($columnGuaranteeUntilActive)
+                <th class="min-w-date">{{ __('inventory.guaranteeUntil') }}</th>
             @endif
-            @if ($columnBorrowableActive)
+            @if($columnNextTechnicalInspectionActive)
+                <th class="min-w-date">{{ __('inventory.nextTechnicalInspection') }}</th>
+            @endif
+            @if($columnBorrowableActive)
             <th>{{ __('inventory.borrowable') }}</th>
             @endif
-            @if ($columnPartOfActive)
+            @if($columnPartOfActive)
             <th>{{ __('inventory.partOf') }}</th>
             @endif
         </tr>
@@ -164,62 +200,94 @@
     <tbody>
         @foreach ($items as $item)
         <tr>
-            @if ($columnInventoryNumberActive)
-            <td>{{ $item->item_id }}</td>
+            @if($columnInventoryNumberActive)
+                <td>{{ $item->id }}</td>
             @endif
-            @if ($columnTitleActive)
-            <td>{{ $item->item_title }}</td>
+            @if($columnTitleActive)
+                <td>{{ $item->title }}</td>
             @endif
-            @if ($columnDescriptionActive)
-            <td>{{ $item->item_description }}</td>
+            @if($columnDescriptionActive)
+                <td>{!! $item->description !!}</td>
             @endif
-            @if ($columnConditionActive)
-            <td>{{ $item->item_condition }}</td>
+            @if($columnConditionActive)
+                <td>{!! $item->condition !!}</td>
             @endif
-            @if ($columnCategoryActive)
-            <td>{{ $item->item_category }}</td>
+            @if($columnCategoryActive)
+                <td>{{ $item->category }}</td>
             @endif
-            @if ($columnPlaceActive)
-            <td>{{ $item->item_place }}</td>
+            @if($columnPlaceActive)
+                <td>{{ $item->place }}</td>
             @endif
-            @if ($columnGroupActive)
-            <td>{{ $item->item_group }}</td>
+            @if($columnGroupActive)
+                <td>{{ $item->group }}</td>
             @endif
-            @if ($columnNumberActive)
-            <td>{{ $item->item_number }}</td>
+            @if($columnNumberActive)
+                <td>{{ $item->number }}</td>
             @endif
-            @if ($columnDateOfReceiptActive)
-            <td>{{ $item->date_of_receipt }}</td>
+            @if($columnDateOfReceiptActive)
+                <td>{{ $item->date_of_receipt }}</td>
             @endif
-            @if ($columnDateOfRetirementActive)
-            <td>{{ $item->date_of_retirement }}</td>
+            @if($columnDateOfRetirementActive)
+                <td>{{ $item->date_of_retirement }}</td>
             @endif
-            @if ($columnDateOfAccountingActive)
-            <td>{{ $item->date_of_accounting }}</td>
+            @if($columnDateOfAccountingActive)
+                <td>{{ $item->date_of_accounting }}</td>
             @endif
-            @if ($columnAcquisitionCostActive)
-            <td>{{ $item->acquisition_cost }} €</td>
+            @if($columnAcquisitionCostActive)
+                <td class="align-right min-w-cost">{{ number_format($item->acquisition_cost, 2, ',', ' ') }} €</td>
             @endif
-            @if ($columnProjectActive)
-            <td>{{ $item->project }}</td>
+            @if($columnProjectActive)
+                <td>{{ implode(', ', json_decode($item->project)) }}</td>
             @endif
-            @if ($columnReceiptActive)
-            <td>{{ $item->receipt }}</td>
+            @if($columnReceiptActive)
+                <td>{{ implode(', ', json_decode($item->receipt)) }}</td>
             @endif
-            @if ($columnSupplierActive)
-            <td>{{ $item->supplier_name ?? '' }}</td>
+            @if($columnSupplierActive)
+                <td>{{ $item->supplier ?? '' }}</td>
             @endif
-            @if ($columnGuaranteeUntilActive)
-            <td>{{ $item->guarantee_until ? \Carbon\Carbon::parse($item->guarantee_until)->format('Y-m-d') : '' }}</td>
+            @if($columnGuaranteeUntilActive)
+                <td>{{ $item->guarantee_until ? \Carbon\Carbon::parse($item->guarantee_until)->format('Y-m-d') : '' }}</td>
             @endif
-            @if ($columnBorrowableActive)
-            <td>{{ $item->borrowable ? __('common.yes') : __('common.no') }}</td>
+            @if($columnNextTechnicalInspectionActive)
+                <td>{{ $item->guarantee_until ? \Carbon\Carbon::parse($item->next_technical_inspection)->format('Y-m-d') : '' }}</td>
             @endif
-            @if ($columnPartOfActive)
-            <td>{{ $item->parent_item }}</td>
+            @if($columnBorrowableActive)
+                <td>{{ $item->borrowable ? __('common.yes') : __('common.no') }}</td>
+            @endif
+            @if($columnPartOfActive)
+                <td>{{ $item->parent_item }}</td>
             @endif
         </tr>
         @endforeach
+        @if($columnAcquisitionCostActive)
+            @php
+                $acquisition_cost_total = 0;
+                foreach($items as $i) {
+                    $acquisition_cost_total += $i->acquisition_cost;
+                }
+            @endphp
+            <tr>
+                @if($columnInventoryNumberActive)<td class="border-none"></td>@endif
+                @if($columnTitleActive)<td class="border-none"></td>@endif
+                @if($columnDescriptionActive)<td class="border-none"></td>@endif
+                @if($columnConditionActive)<td class="border-none"></td>@endif
+                @if($columnCategoryActive)<td class="border-none"></td>@endif
+                @if($columnPlaceActive)<td class="border-none"></td>@endif
+                @if($columnGroupActive)<td class="border-none"></td>@endif
+                @if($columnNumberActive)<td class="border-none"></td>@endif
+                @if($columnDateOfReceiptActive)<td class="border-none"></td>@endif
+                @if($columnDateOfRetirementActive)<td class="border-none"></td>@endif
+                @if($columnDateOfAccountingActive)<td class="border-none"></td>@endif
+                <td class="align-right"><b>{{ number_format($acquisition_cost_total, 2, ',', ' ') }} €</b></td>
+                @if($columnProjectActive)<td class="border-none"></td>@endif
+                @if($columnReceiptActive)<td class="border-none"></td>@endif
+                @if($columnSupplierActive)<td class="border-none"></td>@endif
+                @if($columnGuaranteeUntilActive)<td class="border-none"></td>@endif
+                @if($columnBorrowableActive)<td class="border-none"></td>@endif
+                @if($columnNextTechnicalInspectionActive)<td class="border-none"></td>@endif
+                @if($columnPartOfActive)<td class="border-none"></td>@endif
+            </tr>
+        @endif
     </tbody>
 </table>
 @else

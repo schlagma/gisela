@@ -101,7 +101,7 @@
     }
 
     ui-label {
-        @apply text-base! font-semibold! mb-2! text-zinc-600 dark:text-zinc-300;
+        @apply font-semibold! mb-2! text-zinc-600 dark:text-zinc-300;
     }
 
     ui-toast-group {
@@ -109,7 +109,8 @@
     }
 
     .flux-input-rounded-br-md > button,
-    .flux-input-rounded-br-md > input {
+    .flux-input-rounded-br-md > input,
+    .flux-input-rounded-br-md > ui-pillbox-trigger {
         @apply rounded-none! rounded-br-md!;
     }
 

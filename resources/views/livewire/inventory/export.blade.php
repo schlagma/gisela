@@ -89,16 +89,18 @@
                     />
                 </div>
             </div>
-            <div class="grid grid-cols-[auto_1fr] rounded-md shadow-xs">
-                <div class="flex row-span-2 h-full border border-r-0 border-zinc-200 px-3 pt-3.5 rounded-l-md bg-zinc-100 dark:bg-white/5 dark:border-white/10">
-                    <flux:checkbox id="filterCheckboxBorrowable" type="checkbox" wire:model="borrowableActive" />
-                    <label for="filterCheckboxBorrowable" class="sr-only text-black dark:text-white">{{ __('inventory.borrowable') }}</label>
+            <div>
+                <div class="grid grid-cols-[auto_1fr] rounded-md shadow-xs">
+                    <div class="flex row-span-2 h-full border border-r-0 border-zinc-200 px-3 pt-3.5 rounded-l-md bg-zinc-100 dark:bg-white/5 dark:border-white/10">
+                        <flux:checkbox id="filterCheckboxBorrowable" type="checkbox" wire:model="borrowableActive" />
+                        <label for="filterCheckboxBorrowable" class="sr-only text-black dark:text-white">{{ __('inventory.borrowable') }}</label>
+                    </div>
+                    <label for="selectBorrowable" class="mb-0 w-full h-6 table inline-flex border border-b-0 border-zinc-200 rounded-tr-md px-3 py-2 text-zinc-700 bg-zinc-100 dark:bg-white/5 dark:border-white/10 dark:text-gray-300 font-bold">{{ __('inventory.borrowable') }}</label>
+                    <flux:select variant="listbox" id="selectBorrowable" wire:model="borrowable" class="flux-input-rounded-br-md">
+                        <flux:select.option value="yes" selected>{{ __('common.yes') }}</flux:select.option>
+                        <flux:select.option value="no">{{ __('common.no') }}</flux:select.option>
+                    </flux:select>
                 </div>
-                <label for="selectBorrowable" class="mb-0 w-full h-6 table inline-flex border border-b-0 border-zinc-200 rounded-tr-md px-3 py-2 text-zinc-700 bg-zinc-100 dark:bg-white/5 dark:border-white/10 dark:text-gray-300 font-bold">{{ __('inventory.borrowable') }}</label>
-                <flux:select variant="listbox" id="selectBorrowable" wire:model="borrowable" class="flux-input-rounded-br-md">
-                    <flux:select.option value="yes" selected>{{ __('common.yes') }}</flux:select.option>
-                    <flux:select.option value="no">{{ __('common.no') }}</flux:select.option>
-                </flux:select>
             </div>
             <div>
                 <div class="grid grid-cols-[auto_1fr] rounded-md shadow-xs">
@@ -107,8 +109,9 @@
                         <label for="filterCheckboxCategory" class="sr-only text-black dark:text-white">{{ __('inventory.category') }}</label>
                     </div>
                     <label for="selectCategory" class="mb-0 w-full h-6 table inline-flex border border-b-0 border-zinc-200 rounded-tr-md px-3 py-2 text-zinc-700 bg-zinc-100 dark:bg-white/5 dark:border-white/10 dark:text-gray-300 font-bold">{{ __('inventory.category') }}</label>
-                    <flux:select
+                    <flux:pillbox
                         variant="listbox"
+                        multiple
                         searchable
                         id="selectCategory"
                         wire:model="category"
@@ -116,9 +119,9 @@
                         placeholder="{{ __('inventory.selectCategory') }}"
                     >
                         @foreach ($categories as $category)
-                        <flux:select.option value="{{ $category->id }}">{{ $category->title }}</flux:select.option>
+                        <flux:pillbox.option value="{{ $category->id }}">{{ $category->title }}</flux:pillbox.option>
                         @endforeach
-                    </flux:select>
+                    </flux:pillbox>
                 </div>
             </div>
 
@@ -129,17 +132,18 @@
                         <label for="filterCheckboxGroup" class="sr-only text-black dark:text-white">{{ __('inventory.group') }}</label>
                     </div>
                     <label for="selectGroup" class="mb-0 w-full h-6 table inline-flex border border-b-0 border-zinc-200 rounded-tr-md px-3 py-2 text-zinc-700 bg-zinc-100 dark:bg-white/5 dark:border-white/10 dark:text-gray-300 font-bold">{{ __('inventory.group') }}</label>
-                    <flux:select
+                    <flux:pillbox
                         variant="listbox"
+                        multiple
                         searchable
                         wire:model="group"
                         class="flux-input-rounded-br-md"
                         placeholder="{{ __('inventory.selectGroup') }}"
                     >
                         @foreach($groups as $group)
-                            <flux:select.option value="{{ $group->id }}">{{ $group->title }}</flux:select.option>
+                            <flux:pillbox.option value="{{ $group->id }}">{{ $group->title }}</flux:pillbox.option>
                         @endforeach
-                    </flux:select>
+                    </flux:pillbox>
                 </div>
             </div>
 
@@ -150,8 +154,9 @@
                         <label for="filterCheckboxPlace" class="sr-only text-black dark:text-white">{{ __('common.filterBy') }} {{ __('inventory.place') }}</label>
                     </div>
                     <label for="selectPlace" class="mb-0 w-full h-6 table inline-flex border border-b-0 border-zinc-200 rounded-tr-md px-3 py-2 text-zinc-700 bg-zinc-100 dark:bg-white/5 dark:border-white/10 dark:text-gray-300 font-bold">{{ __('inventory.place') }}</label>
-                    <flux:select
+                    <flux:pillbox
                         variant="listbox"
+                        multiple
                         searchable
                         id="selectPlace"
                         wire:model="place"
@@ -159,9 +164,9 @@
                         placeholder="{{ __('inventory.selectPlace') }}"
                     >
                         @foreach ($places as $place)
-                        <flux:select.option value="{{ $place->id }}">{{ $place->title }}</flux:select.option>
+                        <flux:pillbox.option value="{{ $place->id }}">{{ $place->title }}</flux:pillbox.option>
                         @endforeach
-                    </flux:select>
+                    </flux:pillbox>
                 </div>
             </div>
         </div>

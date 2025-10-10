@@ -155,14 +155,14 @@
                 </flux:table.rows>
             </flux:table>
         @else
-            <flux:card class="py-4">
-                <flux:text class="text-base">{{ __('inventory.noSearchResults') }}</flux:text>
-            </flux:card>
+            <flux:callout variant="warning" icon="exclamation-circle" heading="{{ __('inventory.noSearchResults') }}" />
         @endif
 
-        <div>
-            @if(count($items) > 0){{ $items->links() }}@endif
-        </div>
+        @if(count($items) > 0)
+            <div>
+                {{ $items->links() }}
+            </div>
+        @endif
 
         {{-- @else
         <div class="flex h-full">

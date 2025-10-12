@@ -32,4 +32,5 @@ return [
     'licensedUnder' => 'Licensed under',
     'license' => 'EUPL 1.2 (or later)',
     'translate' => 'Translate',
+    'dropFileHere' => 'Drop file here or click to browse',
 ];

@@ -78,4 +78,6 @@ return [
     'supplier' => 'Supplier',
     'technicalInspection' => 'Technical Inspection',
     'title' => 'Title',
+    'uploadAttachments' => 'Upload Attachments',
+    'uploadPicture' => 'Upload Picture',
 ];

@@ -1,8 +1,8 @@
 <?php
 return [
-    'ab' => '',
-    'admin' => '',
-    'hv' => '',
-    'kv' => '',
-    'user' => '',
+    'ab' => 'Uitlener',
+    'admin' => 'Beheerder',
+    'hv' => 'Boekhouder',
+    'kv' => 'Kassier',
+    'user' => 'Gebruiker',
 ];

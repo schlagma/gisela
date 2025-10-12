@@ -44,4 +44,5 @@ return [
     'required' => 'erforderlich',
     'sourceCode' => 'Quelltext',
     'translate' => 'Übersetzen',
+    'dropFileHere' => 'Datei hier ablegen oder zum Durchsuchen klicken',
 ];

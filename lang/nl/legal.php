@@ -1,5 +1,5 @@
 <?php
 return [
-    'legal' => '',
-    'editLegalTexts' => '',
+    'legal' => 'Juridisch',
+    'editLegalTexts' => 'Teksten bewerken',
 ];

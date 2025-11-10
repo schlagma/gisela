@@ -17,7 +17,7 @@
 
     h2 {
         font-size: 13pt;
-        margin-top: 1.25rem;
+        margin-top: 2rem;
     }
     
     hr {
@@ -50,12 +50,24 @@
 
     .table th,
     .table td {
-        border: 1px solid black;
-        padding: .25rem .5rem;
+        border-top: 1px solid #ddd;
+        padding: .5rem .75rem;
     }
 
-    .float-right {
-        float: right;
+    .table tr th:first-of-type {
+        padding-left: 0;
+    }
+
+    .table tr td:last-of-type {
+        padding-right: 0;
+    }
+
+    .table tr:last-of-type {
+        border-bottom: 1px solid #ddd;
+    }
+
+    .float-left {
+        float: left;
     }
 
     .text-small {
@@ -78,8 +90,24 @@
     p:last-of-type {
         margin-bottom: 0;
     }
+
+    #footer {
+        width: calc(100% - 6rem);
+        position: fixed;
+        bottom: 1rem;
+        border-top: 1px solid #ddd;
+        padding-top: .5rem;
+    }
+
+    .page-number:before {
+        float: right;
+        content: counter(page);
+    }
 </style>
 
+<div id="footer">
+    <div class="page-number"></div>
+</div>
 
 <h1>{{ __('lending.lending') }} {{ $lending->id }}</h1>
 
@@ -239,7 +267,3 @@
         </td>
     </tr>
 </table>-->
-
-<hr class="mt-4">
-
-<div class="float-right text-small">{{ date('Y-m-d H:i:s') }}</div>

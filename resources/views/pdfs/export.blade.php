@@ -78,7 +78,7 @@
     }
 
     .min-w-id {
-        min-width: 1.4cm;
+        min-width: 1.45cm;
     }
 
     .min-w-cost {

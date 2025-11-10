@@ -50,12 +50,24 @@
 
     .table th,
     .table td {
-        border: 1px solid black;
-        padding: .25rem .5rem;
+        border-top: 1px solid #ddd;
+        padding: .5rem .75rem;
     }
 
-    .float-right {
-        float: right;
+    .table tr th:first-of-type {
+        padding-left: 0;
+    }
+
+    .table tr td:last-of-type {
+        padding-right: 0;
+    }
+
+    .table tr:last-of-type {
+        border-bottom: 1px solid #ddd;
+    }
+
+    .float-left {
+        float: left;
     }
 
     .text-small {
@@ -69,15 +81,35 @@
     .-mb-2 {
         margin-bottom: -.5rem;
     }
+
+    hr {
+        border-color: #ddd;
+    }
+
+    #footer {
+        width: calc(100% - 6rem);
+        position: fixed;
+        bottom: 1rem;
+        border-top: 1px solid #ddd;
+        padding-top: .5rem;
+    }
+
+    .page-number:before {
+        float: right;
+        content: counter(page);
+    }
 </style>
 
+<div id="footer">
+    <div class="page-number"></div>
+</div>
 
 <h1>{{ $item->title }}</h1>
 
 <table class="table">
     <tr>
         <th>{{ __('inventory.inventoryNumber') }}</th>
-        <td>{{ $item->id }}</td>
+        <td>{{ Number::format($item->id, locale: app()->getLocale()) }}</td>
     </tr>
     @if ($item->description)
     <tr>
@@ -105,7 +137,7 @@
     </tr>
     <tr>
         <th>{{ __('inventory.number') }}</th>
-        <td>{{ $item->number }}</td>
+        <td>{{ Number::format($item->number, locale: app()->getLocale()) }}</td>
     </tr>
     @if ($item->date_of_receipt)
     <tr>
@@ -128,19 +160,19 @@
     @if ($item->acquisition_cost)
     <tr>
         <th>{{ __('inventory.acquisitionCost') }}</th>
-        <td>{{ $item->acquisition_cost }} €</td>
+        <td>{{ Number::currency($item->acquisition_cost, in: 'EUR', locale: app()->getLocale()) }}</td>
     </tr>
     @endif
     @if (count(json_decode($item->project)) > 0)
     <tr>
         <th>{{ __('inventory.project') }}</th>
-        <td>@foreach(json_decode($item->project) as $project)@if($loop->index > 0), @endif{{ $project }}@endforeach</td>
+        <td>@foreach(json_decode($item->project) as $project)@if($loop->index > 0), @endif<a href="{{ Config::get('app.project_base_url') }}{{ $project }}">{{ $project }}</a>@endforeach</td>
     </tr>
     @endif
     @if (count(json_decode($item->receipt)) > 0)
     <tr>
         <th>{{ __('inventory.receipt') }}</th>
-        <td>@foreach(json_decode($item->receipt) as $receipt)@if($loop->index > 0), @endif{{ $receipt }}@endforeach</td>
+        <td>@foreach(json_decode($item->receipt) as $receipt)@if($loop->index > 0), @endif<a href="{{ Config::get('app.receipt_base_url') }}{{ $receipt }}">{{ $receipt }}</a>@endforeach</td>
     </tr>
     @endif
     @if ($item->supplier)
@@ -170,7 +202,3 @@
     </tr>
     @endif
 </table>
-
-<hr class="mt-4">
-
-<div class="float-right text-small">{{ date('Y-m-d H:i:s') }}</div>

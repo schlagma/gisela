@@ -48,7 +48,7 @@ class Export extends Component
     public bool $columnNumberActive = true;
     public bool $columnPartOfActive = false;
     public bool $columnGroupActive = true;
-    public bool $columnCategoryActive = true;
+    public bool $columnCategoryActive = false;
     public bool $columnPlaceActive = true;
     public bool $columnDateOfReceiptActive = false;
     public bool $columnDateOfRetirementActive = false;

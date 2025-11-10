@@ -1,7 +1,13 @@
 <div class="flex flex-col h-full p-6 sm:p-8 overflow-y-auto" x-data="{ dialogPicture: false }">
     <div class="space-y-12">
         <div>
-            <flux:heading size="xl">{{ __('inventory.editItem') }}</flux:heading>
+            <div class="flex">
+                <flux:heading size="xl">{{ __('inventory.editItem') }}</flux:heading>
+                
+                <flux:button icon="eye" wire:navigate href="{{ route('items-view', ['id' => $item->id]) }}" class="ml-auto">
+                    {{ __('common.view') }}
+                </flux:button>
+            </div>
 
             <div class="mt-8 grid grid-cols-1 gap-6 sm:grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5">
                 <flux:field class="col-span-full">
@@ -63,7 +69,7 @@
 
                 <flux:field>
                     <flux:label>{{ __('inventory.partOf') }}</flux:label>
-                    <flux:select variant="listbox" searchable wire:model="partOf" placeholder="{{ __('inventory.selectItem') }}">
+                    <flux:select variant="listbox" searchable clearable wire:model="partOf" placeholder="{{ __('inventory.selectItem') }}">
                         @foreach($items as $item)
                             <flux:select.option value="{{ $item->id }}">{{ $item->title }} ({{ $item->id }})</flux:select.option>
                         @endforeach
@@ -87,26 +93,30 @@
 
                 <flux:field>
                     <flux:label>{{ __('inventory.acquisitionCost') }}</flux:label>
-                    <flux:input
+                    <flux:input.group>
+                        <flux:select variant="listbox" searchable placeholder="{{ __('inventory.selectCurrency') }}" class="max-w-fit">
+                            <flux:select.option selected>EUR</flux:select.option>
+                        </flux:select>
+                        <flux:input
                             type="number"
                             wire:model="acquisitionCost"
                             min="0"
                             step=".01"
-                    />
+                            placeholder="123.45"
+                        />
+                    </flux:input.group>
                     <flux:error name="aquisitionCost" />
                 </flux:field>
 
                 <flux:field class="md:col-span-2">
-                    <flux:label>{{ __('inventory.project') }}</flux:label>
-                    <flux:description>({{ __('common.multipleSeparatedByComma') }})</flux:description>
-                    <flux:input type="text" wire:model="project" />
+                    <flux:label badge="{{ __('common.multipleSeparatedByComma') }}">{{ __('inventory.project') }}</flux:label>
+                    <flux:input placeholder="123,456,789" wire:model="project" />
                     <flux:error name="project" />
                 </flux:field>
 
                 <flux:field class="md:col-span-2">
-                    <flux:label>{{ __('inventory.receipt') }}</flux:label>
-                    <flux:description>({{ __('common.multipleSeparatedByComma') }})</flux:description>
-                    <flux:input type="text" wire:model="receipt" />
+                    <flux:label badge="{{ __('common.multipleSeparatedByComma') }}">{{ __('inventory.receipt') }}</flux:label>
+                    <flux:input placeholder="123,456,789" wire:model="receipt" />
                     <flux:error name="receipt" />
                 </flux:field>
 
@@ -128,72 +138,132 @@
                 <flux:field class="sm:col-span-2">
                     <flux:label>{{ __('inventory.borrowable') }}</flux:label>
                     <div class="flex">
-                        <div class="flex-1 items-center border border-r-0 border-zinc-300 rounded-l-md px-3 py-2 text-zinc-500 dark:bg-white/5 dark:border-white/10 dark:text-gray-300">{{ __('inventory.borrowableText') }}</div>
-                        <div class="flex items-center border border-zinc-300 rounded-r-md px-3 py-1 text-zinc-500 dark:bg-white/5 dark:border-white/10 dark:text-gray-300">
+                        <div class="flex-1 items-center border border-r-0 border-zinc-200 rounded-l-md px-3 py-2 text-zinc-500 dark:bg-white/5 dark:border-white/10 dark:text-gray-300 text-sm">{{ __('inventory.borrowableText') }}</div>
+                        <div class="flex items-center border border-zinc-200 rounded-r-md px-3 py-1 text-zinc-500 dark:bg-white/5 dark:border-white/10 dark:text-gray-300">
                             <flux:switch wire:model="borrowable" />
                         </div>
                     </div>
                 </flux:field>
             </div>
             <div class="flex w-full justify-end gap-x-4 mt-6">
-                <flux:button icon="ban" wire:navigate href="{{ url()->previous() }}">
-                    {{ __('common.cancel') }}
-                </flux:button>
-                <flux:button variant="primary" icon="save" wire:click="save">
+                <flux:button variant="primary" icon="save" wire:click="save" class="cursor-pointer">
                     {{ __('common.save') }}
                 </flux:button>
             </div>
-            <div class="mt-8">
-                <flux:heading class="text-[1.2rem] font-semibold mb-4">{{ __('inventory.image') }}</flux:heading>
-                <div x-data="cropper">
-                    <div>
-                        <input
-                            id="imageInput"
-                            type="file"
-                            accept="image/*"
-                            class="w-full h-[15rem] px-3 py-2 border border-zinc-200 rounded-md cursor-pointer"
-                            :value="imageCropped"
-                            x-show="!imageIsSelected"
-                            x-on:change="loadImage"
-                        >
-                        <img id="image" class="h-full" x-show="imageIsSelected">
-                    </div>
-                    <div class="flex justify-end gap-x-4 mt-6">
-                        <flux:button icon="ban" @click="removeImage">
-                            {{ __('common.cancel') }}
-                        </flux:button>
-                        <flux:button variant="primary" icon="crop" @click="cropImage">
-                            {{ __('inventory.crop') }}
-                        </flux:button>
+
+            <flux:separator class="mt-8" />
+
+            <div class="mt-8 grid md:grid-cols-2 gap-6">
+                <div>
+                    <flux:heading class="text-[1.2rem] font-semibold mb-4">{{ __('inventory.images') }}</flux:heading>
+                    @if(count($pictures) > 0)
+                        <div class="grid grid-cols-3 md:grid-cols-4 xl:grid-cols-5 gap-3 mb-6">
+                            @foreach($pictures as $index => $picture)
+                                <div class="relative rounded-lg overflow-hidden border border-zinc-200 dark:border-zinc-700">
+                                    <img
+                                        src="{{ $picture['url'] }}"
+                                        class="block rounded-lg shadow-xs"
+                                        alt="{{ __('inventory.image') . ' ' . $index + 1 }}"
+                                    />
+                                    <button
+                                        wire:click="deleteImage('{{ $picture['filename'] }}')"
+                                        title="{{ __('inventory.deleteImage') }}"
+                                        class="absolute flex items-center justify-center w-full h-full inset-0 opacity-0 hover:opacity-100 focus:opacity-100 bg-zinc-50/50 dark:bg-zinc-900/50 backdrop-blur-sm z-10 cursor-pointer ease-in-out duration-300"
+                                    >
+                                        <div class="block p-3">
+                                            <flux:icon.trash-2 class="size-8" />
+                                        </div>
+                                    </button>
+                                </div>
+                            @endforeach
+                        </div>
+                    @endif
+                    <div x-data="cropper">
+                        <flux:field class="flex flex-col">
+                            <flux:label>{{ __('inventory.uploadPicture') }}</flux:label>
+                            <input
+                                type="file"
+                                x-show="!imageIsSelected"
+                                x-on:change="loadImage"
+                                accept="image/jpeg,image/png"
+                                class="h-[12rem] border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-800 shadow-xsh rounded-lg p-2"
+                            />
+                            <img id="image" class="h-[12rem] w-full" x-show="imageIsSelected">
+                            <flux:error name="imageInput" />
+                        </flux:field>
+                        <div class="flex justify-end gap-x-4 mt-6" x-show="imageIsSelected">
+                            <flux:button icon="ban" @click="removeImage">
+                                {{ __('common.cancel') }}
+                            </flux:button>
+                            <flux:button variant="primary" icon="upload" @click="cropImage">
+                                {{ __('inventory.upload') }}
+                            </flux:button>
+                        </div>
                     </div>
                 </div>
-            </div>
-            <div class="mt-8">
-                <flux:heading class="text-[1.2rem] font-semibold mb-4">{{ __('inventory.attachments') }}</flux:heading>
-
-                <input
-                    type="file"
-                    multiple
-                    wire:model="attachments"
-                    class="w-full h-[8rem] px-3 py-2 border border-zinc-200 rounded-md cursor-pointer"
-                />
-                <div class="flex justify-end gap-x-4 mt-6">
-                    <flux:button icon="ban" @click="removeImage">
-                        {{ __('common.cancel') }}
-                    </flux:button>
-                    <flux:button variant="primary" icon="upload" @click="cropImage">
-                        {{ __('inventory.upload') }}
-                    </flux:button>
+                <div>
+                    <flux:heading class="text-[1.2rem] font-semibold mb-4">{{ __('inventory.attachments') }}</flux:heading>
+                    @if(count($attachments) > 0)
+                        <div class="flex flex-col gap-3 w-full mb-6">
+                            @foreach($attachments as $key => $file)
+                                <div class="flex gap-3">
+                                    <flux:input
+                                        wire:model="attachments.{{ $key }}.title"
+                                        wire:change="updateAttachmentTitle({{ $key }})"
+                                        class="flex-1"
+                                        placeholder="{{ __('inventory.title') }}"
+                                    />
+                                    <flux:button
+                                        icon="eye"
+                                        wire:click="downloadAttachment('{{ $file->filename }}')"
+                                        title="{{ __('common.view') }}: {{ $file->title }}"
+                                        class="w-[2.5rem] cursor-pointer"
+                                    />
+                                    <flux:button
+                                        icon="trash-2"
+                                        wire:click="deleteAttachment('{{ $file->filename }}')"
+                                        title="{{ __('common.delete') }}: {{ $file->title }}"
+                                        class="w-[2.5rem] cursor-pointer"
+                                    />
+                                </div>
+                            @endforeach
+                        </div>
+                    @endif
+                    <flux:field class="flex flex-col">
+                        <flux:label>{{ __('inventory.uploadAttachments') }}</flux:label>
+                        <input
+                            type="file"
+                            wire:model="attachmentsInput"
+                            multiple
+                            accept="application/pdf"
+                            class="h-[12rem] border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-800 shadow-xsh rounded-lg p-2"
+                        />
+                        <flux:error name="attachmentsInput" />
+                    </flux:field>
+                    @if(count($attachmentsInput) > 0)
+                        <div class="mt-3 flex flex-col gap-2">
+                            @foreach($attachmentsInput as $index => $file)
+                                <flux:file-item :heading="$file->getClientOriginalName()">
+                                    <x-slot name="actions">
+                                        <flux:file-item.remove
+                                            wire:click="removeAttachmentFromInput({{ $index }})"
+                                            aria-label="{{ 'Remove file: ' . $file->getClientOriginalName() }}"
+                                        />
+                                    </x-slot>
+                                </flux:file-item>
+                            @endforeach
+                        </div>
+                    @endif
+                    <div class="flex justify-end gap-x-4 mt-3">
+                        <flux:button variant="primary" icon="upload" wire:click="uploadAttachments" :disabled="!count($attachmentsInput) > 0">
+                            {{ __('inventory.upload') }}
+                        </flux:button>
+                    </div>
                 </div>
             </div>
         </div>
     </div>
 </div>
-
-@assets
-<link rel="stylesheet" href="/libs/cropperjs/dist/cropper.min.css">
-<script src="/libs/cropperjs/dist/cropper.min.js"></script>
-@endassets
 
 @script
 <script>
@@ -203,7 +273,6 @@ Alpine.data('cropper', () => {
         imgInput: null,
         file: null,
         imageFile: null,
-        imageCropped: null,
         imageIsSelected: false,
         cropper: null,
         loadImage() {
@@ -217,7 +286,7 @@ Alpine.data('cropper', () => {
                 zoomable: false,
             });
 
-            this.file = event.target.files[0]
+            this.file = event.target.files[0];
 
             if (this.file.type.indexOf('image/') === -1) {
                 alert('Bitte wähle eine Bild-Datei aus. / Please select an image file.')
@@ -234,26 +303,29 @@ Alpine.data('cropper', () => {
 
                 reader.readAsDataURL(this.file);
                 this.imageIsSelected = true;
+                console.log(1);
             } else {
                 alert('Dein Browser scheint die FileReader-API nicht zu unterstützen. / Your browser does not seem to support the FileReader API.')
             }
         },
         cropImage() {
-            $wire.image = this.cropper.getCroppedCanvas().toDataURL('image/jpeg')
-            $wire.hasNewImage = true
-            this.imageAdded = true
-            this.dialogPicture = false
-        },
-        removeImage() {
+            const croppedImage = this.cropper.getCroppedCanvas().toDataURL('image/jpeg');
+            $wire.uploadImage(croppedImage);
+
             this.file = null
             this.imageFile = null
-            this.imageCropped = null
             if (this.cropper != null) {
                 this.cropper.destroy()
             }
             this.imageIsSelected = false
-            $wire.image = null
-            this.dialogPicture = false
+        },
+        removeImage() {
+            this.file = null
+            this.imageFile = null
+            if (this.cropper != null) {
+                this.cropper.destroy()
+            }
+            this.imageIsSelected = false
         },
     }
 })

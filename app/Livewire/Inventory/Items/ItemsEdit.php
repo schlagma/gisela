@@ -4,16 +4,20 @@ namespace App\Livewire\Inventory\Items;
 
 use App\Models\Category;
 use App\Models\Group;
+use App\Models\InventoryAttachment;
+use App\Models\InventoryImage;
 use App\Models\Item;
 use App\Models\Place;
+use Flux\Flux;
 use Illuminate\Support\Str;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Intervention\Image\Laravel\Facades\Image;
 use Livewire\Attributes\Locked;
 use Livewire\Component;
 use Livewire\WithFileUploads;
 use Livewire\Attributes\Validate;
-
+ 
 class ItemsEdit extends Component
 {
     use WithFileUploads;
@@ -43,12 +47,13 @@ class ItemsEdit extends Component
     public $receipt = [];
     public $dateOfAccounting = "";
     public $borrowable = false;
-    public $image;
     public $nextInspection = "";
 
-    public $imageUrl;
-    public $imageId;
-    public $hasNewImage = false;
+    public array $pictures = [];
+    public $attachments;
+
+    #[Validate(['attachmentsInput.*' => 'mimetypes:application/pdf'])]
+    public $attachmentsInput = [];
 
     public function mount($id)
     {
@@ -82,11 +87,14 @@ class ItemsEdit extends Component
         $this->borrowable = $item->borrowable;
         $this->nextInspection = $item->next_technical_inspection;
 
-        $this->imageUrl = null;
-        if ($item->image != '') {
-            $this->imageId = [json_decode($item->image)[0]];
-            $this->imageUrl = Storage::temporaryUrl('item-images/' . json_decode($item->image)[0] . '_200.avif', now()->addMinutes(3005));
+        $images = InventoryImage::where('item_id', $this->id)->get();
+        $this->pictures = [];
+        foreach ($images as $image) {
+            $pictureUrl = Storage::temporaryUrl('item-images/' . $image->filename . '_200.avif', now()->addMinutes(3005));
+            array_push($this->pictures, ['url' => $pictureUrl, 'filename' => $image->filename]);
         }
+
+        $this->attachments = DB::table('inventory_attachments')->select('id', 'title', 'filename')->where('item_id', $this->id)->get();
         
         return view('livewire.inventory.items.items-edit', [
             'item' => $item,
@@ -94,64 +102,113 @@ class ItemsEdit extends Component
             'categories' => $categories,
             'groups' => $groups,
             'places' => $places,
-            'imageUrl' => $this->imageUrl,
         ]);
     }
 
-    public function deleteImage()
+    public function uploadImage($imageString)
     {
+        $this->authorize('editor');
+
+        $imgID = Str::uuid();
+        $img = imagecreatefromstring(base64_decode(str_replace('data:image/jpeg;base64,', '', $imageString)));
+        $sizes = [200, 400, 600, 1000];
+
+        foreach ($sizes as $size) {
+            $imgFileName = $imgID . '_' . $size . '.avif';
+            $width = imagesx($img);
+            $height = imagesy($img);
+            $thumb = imagecreatetruecolor($size, $size);
+            imagecopyresized($thumb, $img, 0, 0, 0, 0, $size, $size, $width, $height);
+
+            ob_start();
+            imageavif($thumb, NULL);
+            $imgResult = ob_get_clean();
+
+            Storage::put('item-images/' . $imgFileName, $imgResult);
+        }
+
+        InventoryImage::create([
+            'item_id' => $this->id,
+            'filename' => $imgID,
+        ]);
+
+        Flux::toast(variant: 'success', text: trans('inventory.imageUploaded'));
+    }
+
+    public function deleteImage($filename)
+    {
+        $this->authorize('editor');
+
         $sizes = [200, 400, 600, 1000];
         foreach ($sizes as $size) {
-            $imgFileName = $this->imageId[0] . '_' . $size . '.avif';
-            Storage::delete('item-images/' . $imgFileName);
+            Storage::delete('item-images/' . $filename . '_' . $size . '.avif');
         }
-        $item = DB::table('items')->where('id', $this->id)->update([
-            'image' => null,
-        ]);
-        Toaster::success(trans('inventory.imageDeleted'));
+
+        InventoryImage::where('filename', $filename)->delete();
+
+        Flux::toast(variant: 'success', text: trans('inventory.imageDeleted'));
+    }
+
+    public function removeAttachmentFromInput($index)
+    {
+        $attachment = $this->attachmentsInput[$index];
+        $attachment->delete();
+        unset($this->attachmentsInput[$index]);
+        $this->attachmentsInput = array_values($this->attachmentsInput);
+    }
+
+    public function uploadAttachments()
+    {
+        $this->authorize('editor');
+
+        foreach ($this->attachmentsInput as $file) {
+            $filename = Str::uuid() . '.pdf';
+            $file->storeAs('attachments', $filename);
+            InventoryInventoryAttachment::create([
+                'item_id' => $this->id,
+                'title' => $file->getClientOriginalName(),
+                'filename' => $filename,
+            ]);
+        }
+
+        $this->attachmentsInput = [];
+        
+        Flux::toast(variant: 'success', text: trans('inventory.attachmentsAdded'));
+    }
+
+    public function updateAttachmentTitle($key)
+    {
+        $this->authorize('editor');
+
+        InventoryInventoryAttachment::updateOrCreate(
+            [
+                'id' => $this->attachments[$key]->id
+            ],
+            [
+                'title' => $this->attachments[$key]->title,
+            ]
+        );
+        Flux::toast(variant: 'success', text: trans('inventory.attachmentTitleUpdated'));
     }
 
     public function save()
     {
-        $this->validate();
+        $this->authorize('editor');
 
-        if ($this->hasNewImage) {
-            $imgID = Str::uuid();
-            $imgIDArray = [$imgID];
-
-            if ($this->image != null) {
-                $img = imagecreatefromstring(base64_decode(str_replace('data:image/jpeg;base64,', '', $this->image)));
-                $sizes = [200, 400, 600, 1000];
-
-                foreach ($sizes as $size) {
-                    //$imgFileName = $imgID . '_' . $size . '.webp';
-                    //$imgResult = Image::make($img)->encode('webp', 90)->resize($size, $size);
-
-                    $imgFileName = $imgID . '_' . $size . '.avif';
-                    $width = imagesx($img);
-                    $height = imagesy($img);
-                    $thumb = imagecreatetruecolor($size, $size);
-                    imagecopyresized($thumb, $img, 0, 0, 0, 0, $size, $size, $width, $height);
-
-                    ob_start();
-                    imageavif($thumb, NULL);
-                    $imgResult = ob_get_clean();
-
-                    Storage::put('item-images/' . $imgFileName, $imgResult);
-                }
+        $projectArray = [];
+        if ($this->project != null && $this->project != '') {
+            $projectArray = explode(',', $this->project);
+            for ($i = 0; $i < count($projectArray); $i++) {
+                $projectArray[$i] = trim($projectArray[$i]);
             }
-        } else {
-            $imgIDArray = $this->imageId;
-        }
-        
-        $projectArray = explode(',', $this->project);
-        for ($i = 0; $i < count($projectArray); $i++) {
-            $projectArray[$i] = trim($projectArray[$i]);
         }
 
-        $receiptArray = explode(',', $this->receipt);
-        for ($i = 0; $i < count($receiptArray); $i++) {
-            $receiptArray[$i] = trim($receiptArray[$i]);
+        $receiptArray = [];
+        if ($this->receipt != null && $this->receipt != '') {
+            $receiptArray = explode(',', $this->receipt);
+            for ($i = 0; $i < count($receiptArray); $i++) {
+                $receiptArray[$i] = trim($receiptArray[$i]);
+            }
         }
 
         $item = Item::where('id', $this->id)->update([
@@ -161,8 +218,8 @@ class ItemsEdit extends Component
             'group' => $this->group,
             'category' => $this->category,
             'place' => $this->place,
-            'date_of_receipt' => $this->dateOfReceipt,
-            'date_of_retirement' => $this->dateOfRetirement,
+            'date_of_receipt' => ($this->dateOfReceipt !== '') ? $this->dateOfReceipt : null,
+            'date_of_retirement' => ($this->dateOfRetirement !== '') ? $this->dateOfRetirement : null,
             'number' => $this->number,
             'parent_item' => $this->partOf,
             'supplier' => $this->supplier,
@@ -170,11 +227,29 @@ class ItemsEdit extends Component
             'acquisition_cost' => $this->acquisitionCost,
             'project' => json_encode($projectArray),
             'receipt' => json_encode($receiptArray),
-            'date_of_accounting' => $this->dateOfAccounting,
+            'date_of_accounting' => ($this->dateOfAccounting !== '') ? $this->dateOfAccounting : null,
             'borrowable' => $this->borrowable,
-             //'image' => json_encode($imgIDArray),
-            'next_technical_inspection' => $this->nextInspection,
+            'next_technical_inspection' => ($this->nextInspection !== '') ? $this->nextInspection : null,
         ]);
-        $this->redirect('/inventory/items', navigate: true);
+
+        Flux::toast(variant: 'success', text: trans('inventory.itemUpdated'));
+    }
+
+    public function downloadAttachment($filename)
+    {
+        return Storage::download('attachments/' . $filename);
+    }
+
+    public function deleteAttachment($filename)
+    {
+        $this->authorize('editor');
+        
+        $deletedDB = InventoryInventoryAttachment::where('filename', $filename)->delete();
+        $deletedStorage = Storage::delete('attachments/' . $filename);
+        if ($deletedDB && $deletedStorage) {
+            Flux::toast(variant: 'success', text: trans('inventory.attachmentDeleted'));
+        } else {
+            Flux::toast(variant: 'danger', text: trans('inventory.attachmentDeletionFailed'));
+        }
     }
 }

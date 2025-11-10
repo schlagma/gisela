@@ -2,11 +2,14 @@
 
 namespace App\Livewire\Inventory\Items;
 
+use App\Models\InventoryAttachment;
+use App\Models\InventoryImage;
 use App\Models\Item;
 use App\Models\LendingRequest;
 use Flux\Flux;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Storage;
 use Livewire\Attributes\Locked;
 use Livewire\Component;
@@ -39,6 +42,7 @@ class ItemsView extends Component
                 'groups.title as group',
                 'items.place as place_id',
                 'places.title as place',
+                'places.description as place_description',
                 'places.latitude',
                 'places.longitude',
                 'items.number',
@@ -86,12 +90,13 @@ class ItemsView extends Component
             abort(404);
         }
 
-        $imageUrl = null;
-        if ($item->image != '') {
-            $imageUrl = Storage::temporaryUrl('item-images/' . json_decode($item->image)[0] . '_600.avif', now()->addMinutes(5));
+        $images = InventoryImage::where('item_id', $this->id)->get();
+        $pictures = [];
+        foreach ($images as $image) {
+            $pictureUrl = Storage::temporaryUrl('item-images/' . $image->filename . '_600.avif', now()->addMinutes(3005));
+            array_push($pictures, ['url' => $pictureUrl, 'filename' => $image->filename]);
         }
-
-        $attachments = DB::table('inventory_attachments')->where('id', $this->id)->get();
+        $attachments = InventoryAttachment::where('item_id', $this->id)->get();
 
         $lendings = $this->loadLendings();
         $lendingsForCalendar = [];
@@ -118,7 +123,7 @@ class ItemsView extends Component
         return view('livewire.inventory.items.items-view', [
             'item' => $item,
             'parentItem' => $parentItem,
-            'imageUrl' => $imageUrl,
+            'pictures' => $pictures,
             'attachments' => $attachments,
             'lendings' => $lendingsForCalendar,
         ]);
@@ -167,6 +172,11 @@ class ItemsView extends Component
 
         return response()->streamDownload(function () use ($pdf) {
             echo $pdf->stream();
-        }, 'item-' . $this->id . '.pdf');;
+        }, 'item-' . $this->id . '.pdf');
+    }
+
+    public function downloadAttachment($filename)
+    {
+        return Storage::download('attachments/' . $filename);
     }
 }

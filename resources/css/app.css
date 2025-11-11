@@ -78,7 +78,7 @@
     /* Leaflet.js */
 
     #map {
-        @apply h-[300px] rounded-md border border-zinc-200 dark:border-zinc-700 shadow-xs;
+        @apply rounded-lg border border-zinc-200 dark:border-zinc-700 shadow-xs;
     }
 
     /*#map a {
@@ -154,6 +154,35 @@
 
     input:disabled {
         @apply bg-zinc-100 dark:bg-zinc-800 cursor-not-allowed;
+    }
+
+    .breadcrumbs div:last-of-type > div {
+        @apply text-zinc-600!;
+    }
+
+    .pagination > div {
+        @apply border-zinc-200 dark:border-zinc-700;
+    }
+
+    .pagination > div div {
+        @apply text-sm!;
+    }
+
+    .pagination > div > div:last-of-type {
+        @apply divide-x divide-zinc-200 dark:divide-zinc-700 p-0;
+    }
+
+    .pagination > div > div:last-of-type div,
+    .pagination > div > div:last-of-type button {
+        @apply text-sm! h-8 px-3 rounded-none;
+    }
+
+    .pagination > div > div:last-of-type button {
+        @apply cursor-pointer;
+    }
+
+    .pagination > div > div:last-of-type div[aria-current="page"] {
+        @apply bg-zinc-100 dark:bg-zinc-800;
     }
 
     /* FullCalendar */

@@ -94,4 +94,10 @@ return [
     'upload' => 'Hochladen',
     'uploadAttachments' => 'Anhänge hochladen',
     'uploadPicture' => 'Bild hochladen',
+    'attachmentDeleted' => 'Der Anhang wurde gelöscht.',
+    'attachmentTitleUpdated' => 'Der Titel des Anhangs wurde aktualisiert.',
+    'attachmentsAdded' => 'Die Dateien wurden hochgeladen.',
+    'images' => 'Bilder',
+    'imageUploaded' => 'Das Bild wurde hochgeladen.',
+    'itemUpdated' => 'Der Gegenstand wurde aktualisiert.',
 ];

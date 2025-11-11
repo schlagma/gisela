@@ -94,19 +94,22 @@
                             <flux:editor
                                 toolbar="bold italic underline strike | bullet ordered | subscript superscript | link"
                                 wire:model.live="notes"
+                                placeholder="{{ __('lending.notesPlaceholder') }}"
                             />
                         </flux:field>
 
                         <flux:field class="col-span-full">
                             <flux:label badge="{{ __('common.required') }}">{{ __('lending.lendingRegulations') }}</flux:label>
                             <div class="flex">
-                                <div class="items-center border border-r-0 border-zinc-300 rounded-l-md px-3 py-2 text-zinc-500 dark:bg-white/5 dark:border-white/10 dark:text-gray-300">
+                                <div class="items-center border border-r-0 border-zinc-200 rounded-l-md px-3 py-2 text-zinc-500 dark:bg-white/5 dark:border-white/10 dark:text-gray-300">
                                     <flux:checkbox wire:model.change="termsAccepted" />
                                 </div>
-                                <div class="flex-1 items-center border border-zinc-300 rounded-r-md px-3 py-2 text-zinc-800 dark:bg-white/5 dark:border-white/10 dark:text-gray-300">
-                                    <flux:label>{{ __('lending.lendingRegulationsText') }}</flux:label><br />
-                                    <span class="mr-1"><flux:link href="{{ route('lending-regulations') }}" target="_blank">&#8599; {{ __('lending.lendingRegulations') }}</flux:link></span>
-                                    <span><flux:link href="{{ route('privacy') }}" target="_blank">&#8599; {{ __('common.privacyPolicy') }}</flux:link></span>
+                                <div class="flex-1 items-center border border-zinc-200 rounded-r-md px-3 py-2 text-zinc-800 dark:bg-white/5 dark:border-white/10 dark:text-gray-300">
+                                    <flux:label>{{ __('lending.lendingRegulationsText') }}</flux:label>
+                                    <div class="flex flex-wrap gap-2">
+                                        <flux:button size="sm" icon="external-link" href="{{ route('lending-regulations') }}" target="_blank">{{ __('lending.lendingRegulations') }}</flux:button>
+                                        <flux:button size="sm" icon="external-link" href="{{ route('privacy') }}" target="_blank">{{ __('common.privacyPolicy') }}</flux:button>
+                                    </div>
                                 </div>
                             </div>
                             <flux:error name="termsAccepted" />
@@ -120,7 +123,7 @@
                             <div class="overflow-hidden shadow-sm ring-1 ring-zinc-200 dark:ring-zinc-700 rounded-lg">
                                 <flux:table>
                                     <flux:table.columns>
-                                        <flux:table.column colspan="3" class="bg-zinc-100 dark:bg-zinc-800 !pl-3 !py-2">{{ $subitems[0]->group_title }}</flux:table.column>
+                                        <flux:table.column colspan="3" class="bg-zinc-100 dark:bg-zinc-800 border-zinc-200 dark:border-zinc-700 !pl-3 !py-2">{{ $subitems[0]->group_title }}</flux:table.column>
                                     </flux:table.columns>
                                     <flux:table.rows>
                                         @foreach ($subitems as $item)

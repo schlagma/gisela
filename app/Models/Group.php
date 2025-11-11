@@ -21,6 +21,5 @@ class Group extends Model
         'title',
         'description',
         'email',
-        'roles',
     ];
 }

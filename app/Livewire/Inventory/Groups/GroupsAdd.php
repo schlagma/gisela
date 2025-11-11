@@ -16,8 +16,6 @@ class GroupsAdd extends Component
     #[Validate('required|email')]
     public string $email;
 
-    public ?string $roles;
-
     public function render()
     {
         return view('livewire.inventory.groups.groups-add');
@@ -30,12 +28,12 @@ class GroupsAdd extends Component
             $rolesArray[$i] = trim($rolesArray[$i]);
         }
 
-        $item = Group::create([
+        Group::create([
             'title' => $this->title,
             'description' => $this->description,
             'email' => $this->email,
-            'roles' => json_encode($rolesArray),
         ]);
+        
         $this->redirect('/inventory/groups', navigate: true); 
     }
 }

@@ -37,9 +37,6 @@
                     <flux:table.column>{{ __('inventory.title') }}</flux:table.column>
                     <flux:table.column>{{ __('inventory.description') }}</flux:table.column>
                     <flux:table.column>{{ __('inventory.emailAddress') }}</flux:table.column>
-                    @can('editor', Auth::user())
-                        <flux:table.column>{{ __('inventory.roles') }}</flux:table.column>
-                    @endcan
                     <flux:table.column>
                         <span class="sr-only">{{ __('common.options') }}</span>
                     </flux:table.column>
@@ -56,15 +53,6 @@
                             <flux:table.cell>
                                 <flux:link href="mailto:{{ $group->email }}">{{ $group->email }}</flux:link>
                             </flux:table.cell>
-                            @can('editor', Auth::user())
-                                <flux:table.cell>
-                                    <div class="flex flex-wrap gap-2">
-                                        @foreach(json_decode($group->roles) as $role)
-                                            <flux:badge>{{ $role }}</flux:badge>
-                                        @endforeach
-                                    </div>
-                                </flux:table.cell>
-                            @endcan
                             <flux:table.cell class="flex justify-end gap-2">
                                 <flux:button
                                     variant="primary"

@@ -19,11 +19,6 @@
                         <flux:label>{{ __('inventory.emailAddress') }}</flux:label>
                         <flux:input type="email" wire:model.live="email" />
                     </flux:field>
-
-                    <flux:field class="col-span-full">
-                        <flux:label>{{ __('inventory.roles') }}</flux:label>
-                        <flux:input wire:model="roles" />
-                    </flux:field>
                 </div>
             </div>
         </div>

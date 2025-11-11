@@ -27,20 +27,18 @@
                                 </div>
                             </div>
                         @endif
-                        @if ($group->roles != '')
-                            @can('editor', Auth::user())
-                                <div class="grid sm:grid-cols-[12rem_1fr] border-t border-black/10 dark:border-white/10">
-                                    <div class="py-3 px-3 first:ps-0 last:pe-0 text-zinc-800 dark:text-zinc-300 font-bold">{{ __('inventory.roles') }}</div>
-                                    <div class="py-3 px-3 first:ps-0 last:pe-0 text-zinc-800 dark:text-zinc-300">
-                                        <div class="flex flex-wrap gap-2">
-                                            @foreach(json_decode($group->roles) as $role)
-                                                <flux:badge>{{ $role }}</flux:badge>
-                                            @endforeach
-                                        </div>
+                        @can('editor', Auth::user())
+                            <div class="grid sm:grid-cols-[12rem_1fr] border-t border-black/10 dark:border-white/10">
+                                <div class="py-3 px-3 first:ps-0 last:pe-0 text-zinc-800 dark:text-zinc-300 font-bold">{{ __('inventory.roles') }}</div>
+                                <div class="py-3 px-3 first:ps-0 last:pe-0 text-zinc-800 dark:text-zinc-300">
+                                    <div class="flex flex-wrap gap-2">
+                                        @foreach($roles as $role)
+                                            <flux:badge>{{ $role->role }}</flux:badge>
+                                        @endforeach
                                     </div>
                                 </div>
-                            @endcan
-                        @endif
+                            </div>
+                        @endcan
                     </div>
                 </div>
             </div>

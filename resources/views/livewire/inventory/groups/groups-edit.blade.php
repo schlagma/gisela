@@ -1,9 +1,9 @@
-<div class="px-6 pt-6 sm:px-8 overflow-y-auto h-full">
-    <form wire:submit="save" class="flex flex-col h-full">
-        <div class="space-y-12">
-            <div class="pb-12">
-                <flux:heading size="xl">{{ __('inventory.editGroup') }}</flux:heading>
+<div class="px-6 pt-6 sm:px-8 overflow-y-auto flex flex-col h-full">
+    <flux:heading size="xl">{{ __('inventory.editGroup') }}</flux:heading>
 
+    <div class="space-y-12">
+        <div class="grid xl:grid-cols-2 gap-6 mb-8">
+            <div>
                 <div class="mt-8 grid grid-cols-1 gap-x-6 gap-y-6">
                     <flux:field>
                         <flux:input label="{{ __('inventory.title') }}" wire:model="title" />
@@ -14,20 +14,48 @@
                     <div>
                         <flux:input label="{{ __('inventory.emailAddress') }}" wire:model="email" />
                     </div>
-                    <div>
-                        <flux:input label="{{ __('inventory.roles') }}" wire:model="roles" />
-                    </div>
                 </div>
             </div>
-        </div>
 
-        <div class="py-6 -mx-8 mt-auto px-8 flex items-center justify-end gap-x-4 border-t border-zinc-200 dark:border-zinc-900 bg-zinc-100 dark:bg-zinc-800">
-            <flux:button wire:navigate href="{{ url()->previous() }}" icon="ban">
-                {{ __('common.cancel') }}
-            </flux:button>
-            <flux:button variant="primary" @click="sendNewPlaceData" icon="save">
-                {{ __('common.save') }}
-            </flux:button>
+            <div class="mt-8">
+                <ui-label class="text-sm">{{ __('inventory.roles') }}</ui-label>
+
+                @if(count($roles) > 0)
+                    <div class="mb-4">
+                        @foreach($roles as $role)
+                            <flux:input.group>
+                                <flux:input.group.prefix>{{ $role->role }}</flux:input.group.prefix>
+                                <flux:button
+                                    icon="x"
+                                    title="{{ __('inventory.removeRole') }}"
+                                    wire:click="removeRole({{ $role->id }})"
+                                    class="cursor-pointer"
+                                />
+                            </flux:input.group>
+                        @endforeach
+                    </div>
+                @endif
+
+                <flux:input.group>
+                    <flux:input placeholder="{{ __('inventory.role') }}" wire:model="newRole" />
+                    <flux:button
+                        variant="primary"
+                        icon="plus"
+                        title="{{ __('inventory.addRole') }}"
+                        wire:click="addRole"
+                        class="cursor-pointer"
+                    />
+                </flux:input.group>
+            </div>
         </div>
-    </form>
+    </div>
+
+    <div class="py-6 -mx-8 mt-auto px-8 flex items-center justify-end gap-x-4 border-t border-zinc-200 dark:border-zinc-900 bg-zinc-100 dark:bg-zinc-800">
+        <flux:button wire:navigate href="{{ url()->previous() }}" icon="ban">
+            {{ __('common.cancel') }}
+        </flux:button>
+        <flux:button variant="primary" wire:click="save" icon="save">
+            {{ __('common.save') }}
+        </flux:button>
+    </div>
 </div>

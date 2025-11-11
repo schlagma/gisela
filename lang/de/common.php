@@ -45,4 +45,7 @@ return [
     'sourceCode' => 'Quelltext',
     'translate' => 'Übersetzen',
     'dropFileHere' => 'Datei hier ablegen oder zum Durchsuchen klicken',
+    'currency' => 'Währung',
+    'and' => 'und',
+    'contributors' => 'Beitragende',
 ];

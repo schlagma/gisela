@@ -6,6 +6,7 @@ return [
     'apply' => 'Apply',
     'back' => 'Back',
     'cancel' => 'Cancel',
+    'currency' => 'Currency',
     'documentation' => 'Documentation',
     'edit' => 'Edit',
     'delete' => 'Delete',
@@ -14,7 +15,7 @@ return [
     'multipleSeparatedByComma' => 'multiple separated by comma',
     'options' => 'Options',
     'view' => 'View',
-    'source_code' => 'Source Code',
+    'sourceCode' => 'Source Code',
     'imprint' => 'Imprint',
     'privacyPolicy' => 'Privacy Policy',
     'accessibility' => 'Accessibility',
@@ -33,4 +34,6 @@ return [
     'license' => 'EUPL 1.2 (or later)',
     'translate' => 'Translate',
     'dropFileHere' => 'Drop file here or click to browse',
+    'and' => 'and',
+    'contributors' => 'contributors',
 ];

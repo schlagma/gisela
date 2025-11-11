@@ -28,6 +28,7 @@ return [
     'lendingRequestIntro' => 'Here you can request the lending of inventory from the StuRa and the faculty student councils (FSR). The request should be received by the lending officer at least two weeks before the start of the lending, so that there is enough time for any necessary arrangements.',
     'lendingRequestsTitle' => 'Lending Requests',
     'lendingRequestsText' => 'A list of all current lending requests according to their respective processing status.',
+    'notesPlaceholder' => 'Do you have any further comments?',
     'messagePlaceholder' => 'Text of your message',
     'organization' => 'Organization',
     'organizationPlaceholder' => 'Department IT',

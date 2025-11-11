@@ -8,167 +8,218 @@ use Diglactic\Breadcrumbs\Breadcrumbs;
 //  with `$trail`. This is nice for IDE type checking and completion.
 use Diglactic\Breadcrumbs\Generator as BreadcrumbTrail;
 
-// Home > Blog
+use Illuminate\Support\Facades\Route;
+
+
+// Home > Inventory
 Breadcrumbs::for('inventory', function (BreadcrumbTrail $trail) {
-    $trail->push(__('inventory.inventory'), route('items-index'));
+    $trail->push(trans('inventory.inventory'), route('items-index'));
 });
 
-// Home > Blog
+// Home > Inventory > Inventory Register
 Breadcrumbs::for('items-index', function (BreadcrumbTrail $trail) {
     $trail->parent('inventory');
-    $trail->push(__('inventory.inventoryTitle'), route('items-index'));
+    $trail->push(trans('inventory.inventoryTitle'), route('items-index'));
 });
 
-Breadcrumbs::for('items-view', function (BreadcrumbTrail $trail) {
-    $trail->parent('inventory');
-    $trail->push('View', route('items-view', ['id' => 1]));
-});
-
+// Home > Inventory > Add item
 Breadcrumbs::for('items-add', function (BreadcrumbTrail $trail) {
     $trail->parent('inventory');
-    $trail->push(__('inventory.addItem'), route('items-add'));
+    $trail->push(trans('inventory.addItem'), route('items-add'));
 });
 
-Breadcrumbs::for('items-edit', function (BreadcrumbTrail $trail) {
+// Home > Inventory > ID > View
+Breadcrumbs::for('items-view', function (BreadcrumbTrail $trail) {
+    $id = Route::current()->parameter('id');
     $trail->parent('inventory');
-    $trail->push(__('common.edit'));
+    $trail->push($id, route('items-view', ['id' => $id]));
+    $trail->push(trans('common.view'));
 });
 
+// Home > Inventory > ID > Edit
+Breadcrumbs::for('items-edit', function (BreadcrumbTrail $trail) {
+    $id = Route::current()->parameter('id');
+    $trail->parent('inventory');
+    $trail->push($id, route('items-edit', ['id' => $id]));
+    $trail->push(trans('common.edit'));
+});
+
+// Home > Inventory > Retired Items
 Breadcrumbs::for('items-retired', function (BreadcrumbTrail $trail) {
     $trail->parent('inventory');
-    $trail->push(__('inventory.retiredItems'), route('items-retired'));
+    $trail->push(trans('inventory.retiredItems'), route('items-retired'));
 });
 
-// Home > Blog
+// Home > Inventory > Export
 Breadcrumbs::for('export', function (BreadcrumbTrail $trail) {
     $trail->parent('inventory');
     $trail->push('Export', route('export'));
 });
 
-// Home > Blog
+// Home > Inventory > Categories
 Breadcrumbs::for('categories-index', function (BreadcrumbTrail $trail) {
     $trail->parent('inventory');
-    $trail->push(__('inventory.categoriesTitle'), route('categories-index'));
+    $trail->push(trans('inventory.categoriesTitle'), route('categories-index'));
 });
 
+// Home > Inventory > Categories > Add
 Breadcrumbs::for('categories-add', function (BreadcrumbTrail $trail) {
     $trail->parent('categories-index');
-    $trail->push(__('common.add'));
+    $trail->push(trans('common.add'));
 });
 
+// Home > Inventory > Categories > ID > Edit
 Breadcrumbs::for('categories-edit', function (BreadcrumbTrail $trail) {
+    $id = Route::current()->parameter('id');
     $trail->parent('categories-index');
-    $trail->push(__('common.edit'));
+    $trail->push($id, route('categories-edit', ['id' => $id]));
+    $trail->push(trans('common.edit'));
 });
 
-// Home > Blog
+// Home > Inventory > Places
 Breadcrumbs::for('places-index', function (BreadcrumbTrail $trail) {
     $trail->parent('inventory');
-    $trail->push(__('inventory.placesTitle'), route('places-index'));
+    $trail->push(trans('inventory.placesTitle'), route('places-index'));
 });
 
-Breadcrumbs::for('places-view', function (BreadcrumbTrail $trail) {
-    $trail->parent('places-index');
-    $trail->push(__('common.view'));
-});
-
+// Home > Inventory > Places > Add
 Breadcrumbs::for('places-add', function (BreadcrumbTrail $trail) {
     $trail->parent('places-index');
-    $trail->push(__('common.add'));
+    $trail->push(trans('common.add'));
 });
 
-Breadcrumbs::for('places-edit', function (BreadcrumbTrail $trail) {
+// Home > Inventory > Places > ID > View
+Breadcrumbs::for('places-view', function (BreadcrumbTrail $trail) {
+    $id = Route::current()->parameter('id');
     $trail->parent('places-index');
-    $trail->push(__('common.edit'));
+    $trail->push($id, route('places-view', ['id' => $id]));
+    $trail->push(trans('common.view'));
 });
 
-// Groups
+// Home > Inventory > Places > ID > Edit
+Breadcrumbs::for('places-edit', function (BreadcrumbTrail $trail) {
+    $id = Route::current()->parameter('id');
+    $trail->parent('places-index');
+    $trail->push($id, route('places-edit', ['id' => $id]));
+    $trail->push(trans('common.edit'));
+});
 
+// Home > Inventory > Groups
 Breadcrumbs::for('groups-index', function (BreadcrumbTrail $trail) {
     $trail->parent('inventory');
-    $trail->push(__('inventory.groupsTitle'), route('groups-index'));
+    $trail->push(trans('inventory.groupsTitle'), route('groups-index'));
 });
 
-Breadcrumbs::for('groups-view', function (BreadcrumbTrail $trail) {
-    $trail->parent('groups-index');
-    $trail->push(__('common.view'));
-});
-
+// Home > Inventory > Groups > Add
 Breadcrumbs::for('groups-add', function (BreadcrumbTrail $trail) {
     $trail->parent('groups-index');
-    $trail->push(__('common.add'));
+    $trail->push(trans('common.add'));
 });
 
-Breadcrumbs::for('groups-edit', function (BreadcrumbTrail $trail) {
+// Home > Inventory > Groups > ID > View
+Breadcrumbs::for('groups-view', function (BreadcrumbTrail $trail) {
+    $id = Route::current()->parameter('id');
     $trail->parent('groups-index');
-    $trail->push(__('common.edit'));
+    $trail->push($id, route('groups-view', ['id' => $id]));
+    $trail->push(trans('common.view'));
 });
 
+// Home > Inventory > Groups > ID > Edit
+Breadcrumbs::for('groups-edit', function (BreadcrumbTrail $trail) {
+    $id = Route::current()->parameter('id');
+    $trail->parent('groups-index');
+    $trail->push($id, route('groups-edit', ['id' => $id]));
+    $trail->push(trans('common.edit'));
+});
+
+
+// Home > Inventory Management
+Breadcrumbs::for('inventory-management', function (BreadcrumbTrail $trail) {
+    $trail->push(trans('inventory.inventoryManagement'), route('items-index'));
+});
+
+// Home > Inventory Management > Mass Actions
+Breadcrumbs::for('mass-actions', function (BreadcrumbTrail $trail) {
+    $trail->parent('inventory-management');
+    $trail->push(trans('inventory.massActionsTitle'), route('mass-actions'));
+});
+
+// Home > Inventory Management > Technical Inspections
+Breadcrumbs::for('technical-inspection', function (BreadcrumbTrail $trail) {
+    $trail->parent('inventory-management');
+    $trail->push(trans('inventory.technicalInspection'), route('technical-inspection'));
+});
+
+
+// Home > Lending
 Breadcrumbs::for('lending', function (BreadcrumbTrail $trail) {
-    $trail->push(__('lending.lending'));
+    $trail->push(trans('lending.lending'));
 });
 
+// Home > Lending > New Lending Request
 Breadcrumbs::for('lending-new', function (BreadcrumbTrail $trail) {
     $trail->parent('lending');
     $trail->push(trans('lending.lendingRequestTitle'), route('lending-new'));
 });
 
+// Home > Lending > My Lendings
 Breadcrumbs::for('lending-my', function (BreadcrumbTrail $trail) {
     $trail->parent('lending');
-    $trail->push('New', route('lending-my'));
+    $trail->push(trans('lending.myLendingsTitle'), route('lending-my'));
 });
 
+// Home > Lending > My Lendings > Past
+Breadcrumbs::for('lending-my-past', function (BreadcrumbTrail $trail) {
+    $trail->parent('lending-my');
+    $trail->push(trans('lending.pastLendings'), route('lending-my-past'));
+});
+
+// Home > Lending > All Lendings
 Breadcrumbs::for('lending-all', function (BreadcrumbTrail $trail) {
     $trail->parent('lending');
-    $trail->push('All', route('lending-all'));
+    $trail->push(trans('lending.allLendings'), route('lending-all'));
 });
 
+// Home > Lending > Past Lendings
 Breadcrumbs::for('lending-past', function (BreadcrumbTrail $trail) {
     $trail->parent('lending');
     $trail->push('Past', route('lending-past'));
 });
 
+// Home > Lending > ID > View
 Breadcrumbs::for('lending-view', function (BreadcrumbTrail $trail) {
+    $id = Route::current()->parameter('id');
     $trail->parent('lending');
-    $trail->push(__('common.view'));
+    $trail->push($id, route('lending-view', ['id' => $id]));
+    $trail->push(trans('common.view'));
 });
 
+// Home > Lending > ID > Edit
 Breadcrumbs::for('lending-edit', function (BreadcrumbTrail $trail) {
+    $id = Route::current()->parameter('id');
     $trail->parent('lending');
-    $trail->push(__('common.edit'));
-});
-
-// Inventory Management
-
-Breadcrumbs::for('inventory-management', function (BreadcrumbTrail $trail) {
-    $trail->push(__('inventory.inventoryManagement'), route('items-index'));
-});
-
-Breadcrumbs::for('mass-actions', function (BreadcrumbTrail $trail) {
-    $trail->parent('inventory-management');
-    $trail->push(__('inventory.massActionsTitle'), route('mass-actions'));
-});
-
-Breadcrumbs::for('technical-inspection', function (BreadcrumbTrail $trail) {
-    $trail->parent('inventory-management');
-    $trail->push(__('inventory.technicalInspection'), route('technical-inspection'));
+    $trail->push($id, route('lending-edit', ['id' => $id]));
+    $trail->push(trans('common.edit'));
 });
 
 
-// Legal
-
+// Home > Legal > Imprint
 Breadcrumbs::for('imprint', function (BreadcrumbTrail $trail) {
-    $trail->push(__('common.imprint'));
+    $trail->push(trans('common.imprint'));
 });
 
+// Home > Legal > Privacy
 Breadcrumbs::for('privacy', function (BreadcrumbTrail $trail) {
-    $trail->push(__('common.privacyPolicy'));
+    $trail->push(trans('common.privacyPolicy'));
 });
 
+// Home > Legal > Accessibility
 Breadcrumbs::for('accessibility', function (BreadcrumbTrail $trail) {
-    $trail->push(__('common.accessibility'));
+    $trail->push(trans('common.accessibility'));
 });
 
+// Home > Legal > Edit texts
 Breadcrumbs::for('legal.edit', function (BreadcrumbTrail $trail) {
-    $trail->push(__('common.edit'));
+    $trail->push(trans('legal.legal'));
+    $trail->push(trans('legal.editLegalTexts'));
 });

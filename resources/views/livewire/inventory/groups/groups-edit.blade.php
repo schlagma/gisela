@@ -1,4 +1,4 @@
-<div class="px-6 pt-6 sm:px-8 sm:pt-8 overflow-y-auto h-full">
+<div class="px-6 pt-6 sm:px-8 overflow-y-auto h-full">
     <form wire:submit="save" class="flex flex-col h-full">
         <div class="space-y-12">
             <div class="pb-12">

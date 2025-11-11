@@ -1,4 +1,4 @@
-<div class="p-6 sm:p-8 overflow-y-auto">
+<div class="p-6 sm:px-8 overflow-y-auto">
     <div class="sm:flex sm:items-center">
         <div class="sm:flex-auto">
             <flux:heading size="xl">{{ __('inventory.groupsTitle') }}</flux:heading>
@@ -41,6 +41,9 @@
                     @can('editor', Auth::user())
                         <flux:table.column>{{ __('inventory.roles') }}</flux:table.column>
                     @endcan
+                    <flux:table.column>
+                        <span class="sr-only">{{ __('common.options') }}</span>
+                    </flux:table.column>
                 </flux:table.columns>
                 <flux:table.rows>
                     @foreach($groups as $group)
@@ -56,9 +59,11 @@
                             </flux:table.cell>
                             @can('editor', Auth::user())
                                 <flux:table.cell>
-                                    @foreach(json_decode($group->roles) as $role)
-                                        <flux:badge>{{ $role }}</flux:badge>
-                                    @endforeach
+                                    <div class="flex flex-wrap gap-2">
+                                        @foreach(json_decode($group->roles) as $role)
+                                            <flux:badge>{{ $role }}</flux:badge>
+                                        @endforeach
+                                    </div>
                                 </flux:table.cell>
                             @endcan
                             <flux:table.cell class="flex justify-end gap-2">
@@ -93,14 +98,14 @@
                 </flux:table.rows>
             </flux:table>
         @else
-            <div>
-                <p class="text-zinc-800 dark:text-white">{{ __('inventory.noSearchResults') }}</p>
-            </div>
+            <flux:callout variant="warning" icon="exclamation-circle" heading="{{ __('inventory.noSearchResults') }}" />
         @endif
     </div>
-    <div class="mt-6">
-        {{ $groups->links() }}
+    
+    <div class="pagination">
+        <flux:pagination :paginator="$groups" />
     </div>
+
     @else
     <div class="flex h-full mt-[5rem]">
         <div class="flex flex-col m-auto">

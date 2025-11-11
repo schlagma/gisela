@@ -20,8 +20,6 @@ class GroupsIndex extends Component
     #[Url]
     public $description = '';
 
-    public $ready = false;
-
     public function render()
     {
         $query = Group::orderBy('title', 'asc');
@@ -39,10 +37,6 @@ class GroupsIndex extends Component
         }
 
         $groups = $query->paginate(10);
-
-        if (count($groups) > 0) {
-            $this->ready = true;
-        }
 
         return view('livewire.inventory.groups.groups-index', ['groups' => $groups]);
     }

@@ -12,7 +12,6 @@
         </div>
     </div>
 
-    @if ($ready)
     <div class="mt-6 flow-root">
         <div class="mb-8 grid sm:grid-cols-2 gap-6">
             <div>
@@ -79,13 +78,4 @@
     <div class="pagination">
         <flux:pagination :paginator="$places" />
     </div>
-
-    @else
-    <div class="flex h-full mt-[5rem]">
-        <div class="flex flex-col m-auto">
-            <div class="mx-auto mb-6 text-zinc-500">@svg('mdi-alert-box', 'size-14')</div>
-            <p class="text-2xl text-center">Keine Orte vorhanden.<br>Über den Button oben kannst du welche anlegen.</p>
-        </div>
-    </div>
-    @endif
 </div>

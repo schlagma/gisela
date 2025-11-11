@@ -20,8 +20,6 @@ class PlacesIndex extends Component
     #[Url]
     public $description = '';
 
-    public $ready = false;
-
     public function render()
     {
         $query = Place::orderBy('title', 'asc');
@@ -44,12 +42,6 @@ class PlacesIndex extends Component
             } else {
                 array_push($inUse, [$place->id => true]);
             }
-        }
-
-        Log::info($inUse);
-
-        if (count($places) > 0) {
-            $this->ready = true;
         }
 
         return view('livewire.inventory.places.places-index', [

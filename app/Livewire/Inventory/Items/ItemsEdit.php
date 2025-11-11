@@ -164,7 +164,7 @@ class ItemsEdit extends Component
         foreach ($this->attachmentsInput as $file) {
             $filename = Str::uuid() . '.pdf';
             $file->storeAs('attachments', $filename);
-            InventoryInventoryAttachment::create([
+            InventoryAttachment::create([
                 'item_id' => $this->id,
                 'title' => $file->getClientOriginalName(),
                 'filename' => $filename,
@@ -180,7 +180,7 @@ class ItemsEdit extends Component
     {
         $this->authorize('editor');
 
-        InventoryInventoryAttachment::updateOrCreate(
+        InventoryAttachment::updateOrCreate(
             [
                 'id' => $this->attachments[$key]->id
             ],
@@ -244,7 +244,7 @@ class ItemsEdit extends Component
     {
         $this->authorize('editor');
         
-        $deletedDB = InventoryInventoryAttachment::where('filename', $filename)->delete();
+        $deletedDB = InventoryAttachment::where('filename', $filename)->delete();
         $deletedStorage = Storage::delete('attachments/' . $filename);
         if ($deletedDB && $deletedStorage) {
             Flux::toast(variant: 'success', text: trans('inventory.attachmentDeleted'));

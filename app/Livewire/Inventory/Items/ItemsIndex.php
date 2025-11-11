@@ -43,18 +43,18 @@ class ItemsIndex extends Component
         $query = DB::table('items')->whereNull('date_of_retirement');
 
         if ($this->itemID != '') {
-            $query->where('id', 'like', '%' . $this->itemID . '%');
+            $query->where('items.id', 'like', '%' . $this->itemID . '%');
         }
         if ($this->title != '') {
-            $query->where('title', 'like', '%' . $this->title . '%');
+            $query->where('items.title', 'like', '%' . $this->title . '%');
         }
         if ($this->description != '') {
-            $query->where('description', 'like', '%' . $this->description . '%');
+            $query->where('items.description', 'like', '%' . $this->description . '%');
         }
         if ($this->borrowable == 'yes') {
-            $query->where('borrowable', true);
+            $query->where('items.borrowable', true);
         } elseif ($this->borrowable == 'no') {
-            $query->where('borrowable', false);
+            $query->where('items.borrowable', false);
         }
 
         if (count($this->category) > 0) {

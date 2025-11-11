@@ -1,5 +1,5 @@
-<div class="p-6 sm:p-8 overflow-y-auto">
-    <div class="sm:flex sm:items-center">
+<div class="p-6 sm:px-8 overflow-y-auto">
+    <div class="sm:flex">
         <div class="sm:flex-auto">
             <flux:heading size="xl">{{ __('inventory.categoriesTitle') }}</flux:heading>
         </div>
@@ -28,6 +28,9 @@
                 <flux:table.columns>
                     <flux:table.column>{{ __('inventory.title') }}</flux:table.column>
                     <flux:table.column>{{ __('inventory.description') }}</flux:table.column>
+                    <flux:table.column>
+                        <span class="sr-only">{{ __('common.options') }}</span>
+                    </flux:table.column>
                 </flux:table.columns>
                 <flux:table.rows>
                     @foreach($categories as $category)
@@ -56,12 +59,11 @@
                 </flux:table.rows>
             </flux:table>
         @else
-            <div>
-                <p class="text-zinc-800 dark:text-white">Die Suche ergab keine Ergebnisse.</p>
-            </div>
+            <flux:callout variant="warning" icon="exclamation-circle" heading="{{ __('inventory.noSearchResults') }}" />
         @endif
     </div>
-    <div class="mt-6">
-        {{ $categories->links() }}
+    
+    <div class="pagination">
+        <flux:pagination :paginator="$categories" />
     </div>
 </div>

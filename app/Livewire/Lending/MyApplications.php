@@ -35,31 +35,13 @@ class MyApplications extends Component
             ->orderBy('project_begin', 'asc')
             ->get();
 
-        $lendingsPast = LendingRequest::select(
-                'lending_requests.id',
-                'groups.title as group_name',
-                'name',
-                'organization',
-                'project_name',
-                'project_begin',
-                'project_end',
-                'ab_ok_date',
-                'hv_ok_date',
-                'deposit',
-                'deposit_paid_date',
-                'status'
-            )
-            ->join('groups', 'groups.id', '=', 'lending_requests.group_id')
-            ->where('username', auth()->user()->username)
+        $lendingsPast = LendingRequest::where('username', auth()->user()->username)
             ->whereIn('status', ['5', '6', '7'])
-            ->orderBy('project_begin', 'asc')
-            ->paginate(12);
+            ->count();
 
-        return view('livewire.lending.my-applications',
-            [
-                'lendingsCurrent' => $lendingsCurrent,
-                'lendingsPast' => $lendingsPast,
-            ]
-        );
+        return view('livewire.lending.my-applications', [
+            'lendingsCurrent' => $lendingsCurrent,
+            'lendingsPast' => $lendingsPast,
+        ]);
     }
 }

@@ -1,4 +1,4 @@
-<div class="p-6 sm:p-8 w-full h-full">
+<div class="p-6 sm:px-8 w-full h-full">
     <div class="sm:flex">
         <flux:heading size="xl">{{ $lending->project_name }}</flux:heading>
         <div class="ml-auto flex gap-2">
@@ -383,53 +383,53 @@
                     @endcanany
                 </div>
             </legend>
-            <div class="p-4 grid gap-3">
-                <div class="grid sm:grid-cols-[12rem_1fr] gap-1 sm:gap-4">
+            <div class="p-4 grid gap-3 divide-y divide-zinc-200 dark:divide-zinc-700 -mb-3">
+                <div class="grid sm:grid-cols-[12rem_1fr] gap-1 sm:gap-4 pb-3">
                     <span class="font-semibold">{{ __('lending.project') }}</span>
                     <span>{{ $lending->project_name }}</span>
                 </div>
-                <div class="grid sm:grid-cols-[12rem_1fr] gap-1 sm:gap-4">
+                <div class="grid sm:grid-cols-[12rem_1fr] gap-1 sm:gap-4 pb-3">
                     <span class="font-semibold">{{ __('lending.projectPeriod') }}</span>
                     <span>{{ $lending->project_begin }} &ndash; {{ $lending->project_end }}</span>
                 </div>
-                <div class="grid sm:grid-cols-[12rem_1fr] gap-1 sm:gap-4">
+                <div class="grid sm:grid-cols-[12rem_1fr] gap-1 sm:gap-4 pb-3">
                     <span class="font-semibold">{{ __('lending.projectDescription') }}</span>
-                    <span>{!! $lending->project_description !!}</span>
+                    <span class="space-y-2">{!! $lending->project_description !!}</span>
                 </div>
                 @if ($lending->organization)
-                <div class="grid sm:grid-cols-[12rem_1fr] gap-1 sm:gap-4">
+                <div class="grid sm:grid-cols-[12rem_1fr] gap-1 sm:gap-4 pb-3">
                     <span class="font-semibold">{{ __('lending.organization') }}</span>
                     <span>{{ $lending->organization }}</span>
                 </div>
                 @endif
-                <div class="grid sm:grid-cols-[12rem_1fr] gap-1 sm:gap-4">
+                <div class="grid sm:grid-cols-[12rem_1fr] gap-1 sm:gap-4 pb-3">
                     <span class="font-semibold">{{ __('lending.name') }}</span>
                     <span>{{ $lending->name }}</span>
                 </div>
-                <div class="grid sm:grid-cols-[12rem_1fr] gap-1 sm:gap-4">
+                <div class="grid sm:grid-cols-[12rem_1fr] gap-1 sm:gap-4 pb-3">
                     <span class="font-semibold">{{ __('lending.address') }}</span>
                     <span>{{ $lending->address }}</span>
                 </div>
-                <div class="grid sm:grid-cols-[12rem_1fr] gap-1 sm:gap-4">
+                <div class="grid sm:grid-cols-[12rem_1fr] gap-1 sm:gap-4 pb-3">
                     <span class="font-semibold">{{ __('lending.emailAddress') }}</span>
                     <span><flux:link href="mailto:{{ $lending->email }}">{{ $lending->email }}</flux:link></span>
                 </div>
                 @if ($lending->phone)
-                <div class="grid sm:grid-cols-[12rem_1fr] gap-1 sm:gap-4">
+                <div class="grid sm:grid-cols-[12rem_1fr] gap-1 sm:gap-4 pb-3">
                     <span class="font-semibold">{{ __('lending.phoneNumber') }}</span>
                     <span><flux:link href="tel:{{ $lending->phone }}">{{ $lending->phone }}</flux:link></span>
                 </div>
                 @endif
-                <div class="grid sm:grid-cols-[12rem_1fr] gap-x-4">
+                <div class="grid sm:grid-cols-[12rem_1fr] gap-x-4 pb-3">
                     <span class="font-semibold">{{ __('lending.pickup') }}</span>
                     <span>{{ \Carbon\Carbon::parse($lending->pickup)->format('Y-m-d H:i') }}</span>
                 </div>
-                <div class="grid sm:grid-cols-[12rem_1fr] gap-x-4">
+                <div class="grid sm:grid-cols-[12rem_1fr] gap-x-4 pb-3">
                     <span class="font-semibold">{{ __('lending.return') }}</span>
                     <span>{{ \Carbon\Carbon::parse($lending->return)->format('Y-m-d H:i') }}</span>
                 </div>
                 @if ($lending->notes)
-                <div class="grid sm:grid-cols-[12rem_1fr] gap-1 sm:gap-4">
+                <div class="grid sm:grid-cols-[12rem_1fr] gap-1 sm:gap-4 pb-3">
                     <span class="font-semibold">{{ __('lending.notes') }}</span>
                     <span>{!! $lending->notes !!}</span>
                 </div>

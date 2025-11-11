@@ -271,7 +271,7 @@ class LendingsView extends Component
 
     public function generatePdf()
     {
-        dd($this->items);
+        //dd($this->items);
         $pdf = Pdf::loadView('pdfs.lending', [
             'lending' => $this->lending,
             'items' => $this->items,

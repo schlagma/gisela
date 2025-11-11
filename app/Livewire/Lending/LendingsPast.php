@@ -2,7 +2,7 @@
 
 namespace App\Livewire\Lending;
 
-use Illuminate\Support\Facades\DB;
+use App\Models\LendingRequest;
 use Livewire\Component;
 
 class LendingsPast extends Component
@@ -15,7 +15,7 @@ class LendingsPast extends Component
 
     public function render()
     {
-        $this->lendingsReturned = DB::table('lending_requests')
+        $this->lendingsReturned = LendingRequest::where('status', '5')
             ->select(
                 'lending_requests.id',
                 'groups.title as group_name',
@@ -27,10 +27,9 @@ class LendingsPast extends Component
                 'status'
             )
             ->join('groups', 'groups.id', '=', 'lending_requests.group_id')
-            ->where('status', '5')
             ->get();
 
-        $this->lendingsRejected = DB::table('lending_requests')
+        $this->lendingsRejected = LendingRequest::where('status', '6')
             ->select(
                 'lending_requests.id',
                 'groups.title as group_name',
@@ -42,10 +41,9 @@ class LendingsPast extends Component
                 'status'
             )
             ->join('groups', 'groups.id', '=', 'lending_requests.group_id')
-            ->where('status', '6')
             ->get();
 
-        $this->lendingsWithdrawn = DB::table('lending_requests')
+        $this->lendingsWithdrawn = LendingRequest::where('status', '7')
             ->select(
                 'lending_requests.id',
                 'groups.title as group_name',
@@ -57,7 +55,6 @@ class LendingsPast extends Component
                 'status'
             )
             ->join('groups', 'groups.id', '=', 'lending_requests.group_id')
-            ->where('status', '7')
             ->get();
 
         return view('livewire.lending.lendings-past');

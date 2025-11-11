@@ -98,6 +98,15 @@
         float: right;
         content: counter(page);
     }
+
+    td p {
+        margin: 0;
+        margin-bottom: .5rem;
+    }
+
+    td p:last-of-type {
+        margin-bottom: 0;
+    }
 </style>
 
 <div id="footer">
@@ -114,13 +123,13 @@
     @if ($item->description)
     <tr>
         <th>{{ __('inventory.description') }}</th>
-        <td>{{ $item->description }}</td>
+        <td>{!! $item->description !!}</td>
     </tr>
     @endif
     @if ($item->condition)
     <tr>
         <th>{{ __('inventory.condition') }}</th>
-        <td>{{ $item->condition }}</td>
+        <td>{!! $item->condition !!}</td>
     </tr>
     @endif
     <tr>

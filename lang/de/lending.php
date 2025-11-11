@@ -1,5 +1,4 @@
 <?php
-
 return [
     'addItems' => 'Gegenstände hinzufügen',
     'approval' => 'Genehmigung',
@@ -76,4 +75,5 @@ return [
     'toTheIndex' => 'Zur Übersicht',
     'username' => 'Anmeldename',
     'withdrawn' => 'Zurückgezogen',
+    'notesPlaceholder' => 'Hast du noch weitere Anmerkungen?',
 ];

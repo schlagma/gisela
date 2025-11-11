@@ -89,6 +89,9 @@
                     <flux:table.column>{{ __('inventory.place') }}</flux:table.column>
                     <flux:table.column>{{ __('inventory.group') }}</flux:table.column>
                     <flux:table.column>{{ __('inventory.borrowable') }}</flux:table.column>
+                    <flux:table.column>
+                        <span class="sr-only">{{ __('common.options') }}</span>
+                    </flux:table.column>
                 </flux:table.columns>
                 <flux:table.rows>
                     @foreach($items as $item)
@@ -158,11 +161,9 @@
             <flux:callout variant="warning" icon="exclamation-circle" heading="{{ __('inventory.noSearchResults') }}" />
         @endif
 
-        @if(count($items) > 0)
-            <div>
-                {{ $items->links() }}
-            </div>
-        @endif
+        <div class="pagination -mt-8">
+            <flux:pagination :paginator="$items" />
+        </div>
 
         {{-- @else
         <div class="flex h-full">

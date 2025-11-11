@@ -1,7 +1,7 @@
 <div class="p-6 sm:px-8 h-full space-y-8">
     <div class="xl:flex">
         <div>
-            <flux:heading size="xl">Ausgemusterte Gegenstände</flux:heading>
+            <flux:heading size="xl">{{ __('inventory.retiredItems') }}</flux:heading>
         </div>
         <div class="xl:ml-auto">
             <flux:button icon="square-arrow-left" wire:navigate href="{{ route('items-index') }}">
@@ -69,6 +69,9 @@
                         <flux:table.column>{{ __('inventory.place') }}</flux:table.column>
                         <flux:table.column>{{ __('inventory.group') }}</flux:table.column>
                         <flux:table.column>{{ __('inventory.borrowable') }}</flux:table.column>
+                        <flux:table.column>
+                            <span class="sr-only">{{ __('common.options') }}</span>
+                        </flux:table.column>
                 </flux:table.column>
                 <flux:table.rows>
                     @foreach ($items as $item)

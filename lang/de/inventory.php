@@ -100,4 +100,7 @@ return [
     'images' => 'Bilder',
     'imageUploaded' => 'Das Bild wurde hochgeladen.',
     'itemUpdated' => 'Der Gegenstand wurde aktualisiert.',
+    'addRole' => 'Rolle hinzufügen',
+    'removeRole' => 'Rolle entfernen',
+    'role' => 'Rolle',
 ];

@@ -32,4 +32,8 @@ return [
     'license' => 'EUPL 1.2 (of nieuwer)',
     'translate' => 'Vertalen',
     'dropFileHere' => 'Sleep een bestand hierheen of klik om te kiezen',
+    'currency' => 'Valuta',
+    'sourceCode' => 'Broncode',
+    'and' => 'en',
+    'contributors' => 'bijdragers',
 ];

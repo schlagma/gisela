@@ -66,4 +66,5 @@ return [
     'submitted' => 'Verstuurd',
     'username' => 'Gebruikersnaam',
     'withdrawn' => 'Ingetrokken',
+    'notesPlaceholder' => 'Heb je verder nog op- en aanmerkingen?',
 ];

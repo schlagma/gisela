@@ -8,6 +8,12 @@
                     <flux:button icon="pencil" wire:navigate href="{{ route('places-edit', ['id' => $place->id]) }}">
                         {{ __('common.edit') }}
                     </flux:button>
+                    <flux:button
+                        icon="trash-2"
+                        wire:click="checkUsage"
+                    >
+                        {{ __('common.delete') }}
+                    </flux:button>
                 </div>
             @endcanany
 
@@ -17,7 +23,7 @@
                         @if ($place->description != '')
                         <div class="grid sm:grid-cols-[12rem_1fr] border-t border-black/10 dark:border-white/10">
                             <div class="py-3 px-3 first:ps-0 last:pe-0 text-zinc-800 dark:text-zinc-300 font-bold">{{ __('inventory.description') }}</div>
-                            <div class="py-3 px-3 first:ps-0 last:pe-0 text-zinc-800 dark:text-zinc-300 whitespace-pre-wrap">{{ $place->description }}</div>
+                            <div class="sm:pt-3 pb-3 sm:pl-3 pr-3 first:ps-0 last:pe-0 text-zinc-800 dark:text-zinc-300 whitespace-pre-wrap">{{ $place->description }}</div>
                         </div>
                         @endif
                     </div>
@@ -30,11 +36,28 @@
             </div>
         </div>
     </div>
+
+    <x-place-check-usage-modal :items="$items" :placeTitle="$place->title" />
+
+    <flux:modal name="delete" class="md:w-96">
+        <div class="space-y-6">
+            <flux:heading size="lg" class="modal-header">{{ __('common.delete') }}</flux:heading>
+
+            <div class="overflow-y-auto">
+                <flux:text class="mb-6">{{ __('inventory.deletePlaceDialogQuestion', ['place' => $place->title]) }}</flux:text>
+            </div>
+
+            <div class="flex">
+                <flux:spacer />
+                <flux:button variant="primary" icon="trash-2" wire:click="delete">{{ __('common.delete') }}</flux:button>
+            </div>
+        </div>
+    </flux:modal>
 </div>
 
 @script
 <script>
-    const map = new L.Map("map").setView([{{ $place->latitude }}, {{ $place->longitude }}], 15);
+    const map = new L.Map("map").setView([{{ $place->latitude }}, {{ $place->longitude }}], 14);
 
     const tiles = new L.TileLayer("{{ Config::get('app.map_tiles') }}", {
         minZoom: 12,

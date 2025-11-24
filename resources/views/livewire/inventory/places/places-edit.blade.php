@@ -37,7 +37,7 @@
 
 @script
 <script>
-    const map = new L.Map("map").setView([{{ $latitude }}, {{ $longitude }}], 15);
+    const map = new L.Map("map").setView([{{ $latitude }}, {{ $longitude }}], 14);
 
     const tiles = new L.TileLayer("{{ Config::get('app.map_tiles') }}", {
         minZoom: 12,

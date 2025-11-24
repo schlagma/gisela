@@ -1,4 +1,4 @@
-<div class="px-8 pt-8 overflow-y-auto h-full">
+<div class="px-6 pt-6 sm:px-8 overflow-y-auto h-full">
     <div class="flex flex-col h-full">
         <div class="space-y-12">
             <div class="pb-12">
@@ -18,7 +18,7 @@
                     </div>
                     <div>
                         <flux:label>{{ __('inventory.map') }}</flux:label>
-                        <div id="map" class="z-10"></div>
+                        <div id="map" class="z-10 h-[15rem]"></div>
                     </div>
                 </div>
             </div>
@@ -35,14 +35,9 @@
     </div>
 </div>
 
-@assets
-<link rel="stylesheet" href="/libs/leaflet/leaflet.css">
-<script src="/libs/leaflet/leaflet.js"></script>
-@endassets
-
 @script
 <script>
-    const map = new L.Map("map").setView([{{ $latitude }}, {{ $longitude }}], 15);
+    const map = new L.Map("map").setView([{{ $latitude }}, {{ $longitude }}], 14);
 
     const tiles = new L.TileLayer("{{ Config::get('app.map_tiles') }}", {
         minZoom: 12,
@@ -50,7 +45,16 @@
         attribution: "{!! Config::get('app.map_notice') !!}",
     }).addTo(map);
 
-    let marker = L.marker([{{ $latitude }}, {{ $longitude }}], { draggable: 'true' }).addTo(map);
+    const markerIcon = new L.Icon({
+        iconUrl: '/build/assets/images/marker-icon-2x.png',
+        shadowUrl: '/build/assets/images/marker-shadow.png',
+        iconSize: [25, 41],
+        iconAnchor: [12, 41],
+        popupAnchor: [1, -34],
+        shadowSize: [41, 41]
+    });
+
+    let marker = new L.Marker([{{ $latitude }}, {{ $longitude }}], { draggable: 'true', icon: markerIcon }).addTo(map);
 
     $js('save', () => {
         let markerCoordinates = marker.getLatLng();

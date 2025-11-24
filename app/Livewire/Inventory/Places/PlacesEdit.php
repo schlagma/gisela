@@ -3,6 +3,7 @@
 namespace App\Livewire\Inventory\Places;
 
 use App\Models\Place;
+use Flux\Flux;
 use Livewire\Attributes\Locked;
 use Livewire\Component;
 
@@ -44,6 +45,9 @@ class PlacesEdit extends Component
             'latitude' => $this->latitude,
             'longitude' => $this->longitude,
         ]);
-        $this->redirect('/inventory/places/view/' . $this->id, navigate: true); 
+        
+        Flux::toast(variant: 'success', text: trans('inventory.placeUpdated'));
+        
+        $this->redirect('/inventory/places/' . $this->id . '/edit', navigate: true); 
     }
 }

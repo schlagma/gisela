@@ -2,6 +2,7 @@
 
 namespace App\Livewire\Inventory\Places;
 
+use Flux\Flux;
 use Illuminate\Support\Facades\DB;
 use Livewire\Component;
 use MatanYadaev\EloquentSpatial\Objects\Point;
@@ -21,11 +22,14 @@ class PlacesAdd extends Component
     public function save()
     {
         $item = DB::table('places')->updateOrInsert([
-            'place_title' => $this->title,
-            'place_description' => $this->description,
+            'title' => $this->title,
+            'description' => $this->description,
             'latitude' => $this->latitude,
             'longitude' => $this->longitude,
         ]);
+
+        Flux::toast(variant: 'success', text: trans('inventory.placeAdded', ['place' => $this->title]));
+
         $this->redirect('/inventory/places', navigate: true);
     }
 }

@@ -157,7 +157,7 @@
     }
 
     .breadcrumbs div:last-of-type > div {
-        @apply text-zinc-600!;
+        @apply text-zinc-600! dark:text-white/80!;
     }
 
     .pagination > div {

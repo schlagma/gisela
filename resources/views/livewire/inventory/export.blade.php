@@ -173,9 +173,9 @@
             </flux:field>
         </div>
 
-        <flux:fieldset>
-            <flux:legend>{{ __('inventory.columns') }}</flux:legend>
-            <div class="px-4 py-2.5 grid gap-3">
+        <fieldset>
+            <legend>{{ __('inventory.columns') }}</legend>
+            <div class="px-4 pt-4 pb-2.5 grid gap-3">
                 <div class="grid sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-4 gap-x-6 gap-y-4">
                     <div class="flex items-center">
                         <flux:checkbox label="{{ __('inventory.inventoryNumberLong') }}" wire:model="columnInventoryNumberActive" />
@@ -236,7 +236,7 @@
                     </div>
                 </div>
             </div>
-        </flux:fieldset>
+        </fieldset>
     </div>
 
 

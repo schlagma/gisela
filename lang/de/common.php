@@ -48,4 +48,5 @@ return [
     'currency' => 'Währung',
     'and' => 'und',
     'contributors' => 'Beitragende',
+    'changesSaved' => 'Die Änderungen wurden gespeichert.',
 ];

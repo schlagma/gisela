@@ -7,7 +7,6 @@ use App\Models\InventoryImage;
 use App\Models\Item;
 use App\Models\LendingRequest;
 use Flux\Flux;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Storage;
@@ -66,29 +65,15 @@ class ItemsView extends Component
         return Item::select('title')->where('id', $id)->first();
     }
 
-    private function loadLendings()
-    {
-        return LendingRequest::select(
-                'lending_requests.id',
-                'project_name',
-                'number',
-                'pickup',
-                'return',
-            )
-            ->join('lending_items', 'lending_items.lending', '=', 'lending_requests.id')
-            ->where('lending_items.item', $this->id)
-            ->whereIn('lending_requests.status', [3, 4, 5])
-            ->get();
-    }
-
     public function render()
     {
         $item = $this->loadItem();
-        $parentItem = $this->loadParentItem($item->parent_item);
 
         if (is_null($item)) {
             abort(404);
         }
+        
+        $parentItem = $this->loadParentItem($item->parent_item);
 
         $images = InventoryImage::where('item_id', $this->id)->get();
         $pictures = [];
@@ -98,34 +83,11 @@ class ItemsView extends Component
         }
         $attachments = InventoryAttachment::where('item_id', $this->id)->get();
 
-        $lendings = $this->loadLendings();
-        $lendingsForCalendar = [];
-        foreach ($lendings as $lending) {
-            if (Gate::check(['admin', 'ab', 'hv', 'kv'])) {
-                $lendingData = [
-                    'title' => $lending->project_name . ' (' . __('inventory.number') . ': ' . $lending->number . ')',
-                    'start' => $lending->pickup,
-                    'end' => $lending->return,
-                    'url' => config('app.url') . '/lending/' . $lending->id,
-                    'allDay' => true,
-                ];
-            } else {
-                $lendingData = [
-                    'title' => __('lending.lended') . ' (' . __('inventory.number') . ': ' . $lending->number . ')',
-                    'start' => $lending->pickup,
-                    'end' => $lending->return,
-                    'allDay' => true,
-                ];
-            }
-            array_push($lendingsForCalendar, $lendingData);
-        }
-
         return view('livewire.inventory.items.items-view', [
             'item' => $item,
             'parentItem' => $parentItem,
             'pictures' => $pictures,
             'attachments' => $attachments,
-            'lendings' => $lendingsForCalendar,
         ]);
     }
 
@@ -172,7 +134,7 @@ class ItemsView extends Component
 
         return response()->streamDownload(function () use ($pdf) {
             echo $pdf->stream();
-        }, 'item-' . $this->id . '.pdf');
+        }, strtolower(__('inventory.item')) . '_' . $this->id . '_' . date("Ymd") . date("His") . '.pdf');
     }
 
     public function downloadAttachment($filename)

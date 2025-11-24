@@ -1,7 +1,7 @@
 <div class="p-6 sm:px-8 overflow-y-auto dark:text-white h-full">
     <flux:heading size="xl">{{ $item->title }}</flux:heading>
     <div class="mt-6 flex gap-2">
-        @if ($item->borrowable)
+        @if($item->borrowable && !$item->date_of_retirement)
             <flux:button
                 variant="primary"
                 icon="shopping-cart"
@@ -24,6 +24,14 @@
                 </flux:modal.trigger>
             @endif
         @endcanany
+        @if($item->borrowable && !$item->date_of_retirement)
+            <flux:button
+                icon="calendar-range"
+                href="{{ route('items-lendings', ['id' => $item->id]) }}"
+            >
+                {{ __('inventory.confirmedLendings') }}
+            </flux:button>
+        @endif
     </div>
     <div class="grid md:grid-cols-[1fr_15rem] xl:grid-cols-[1fr_20rem] 2xl:grid-cols-[1fr_25rem] gap-8 mt-8">
         <div>
@@ -133,19 +141,6 @@
                 </div>
                 @endif
             </div>
-            @if(count($attachments) > 0)
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mt-8">
-                    @foreach($attachments as $file)
-                        <button
-                            wire:click="downloadAttachment('{{ $file->filename }}')"
-                            class="flex items-center cursor-pointer font-medium gap-2 whitespace-nowrap disabled:opacity-75 dark:disabled:opacity-75 disabled:cursor-default disabled:pointer-events-none h-10 text-sm rounded-lg ps-3 pe-4 inline-flex  bg-white hover:bg-zinc-50 dark:bg-zinc-700 dark:hover:bg-zinc-600/75 text-zinc-800 dark:text-white border border-zinc-200 hover:border-zinc-200 border-b-zinc-300/80 dark:border-zinc-600 dark:hover:border-zinc-600 shadow-xs"
-                        >
-                            <span class="pr-1"><flux:icon.file-text variant="mini" /></span>
-                            <span class="flex-1 text-ellipsis overflow-hidden">{{ $file->title }}</span>
-                        </button>
-                    @endforeach
-                </div>
-            @endif
         </div>
         <div class="space-y-6">
             @if(count($pictures) > 1)
@@ -174,26 +169,27 @@
                 <img class="w-full rounded-md border border-black/10 dark:border-white/10" src="{{ $pictures[0]['url'] }}" />
             @endif
 
-            @if ($item->latitude != '' && $item->longitude != '')
-                <div id="map" class="z-10 h-[15rem] xl:h-[20rem]"></div>
+            @if(count($attachments) > 0)
+                <div class="flex flex-col gap-3 mt-8">
+                    @foreach($attachments as $file)
+                        <button
+                            wire:click="downloadAttachment('{{ $file->filename }}')"
+                            class="flex items-center cursor-pointer font-medium gap-2 whitespace-nowrap disabled:opacity-75 dark:disabled:opacity-75 disabled:cursor-default disabled:pointer-events-none h-10 text-sm rounded-lg ps-3 pe-4 inline-flex  bg-white hover:bg-zinc-50 dark:bg-zinc-700 dark:hover:bg-zinc-600/75 text-zinc-800 dark:text-white border border-zinc-200 hover:border-zinc-200 border-b-zinc-300/80 dark:border-zinc-600 dark:hover:border-zinc-600 shadow-xs"
+                        >
+                            <span class="pr-1"><flux:icon.file-text variant="mini" /></span>
+                            <span class="flex-1 text-ellipsis overflow-hidden">{{ $file->title }}</span>
+                        </button>
+                    @endforeach
+                </div>
             @endif
         </div>
     </div>
 
-    @if($item->borrowable)
-        <div class="mt-8">
-            <fieldset>
-                <legend class="text-xl mb-4">Bestätigte Ausleihen</legend>
-                <div id="calendar" class="px-4 pb-4 max-h-[35rem]"></div>
-            </fieldset>
-        </div>
-    @endif
-
     <flux:modal name="retire-item" class="md:w-96">
         <div class="space-y-8">
             <div>
-                <flux:heading size="lg">{{ __('inventory.retire') }}</flux:heading>
-                <flux:text class="mt-2">Are you shure you want to retire this item?</flux:text>
+                <flux:heading size="lg" class="modal-header">{{ __('inventory.retire') }}</flux:heading>
+                <flux:text class="mt-2">{{ __('inventory.retireItemDialogQuestion') }}</flux:text>
             </div>
 
             <div class="flex">
@@ -203,37 +199,3 @@
         </div>
     </flux:modal>
 </div>
-
-@script
-<script>
-    const map = new L.Map("map").setView([{{ $item->latitude }}, {{ $item->longitude }}], 15);
-    const tiles = new L.TileLayer("{{ Config::get('app.map_tiles') }}", {
-        minZoom: 12,
-        maxZoom: 18,
-        attribution: "{!! Config::get('app.map_notice') !!}",
-    }).addTo(map);
-
-    const markerIcon = new L.Icon({
-        iconUrl: '/build/assets/images/marker-icon-2x.png',
-        shadowUrl: '/build/assets/images/marker-shadow.png',
-        iconSize: [25, 41],
-        iconAnchor: [12, 41],
-        popupAnchor: [1, -34],
-        shadowSize: [41, 41]
-    });
-
-    new L.Marker(
-        [{{ $item->latitude }}, {{ $item->longitude }}],
-        { alt: "{{ $item->place }}", icon: markerIcon }
-    ).addTo(map).bindPopup("<strong>{{ $item->place }}</strong><br />{!! str_replace(["\r\n", "\n", "\r"], "<br />", $item->place_description) !!}");
-
-    const calendarEl = document.getElementById('calendar');
-    const calendar = new Calendar(calendarEl, {
-        initialView: 'dayGridMonth',
-        locales: ['de', 'en'],
-        firstDay: 1,
-        events: @json($lendings),
-    });
-    calendar.render();
-</script>
-@endscript

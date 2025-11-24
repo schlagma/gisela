@@ -15,6 +15,8 @@ class LendingsPast extends Component
 
     public function render()
     {
+        $userGroups = json_decode(auth()->user()->groups);
+        
         $this->lendingsReturned = LendingRequest::where('status', '5')
             ->select(
                 'lending_requests.id',
@@ -27,6 +29,10 @@ class LendingsPast extends Component
                 'status'
             )
             ->join('groups', 'groups.id', '=', 'lending_requests.group_id')
+            ->join('group_roles', 'group_roles.group', '=', 'groups.id')
+            ->whereIn('group_roles.role', $userGroups)
+            ->orderBy('project_begin')
+            ->distinct()
             ->get();
 
         $this->lendingsRejected = LendingRequest::where('status', '6')
@@ -41,6 +47,10 @@ class LendingsPast extends Component
                 'status'
             )
             ->join('groups', 'groups.id', '=', 'lending_requests.group_id')
+            ->join('group_roles', 'group_roles.group', '=', 'groups.id')
+            ->whereIn('group_roles.role', $userGroups)
+            ->orderBy('project_begin')
+            ->distinct()
             ->get();
 
         $this->lendingsWithdrawn = LendingRequest::where('status', '7')
@@ -55,6 +65,10 @@ class LendingsPast extends Component
                 'status'
             )
             ->join('groups', 'groups.id', '=', 'lending_requests.group_id')
+            ->join('group_roles', 'group_roles.group', '=', 'groups.id')
+            ->whereIn('group_roles.role', $userGroups)
+            ->orderBy('project_begin')
+            ->distinct()
             ->get();
 
         return view('livewire.lending.lendings-past');

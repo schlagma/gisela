@@ -40,7 +40,6 @@
                     </div>
 
                     <flux:heading class="text-[1.2rem] font-semibold mb-4">{{ __('lending.event') }}</flux:heading>
-                    <flux:text class="text-base">{{ __('lending.projectDescriptionHint') }}</flux:text>
                     <div class="grid grid-cols-1 gap-6 sm:grid-cols-2">
                         <flux:field class="col-span-full">
                             <flux:label badge="{{ __('common.required') }}">{{ __('lending.name') }}</flux:label>
@@ -73,7 +72,6 @@
                     </div>
 
                     <flux:heading class="text-[1.2rem] font-semibold mb-4">{{ __('lending.pickupAndReturn') }}</flux:heading>
-                    <flux:text class="text-base">{{ __('lending.pickupAndReturnText') }}</flux:text>
                     <div class="grid grid-cols-1 gap-x-6 gap-y-8 sm:grid-cols-2">
                         <flux:field>
                             <flux:label badge="{{ __('common.required') }}">{{ __('lending.pickup') }}</flux:label>
@@ -169,9 +167,8 @@
                             variant="primary"
                             icon="plus"
                             wire:click="addToCart"
-                        >
-                            {{ __('common.add') }}
-                        </flux:button>
+                            title="{{ __('common.add') }}"
+                        />
                     </div>
                 </div>
             </div>

@@ -33,7 +33,7 @@ class MyApplications extends Component
             ->where('username', auth()->user()->username)
             ->whereIn('status', ['1', '2', '3', '4'])
             ->orderBy('project_begin', 'asc')
-            ->get();
+            ->paginate(12);
 
         $lendingsPast = LendingRequest::where('username', auth()->user()->username)
             ->whereIn('status', ['5', '6', '7'])

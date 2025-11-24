@@ -4,10 +4,13 @@
             <flux:heading size="xl">{{ __('lending.lendingRequestsTitle') }}</flux:heading>
             <flux:text class="text-base">{{ __('lending.lendingRequestsText') }}</flux:text>
         </div>
-        <div class="flex justify-end">
-            <flux:button wire:navigate href="{{ route('lending-past') }}" class="btn-neutral">{{ __('lending.pastLendings') }}</flux:button>
-        </div>
     </div>
+
+    <flux:navbar class="border-b border-zinc-200 mb-6 -mt-2">
+        <flux:navbar.item href="{{ route('lending-all') }}" icon="package-open" current>{{ __('lending.currentLendings') }}</flux:navbar.item>
+        <flux:navbar.item href="{{ route('lending-past') }}" icon="package">{{ __('lending.pastLendings') }}</flux:navbar.item>
+    </flux:navbar>
+
     <div class="grid grid-cols-1 gap-6 sm:grid-cols-2 xl:grid-cols-4 pb-8">
         <div>
             <div class="text-lg font-semibold dark:text-white">{{ __('lending.submitted') }}</div>

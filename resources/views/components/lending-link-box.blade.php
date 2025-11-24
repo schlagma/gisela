@@ -1,7 +1,7 @@
 <a
     wire:navigate
     href="{{ route('lending-view', ['id' => $item->id]) }}"
-    class="flex rounded-md shadow-sm border border-solid border-zinc-200 dark:border-zinc-700 overflow-hidden bg-white hover:bg-zinc-100 transition ease-in-out duration-300 dark:bg-zinc-800 dark:hover:bg-zinc-700"
+    class="flex rounded-md shadow-xs border border-solid border-zinc-200 dark:border-zinc-700 overflow-hidden bg-white hover:bg-zinc-100 transition ease-in-out duration-300 dark:bg-zinc-800 dark:hover:bg-zinc-700"
 >
     @if($item->status == 1)
         <div class="flex w-1.5 shrink-0 items-top pt-3 justify-center font-medium text-white bg-zinc-700 dark:bg-zinc-400"></div>

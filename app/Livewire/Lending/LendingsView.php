@@ -5,19 +5,23 @@ namespace App\Livewire\Lending;
 use App\Mail\LendingReady;
 use App\Mail\LendingMessage;
 use App\Models\Group;
+use App\Models\GroupRoles;
+use App\Models\InventoryImage;
 use App\Models\LendingItem;
 use App\Models\LendingRequest;
 use Flux\Flux;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Request;
+use Illuminate\Support\Facades\Storage;
 use Livewire\Attributes\Locked;
 use Livewire\Component;
 use Barryvdh\DomPDF\Facade\Pdf;
 
 class LendingsView extends Component
 {
+    #[Locked]
     public $id;
-    public $notFound = false;
 
     #[Locked]
     public $lending;
@@ -32,6 +36,9 @@ class LendingsView extends Component
     public $lastEdited;
 
     public $newMessageText;
+
+    #[Locked]
+    public bool $isLendingOfficer = false;
 
     public function mount($id)
     {
@@ -48,8 +55,11 @@ class LendingsView extends Component
         $groupId = $groupAndUsername->group_id;
 
         // Get the group roles for the current user
-        $idpGroup = Group::select('roles')->where('id', $groupId)->first();
-        $idpGroupRoles = json_decode($idpGroup->roles);
+        $idpGroups = GroupRoles::select('role')->where('group', $groupId)->get();
+        $idpGroupRoles = [];
+        foreach ($idpGroups as $group) {
+            array_push($idpGroupRoles, $group->role);
+        }
 
         // Check if the user belongs to one of the roles that allow access for lending officers
         $intersection = array_intersect($idpGroupRoles, json_decode(auth()->user()->groups));
@@ -60,31 +70,39 @@ class LendingsView extends Component
             in_array(env('GROUP_ADMIN', 'admin'), json_decode(auth()->user()->groups)) ||
             in_array(env('GROUP_AB', 'hv'), json_decode(auth()->user()->groups)) ||
             in_array(env('GROUP_KV', 'kv'), json_decode(auth()->user()->groups)) ||
-            (
-                in_array(env('GROUP_AB', 'ab'), json_decode(auth()->user()->groups)) &&
-                count($intersection) > 0
-            ) ||
+            count($intersection) > 0 ||
             $groupAndUsername->username === auth()->user()->username
         ) {
-            $lending = LendingRequest::where('id', $this->id)->first();
-            $items = LendingItem::where('lending', $this->id)
+            $this->lending = LendingRequest::where('id', $this->id)->first();
+            $this->items = DB::table('lending_items')
+                ->where('lending', $this->id)
                 ->join('items', 'items.id', '=', 'lending_items.item')
                 ->join('places', 'places.id', '=', 'items.place')
                 ->select(
                     'items.id',
                     'items.title',
                     'items.image',
+                    'items.number as max_number',
                     'places.id as place_id',
                     'places.title as place_title',
                     'lending_items.number',
                 )
                 ->get();
 
-            $this->lending = $lending;
-            $this->items = $items;
-            $this->rejectReason = $lending->reject_reason;
-            $this->deposit = $lending->deposit;
-            if ($lending->edit_history) {
+            $pictures = [];
+            foreach ($this->items as $item) {
+                $filename = InventoryImage::select('filename')->where('item_id', $item->id)->first();
+                if ($filename) {
+                    $pictureUrl = Storage::temporaryUrl('item-images/' . $filename->filename . '_200.avif', now()->addMinutes(3005));
+                    array_push($pictures, $pictureUrl);
+                } else {
+                    array_push($pictures, null);
+                }
+            }
+
+            $this->rejectReason = $this->lending->reject_reason;
+            $this->deposit = $this->lending->deposit;
+            if ($this->lending->edit_history) {
                 $historyArray = json_decode($lending->edit_history, true);
                 $this->lastEdited = end($historyArray);
             }
@@ -92,7 +110,11 @@ class LendingsView extends Component
             abort(403);
         }
 
-        return view('livewire.lending.lendings-view');
+        $this->isLendingOfficer = count($intersection) > 0 ? true : false;
+
+        return view('livewire.lending.lendings-view', [
+            'pictures' => $pictures,
+        ]);
     }
 
     public function setAbOk()
@@ -229,6 +251,17 @@ class LendingsView extends Component
         back();
     }
 
+    public function updateItemNumber($key)
+    {
+        $itemID = $items[$key]->id;
+        LendingItems::where('lending', $this->id)->where('item_id', $itemID)->update();
+    }
+
+    public function removeItem($id)
+    {
+        LendingItems::where('lending', $this->id)->where('item_id', $id)->delete();
+    }
+
     /**
      * Add a new message to the lending request.
      */ 
@@ -279,14 +312,14 @@ class LendingsView extends Component
 
         return response()->streamDownload(function () use ($pdf) {
             echo $pdf->stream();
-        }, 'ausleihe.pdf');
+        }, strtolower(__('lending.lending')) . $this->id . '_' . date("Ymd") . date("His") . '.pdf');
     }
 
     public function delete()
     {
         LendingItem::where('lending', $this->id)->delete();
         LendingRequest::where('id', $this->id)->delete();
-        Flux::toast(variant: 'success', text: 'Lending request successfully deleted.');
+        Flux::toast(variant: 'success', text: __('lending.lendingRequestDeleted'));
         $this->redirectRoute('lending-all'); 
     }
 }

@@ -10,6 +10,8 @@ class AllApplications extends Component
 {
     public function render()
     {
+        $userGroups = json_decode(auth()->user()->groups);
+
         $lendingsSubmitted = LendingRequest::select(
                 'lending_requests.id',
                 'groups.title as group_name',
@@ -21,8 +23,11 @@ class AllApplications extends Component
                 'status',
             )
             ->join('groups', 'groups.id', '=', 'lending_requests.group_id')
+            ->join('group_roles', 'group_roles.group', '=', 'groups.id')
+            ->whereIn('group_roles.role', $userGroups)
             ->where('status', '1')
             ->orderBy('project_begin')
+            ->distinct()
             ->get();
 
         $lendingsInProcess = LendingRequest::select(
@@ -38,6 +43,8 @@ class AllApplications extends Component
                 'status',
             )
             ->join('groups', 'groups.id', '=', 'lending_requests.group_id')
+            ->join('group_roles', 'group_roles.group', '=', 'groups.id')
+            ->whereIn('group_roles.role', $userGroups)
             ->where('status', '2')
             ->orderBy('project_begin')
             ->get();
@@ -55,6 +62,8 @@ class AllApplications extends Component
                 'status',
             )
             ->join('groups', 'groups.id', '=', 'lending_requests.group_id')
+            ->join('group_roles', 'group_roles.group', '=', 'groups.id')
+            ->whereIn('group_roles.role', $userGroups)
             ->where('status', '3')
             ->orderBy('project_begin')
             ->get();
@@ -70,6 +79,8 @@ class AllApplications extends Component
                 'status',
             )
             ->join('groups', 'groups.id', '=', 'lending_requests.group_id')
+            ->join('group_roles', 'group_roles.group', '=', 'groups.id')
+            ->whereIn('group_roles.role', $userGroups)
             ->where('status', '4')
             ->orderBy('project_end')
             ->get();

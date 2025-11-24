@@ -2,6 +2,7 @@
 
 namespace App\Livewire\Lending;
 
+use App\Models\GroupRoles;
 use App\Models\LendingRequest;
 use Illuminate\Support\Facades\Request;
 use Livewire\Component;
@@ -33,27 +34,56 @@ class LendingsEdit extends Component
     
     public function render()
     {
-        $lending = LendingRequest::where('id', $this->id)->first();
-        if (is_null($lending)) {
-            $this->notFound = true;
-        } else {
-            $this->projectName = $lending->project_name;
-            $this->projectDescription = $lending->project_description;
-            $this->projectBegin = $lending->project_begin;
-            $this->projectEnd = $lending->project_end;
-            $this->organization = $lending->organization;
-            $this->name = $lending->name;
-            $this->username = $lending->username;
-            $this->address = $lending->address;
-            $this->email = $lending->email;
-            $this->phoneNumber = $lending->phone;
-            $this->pickup = $lending->pickup;
-            $this->return = $lending->return;
-            $this->notes = $lending->notes;
-            if ($lending->edit_history) {
-                $this->editHistory = json_decode($lending->edit_history);
-            }
+        // Get the group ID from the lending request
+        $groupAndUsername = LendingRequest::select('group_id', 'username')->where('id', $this->id)->first();
+        if (is_null($groupAndUsername)) {
+            abort(404);
         }
+        $groupId = $groupAndUsername->group_id;
+
+        // Get the group roles for the current user
+        $idpGroups = GroupRoles::select('role')->where('group', $groupId)->get();
+        $idpGroupRoles = [];
+        foreach ($idpGroups as $group) {
+            array_push($idpGroupRoles, $group->role);
+        }
+
+        // Check if the user belongs to one of the roles that allow access for lending officers
+        $intersection = array_intersect($idpGroupRoles, json_decode(auth()->user()->groups));
+
+        // Check if the user is an admin or belongs to specific groups that allow access
+        // Return Forbidden error if not
+        if (
+            in_array(env('GROUP_ADMIN', 'admin'), json_decode(auth()->user()->groups)) ||
+            in_array(env('GROUP_AB', 'hv'), json_decode(auth()->user()->groups)) ||
+            in_array(env('GROUP_KV', 'kv'), json_decode(auth()->user()->groups)) ||
+            count($intersection) > 0
+        ) {
+            $lending = LendingRequest::where('id', $this->id)->first();
+            if (is_null($lending)) {
+                $this->notFound = true;
+            } else {
+                $this->projectName = $lending->project_name;
+                $this->projectDescription = $lending->project_description;
+                $this->projectBegin = $lending->project_begin;
+                $this->projectEnd = $lending->project_end;
+                $this->organization = $lending->organization;
+                $this->name = $lending->name;
+                $this->username = $lending->username;
+                $this->address = $lending->address;
+                $this->email = $lending->email;
+                $this->phoneNumber = $lending->phone;
+                $this->pickup = $lending->pickup;
+                $this->return = $lending->return;
+                $this->notes = $lending->notes;
+                if ($lending->edit_history) {
+                    $this->editHistory = json_decode($lending->edit_history);
+                }
+            }
+        } else {
+            abort(403);
+        }
+
         return view('livewire.lending.lendings-edit');
     }
 

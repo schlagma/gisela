@@ -52,6 +52,8 @@
 
             @can('editor', Auth::user())
                 <div class="font-semibold leading-6 text-zinc-600 dark:text-zinc-300 mt-6 mb-2">{{ __('inventory.inventoryManagement') }}</div>
+            @endcan
+            @can('hv', Auth::user())
                 <flux:sidebar.item
                     icon="square-pen"
                     wire:navigate
@@ -59,6 +61,8 @@
                 >
                     {{ __('inventory.massActionsTitle') }}
                 </flux:sidebar.item>
+            @endcan
+            @can('editor', Auth::user())
                 <flux:sidebar.item
                     icon="zap"
                     wire:navigate

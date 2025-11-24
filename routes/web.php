@@ -16,6 +16,7 @@ Route::group(['middleware'=>['auth']], function() {
     Route::get('/inventory/items/add', \App\Livewire\Inventory\Items\ItemsAdd::class)->name('items-add')->can('hv');
     Route::get('/inventory/items/{id}/view', \App\Livewire\Inventory\Items\ItemsView::class)->name('items-view');
     Route::get('/inventory/items/{id}/edit', \App\Livewire\Inventory\Items\ItemsEdit::class)->name('items-edit')->can('hv');
+    Route::get('/inventory/items/{id}/lendings', \App\Livewire\Inventory\Items\ConfirmedLendings::class)->name('items-lendings');
 
     Route::get('/inventory/groups', \App\Livewire\Inventory\Groups\GroupsIndex::class)->name('groups-index');
     Route::get('/inventory/groups/add', \App\Livewire\Inventory\Groups\GroupsAdd::class)->name('groups-add')->can('hv');
@@ -42,6 +43,7 @@ Route::group(['middleware'=>['auth']], function() {
     Route::get('/lending/new', \App\Livewire\Lending\NewApplication::class)->name('lending-new');
     Route::get('/lending/{id}', \App\Livewire\Lending\LendingsView::class)->name('lending-view');
     Route::get('/lending/{id}/edit', \App\Livewire\Lending\LendingsEdit::class)->name('lending-edit')->can('ab');
+    Route::get('/lending/{id}/edit-items', \App\Livewire\Lending\LendingsEditItems::class)->name('lending-edit-items')->can('ab');
 
     Route::get('/cart/add/{id}', [CartController::class, 'addToCart']);
     Route::get('/cart/remove/{id}', [CartController::class, 'removeFromCart']);

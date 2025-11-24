@@ -44,6 +44,14 @@ Breadcrumbs::for('items-edit', function (BreadcrumbTrail $trail) {
     $trail->push(trans('common.edit'));
 });
 
+// Home > Inventory > ID > Confirmed Lendings
+Breadcrumbs::for('items-lendings', function (BreadcrumbTrail $trail) {
+    $id = Route::current()->parameter('id');
+    $trail->parent('inventory');
+    $trail->push($id, route('items-view', ['id' => $id]));
+    $trail->push(trans('inventory.confirmedLendings'));
+});
+
 // Home > Inventory > Retired Items
 Breadcrumbs::for('items-retired', function (BreadcrumbTrail $trail) {
     $trail->parent('inventory');
@@ -170,8 +178,8 @@ Breadcrumbs::for('lending-my', function (BreadcrumbTrail $trail) {
 
 // Home > Lending > My Lendings > Past
 Breadcrumbs::for('lending-my-past', function (BreadcrumbTrail $trail) {
-    $trail->parent('lending-my');
-    $trail->push(trans('lending.pastLendings'), route('lending-my-past'));
+    $trail->parent('lending');
+    $trail->push(trans('lending.myLendingsTitle'), route('lending-my-past'));
 });
 
 // Home > Lending > All Lendings
@@ -198,7 +206,15 @@ Breadcrumbs::for('lending-view', function (BreadcrumbTrail $trail) {
 Breadcrumbs::for('lending-edit', function (BreadcrumbTrail $trail) {
     $id = Route::current()->parameter('id');
     $trail->parent('lending');
-    $trail->push($id, route('lending-edit', ['id' => $id]));
+    $trail->push($id, route('lending-view', ['id' => $id]));
+    $trail->push(trans('common.edit'));
+});
+
+// Home > Lending > ID > Edit Items
+Breadcrumbs::for('lending-edit-items', function (BreadcrumbTrail $trail) {
+    $id = Route::current()->parameter('id');
+    $trail->parent('lending');
+    $trail->push($id, route('lending-view', ['id' => $id]));
     $trail->push(trans('common.edit'));
 });
 

@@ -1,5 +1,5 @@
-<div class="px-8 pt-8 overflow-y-auto h-full">
-    <form wire:submit="save" class="flex flex-col h-full">
+<div class="px-6 pt-6 sm:px-8 overflow-y-auto h-full">
+    <div class="flex flex-col h-full">
         <div class="space-y-12">
             <div class="pb-12">
                 <flux:heading size="xl">{{ __('inventory.addCategory') }}</flux:heading>
@@ -22,9 +22,9 @@
             <flux:button icon="ban" wire:navigate href="{{ url()->previous() }}">
                 {{ __('common.cancel') }}
             </flux:button>
-            <flux:button variant="primary" icon="plus" @click="sendNewPlaceData">
+            <flux:button variant="primary" icon="plus" wire:click="save">
                 {{ __('common.add') }}
             </flux:button>
         </div>
-    </form>
+    </div>
 </div>

@@ -6,6 +6,7 @@ return [
     'apply' => 'Apply',
     'back' => 'Back',
     'cancel' => 'Cancel',
+    'changesSaved' => 'The changes have been saved.',
     'currency' => 'Currency',
     'documentation' => 'Documentation',
     'edit' => 'Edit',

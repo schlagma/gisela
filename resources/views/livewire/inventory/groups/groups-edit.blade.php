@@ -21,12 +21,13 @@
                 <ui-label class="text-sm">{{ __('inventory.roles') }}</ui-label>
 
                 @if(count($roles) > 0)
-                    <div class="mb-4">
+                    <div class="mb-4 flex flex-wrap gap-3">
                         @foreach($roles as $role)
-                            <flux:input.group>
-                                <flux:input.group.prefix>{{ $role->role }}</flux:input.group.prefix>
+                            <flux:input.group class="w-auto!">
+                                <flux:input.group.prefix size="sm" class="rounded-l-md">{{ $role->role }}</flux:input.group.prefix>
                                 <flux:button
                                     icon="x"
+                                    size="sm"
                                     title="{{ __('inventory.removeRole') }}"
                                     wire:click="removeRole({{ $role->id }})"
                                     class="cursor-pointer"
@@ -39,7 +40,6 @@
                 <flux:input.group>
                     <flux:input placeholder="{{ __('inventory.role') }}" wire:model="newRole" />
                     <flux:button
-                        variant="primary"
                         icon="plus"
                         title="{{ __('inventory.addRole') }}"
                         wire:click="addRole"

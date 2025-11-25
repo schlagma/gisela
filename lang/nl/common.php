@@ -36,4 +36,5 @@ return [
     'sourceCode' => 'Broncode',
     'and' => 'en',
     'contributors' => 'bijdragers',
+    'changesSaved' => 'De wijzigingen zijn opgeslagen.',
 ];

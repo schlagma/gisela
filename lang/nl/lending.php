@@ -24,7 +24,7 @@ return [
     'lendingRegulations' => 'Uitleenvoorwaarden',
     'lendingRegulationsText' => 'Ik heb de voorwaarden gelezen en ga ermee akkoord.',
     'lendingRequestTitle' => 'Uitleenverzoek indienen',
-    'lendingRequestIntro' => 'Hier kun je een uitleenverzoek doen bij StuRa en de faculteitsbesturen. Het verzoek dient tijdig te worden ontvangen door de uitlenende partij, minimaal twee weken voorafgaand aan het begin van de uitleenperiode, zodat er voldoende tijd is om alles te regelen.',
+    'lendingRequestIntro' => 'Hier kun je een uitleenverzoek doen. Het verzoek dient tijdig te worden ontvangen door de uitlenende partij, binnen een redelijk tijdsbestek voorafgaand aan het begin van de uitleenperiode, zodat er voldoende tijd is om alles te regelen.',
     'lendingRequestsTitle' => 'Uitleenverzoeken',
     'lendingRequestsText' => 'Een lijst met alle openstaande verzoeken, gesorteerd op verwerkingsstatus.',
     'messagePlaceholder' => 'Berichtinhoud',
@@ -67,4 +67,9 @@ return [
     'username' => 'Gebruikersnaam',
     'withdrawn' => 'Ingetrokken',
     'notesPlaceholder' => 'Heb je verder nog op- en aanmerkingen?',
+    'allLendings' => 'Alle leningen',
+    'currentLendings' => 'Huidige leningen',
+    'deleteLendingDialogQuestion' => 'Weet je zeker dat je deze lening wilt verwijderen?',
+    'editItems' => 'Items bewerken',
+    'lendingRequestDeleted' => 'Het uitleenverzoek is gewist.',
 ];

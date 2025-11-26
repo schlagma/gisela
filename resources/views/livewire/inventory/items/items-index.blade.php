@@ -147,7 +147,7 @@
                                             </flux:menu.item>
                                             <flux:menu.item
                                                 variant="danger"
-                                                wire:click="retireItem({{ $item->id }})"
+                                                wire:click="prepareRetireItem({{ $item->id }})"
                                                 icon="trash-2"
                                             >
                                                 {{ __('inventory.retire') }}
@@ -178,4 +178,19 @@
             </div>
         </div> --}}
     </div>
+
+    <flux:modal name="retire" class="md:w-96">
+        <div class="space-y-6">
+            <flux:heading size="lg" class="modal-header">{{ __('inventory.retire') }}</flux:heading>
+
+            <div class="overflow-y-auto">
+                <flux:text class="mb-6">{{ __('inventory.retireItemDialogQuestion') }}</flux:text>
+            </div>
+
+            <div class="flex">
+                <flux:spacer />
+                <flux:button variant="primary" icon="trash-2" wire:click="retireItem">{{ __('inventory.retire') }}</flux:button>
+            </div>
+        </div>
+    </flux:modal>
 </div>

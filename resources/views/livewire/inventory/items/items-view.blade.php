@@ -32,6 +32,11 @@
                 {{ __('inventory.confirmedLendings') }}
             </flux:button>
         @endif
+        @can('admin', Auth::user())
+            <flux:modal.trigger name="history">
+                <flux:button icon="history">{{ __('common.history') }}</flux:button>
+            </flux:modal.trigger>
+        @endcan
     </div>
     <div class="grid md:grid-cols-[1fr_15rem] xl:grid-cols-[1fr_20rem] 2xl:grid-cols-[1fr_25rem] gap-8 mt-8">
         <div>
@@ -49,7 +54,7 @@
                 @if ($item->condition != '')
                 <div class="grid sm:grid-cols-[12rem_1fr] border-t border-black/10 dark:border-white/10">
                     <div class="py-3 sm:px-3 first:ps-0 last:pe-0 text-zinc-800 dark:text-zinc-300 font-bold">{{ __('inventory.condition') }}</div>
-                    <div class="sm:pt-3 pb-3 sm:px-3 first:ps-0 last:pe-0 text-zinc-800 dark:text-zinc-300 space-y-2">{{ $item->condition }}</div>
+                    <div class="sm:pt-3 pb-3 sm:px-3 first:ps-0 last:pe-0 text-zinc-800 dark:text-zinc-300 space-y-2">{!! $item->condition !!}</div>
                 </div>
                 @endif
                 <div class="grid sm:grid-cols-[12rem_1fr] border-t border-black/10 dark:border-white/10">
@@ -184,6 +189,58 @@
             @endif
         </div>
     </div>
+
+    @can('admin', Auth::user())
+        <flux:modal name="history" class="md:w-96">
+            <div class="space-y-8">
+                <flux:heading size="lg" class="modal-header">{{ __('common.history') }}</flux:heading>
+
+                <div class="flex flex-col -mt-5 -mb-4 -mx-2 divide-y divide-zinc-200 dark:divide-zinc-700">
+                    @foreach($history as $hitem)
+                        <div class="flex gap-4 py-2">
+                            <div class="flex items-center">
+                                @if($hitem->action === 'create')
+                                    <flux:icon name="plus" variant="mini" />
+                                @elseif($hitem->action === 'add_image')
+                                    <flux:icon name="image-plus" variant="mini" />
+                                @elseif($hitem->action === 'add_attachment')
+                                    <flux:icon name="file-plus-corner" variant="mini" />
+                                @elseif($hitem->action === 'remove_image')
+                                    <flux:icon name="image-minus" variant="mini" />
+                                @elseif($hitem->action === 'remove_attachment')
+                                    <flux:icon name="file-minus-corner" variant="mini" />
+                                @elseif($hitem->action === 'retire')
+                                    <flux:icon name="trash-2" variant="mini" />
+                                @else
+                                    <flux:icon name="pencil" variant="mini" />
+                                @endif
+                            </div>
+                            <div class="flex-1">
+                                <div>
+                                    @if($hitem->action === 'create')
+                                        <strong>{{ __('common.created') }}</strong>
+                                    @elseif($hitem->action === 'add_image')
+                                        <strong>{{ __('inventory.imageAdded') }}</strong>
+                                    @elseif($hitem->action === 'add_attachment')
+                                        <strong>{{ __('inventory.attachmentAdded') }}</strong>
+                                    @elseif($hitem->action === 'remove_image')
+                                        <strong>{{ __('inventory.imageRemoved') }}</strong>
+                                    @elseif($hitem->action === 'remove_attachment')
+                                        <strong>{{ __('inventory.attachmentRemoved') }}</strong>
+                                    @elseif($hitem->action === 'retire')
+                                        <strong>{{ __('inventory.retiredHistory') }}</strong>
+                                    @else
+                                        <strong>{{ __('common.updated') }}</strong>
+                                    @endif
+                                </div>
+                                <div class="text-sm">{{ $hitem->name }} &middot; {{ \Carbon\Carbon::parse($hitem->date)->format('Y-m-d H:i') }}</div>
+                            </div>
+                        </div>
+                    @endforeach
+                </div>
+            </div>
+        </flux:modal>
+    @endcan
 
     <flux:modal name="retire-item" class="md:w-96">
         <div class="space-y-8">

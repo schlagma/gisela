@@ -7,6 +7,7 @@ use App\Models\Group;
 use App\Models\InventoryAttachment;
 use App\Models\InventoryImage;
 use App\Models\Item;
+use App\Models\ItemEditHistory;
 use App\Models\Place;
 use Flux\Flux;
 use Illuminate\Support\Str;
@@ -132,6 +133,14 @@ class ItemsEdit extends Component
             'filename' => $imgID,
         ]);
 
+        ItemEditHistory::create([
+            'item' => $this->id,
+            'name' => auth()->user()->name,
+            'username' => auth()->user()->username,
+            'action' => 'add_image',
+            'date' => now(),
+        ]);
+
         Flux::toast(variant: 'success', text: trans('inventory.imageUploaded'));
     }
 
@@ -145,6 +154,14 @@ class ItemsEdit extends Component
         }
 
         InventoryImage::where('filename', $filename)->delete();
+
+        ItemEditHistory::create([
+            'item' => $this->id,
+            'name' => auth()->user()->name,
+            'username' => auth()->user()->username,
+            'action' => 'remove_image',
+            'date' => now(),
+        ]);
 
         Flux::toast(variant: 'success', text: trans('inventory.imageDeleted'));
     }
@@ -171,6 +188,14 @@ class ItemsEdit extends Component
             ]);
         }
 
+        ItemEditHistory::create([
+            'item' => $this->id,
+            'name' => auth()->user()->name,
+            'username' => auth()->user()->username,
+            'action' => 'add_attachment',
+            'date' => now(),
+        ]);
+
         $this->attachmentsInput = [];
         
         Flux::toast(variant: 'success', text: trans('inventory.attachmentsAdded'));
@@ -188,6 +213,15 @@ class ItemsEdit extends Component
                 'title' => $this->attachments[$key]->title,
             ]
         );
+
+        ItemEditHistory::create([
+            'item' => $this->id,
+            'name' => auth()->user()->name,
+            'username' => auth()->user()->username,
+            'action' => 'update_attachment',
+            'date' => now(),
+        ]);
+
         Flux::toast(variant: 'success', text: trans('inventory.attachmentTitleUpdated'));
     }
 
@@ -232,6 +266,14 @@ class ItemsEdit extends Component
             'next_technical_inspection' => ($this->nextInspection !== '') ? $this->nextInspection : null,
         ]);
 
+        ItemEditHistory::create([
+            'item' => $this->id,
+            'name' => auth()->user()->name,
+            'username' => auth()->user()->username,
+            'action' => 'update',
+            'date' => now(),
+        ]);
+
         Flux::toast(variant: 'success', text: trans('inventory.itemUpdated'));
     }
 
@@ -246,6 +288,15 @@ class ItemsEdit extends Component
         
         $deletedDB = InventoryAttachment::where('filename', $filename)->delete();
         $deletedStorage = Storage::delete('attachments/' . $filename);
+
+        ItemEditHistory::create([
+            'item' => $this->id,
+            'name' => auth()->user()->name,
+            'username' => auth()->user()->username,
+            'action' => 'remove_attachment',
+            'date' => now(),
+        ]);
+
         if ($deletedDB && $deletedStorage) {
             Flux::toast(variant: 'success', text: trans('inventory.attachmentDeleted'));
         } else {

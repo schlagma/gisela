@@ -142,4 +142,18 @@
             {{ __('common.add') }}
         </flux:button>
     </div>
+
+    <flux:modal name="add-another-item" class="md:w-96 lg:w-[35rem]">
+        <div class="space-y-8">
+            <div>
+                <flux:heading size="lg" class="modal-header">{{ __('common.saveAndClose') }}</flux:heading>
+                <flux:text class="mt-2">{{ __('inventory.itemAddedStayOrLeave') }}</flux:text>
+            </div>
+
+            <div class="flex flex-wrap gap-4 justify-end">
+                <flux:button icon="x" wire:click="closeAddAnotherItemModal" class="mt-[.01rem]">{{ __('inventory.stayOnPage') }}</flux:button>
+                <flux:button variant="primary" icon="list" wire:navigate href="{{ route('items-index') }}">{{ __('inventory.inventoryTitle') }}</flux:button>
+            </div>
+        </div>
+    </flux:modal>
 </div>

@@ -5,6 +5,7 @@ namespace App\Livewire\Inventory\Items;
 use App\Models\Category;
 use App\Models\Group;
 use App\Models\Item;
+use App\Models\ItemEditHistory;
 use App\Models\Place;
 use Flux\Flux;
 use Illuminate\Database\Query\Builder;
@@ -37,6 +38,9 @@ class ItemsIndex extends Component
     public $borrowable = 'yes';
 
     public $retiredItemsExist = false;
+
+    public $itemToRetireID;
+    public $itemToRetireTitle;
 
     public function render()
     {
@@ -142,10 +146,29 @@ class ItemsIndex extends Component
         }
     }
 
-    public function retireItem($id)
+    public function prepareRetireItem($id)
     {
-        $item = Item::where('id', $id)->update([
+        $this->itemToRetireID = $id;
+        $item = Item::select('title')->where('id', $id)->first();
+        $this->itemToRetireTitle = $item->title;
+        $this->modal('retire')->show();
+    }
+
+    public function retireItem()
+    {
+        $item = Item::where('id', $this->itemToRetireID)->update([
             'date_of_retirement' => date("Y-m-d"),
         ]);
+
+        ItemEditHistory::create([
+            'item' => $item->id,
+            'name' => auth()->user()->name,
+            'username' => auth()->user()->username,
+            'action' => 'retire',
+            'date' => now(),
+        ]);
+
+        Flux::toast(variant: 'success', text: trans('inventory.itemRetired'));
+        $this->modal('retire')->close();
     }
 }

@@ -5,10 +5,11 @@ namespace App\Livewire\Inventory\Items;
 use App\Models\InventoryAttachment;
 use App\Models\InventoryImage;
 use App\Models\Item;
+use App\Models\ItemEditHistory;
 use App\Models\LendingRequest;
 use Flux\Flux;
-use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Storage;
 use Livewire\Attributes\Locked;
 use Livewire\Component;
@@ -75,19 +76,30 @@ class ItemsView extends Component
         
         $parentItem = $this->loadParentItem($item->parent_item);
 
+        // Get the images associated with the item
         $images = InventoryImage::where('item_id', $this->id)->get();
         $pictures = [];
+        // Create a temporary URL for each image and add it to the pictures array
         foreach ($images as $image) {
             $pictureUrl = Storage::temporaryUrl('item-images/' . $image->filename . '_600.avif', now()->addMinutes(3005));
             array_push($pictures, ['url' => $pictureUrl, 'filename' => $image->filename]);
         }
+
+        // Get the attachments associated with the item
         $attachments = InventoryAttachment::where('item_id', $this->id)->get();
+
+        // Get edit history if the user is an admin
+        $history = null;
+        if (Gate::check(['admin'])) {
+            $history = ItemEditHistory::where('item', $this->id)->get();
+        }
 
         return view('livewire.inventory.items.items-view', [
             'item' => $item,
             'parentItem' => $parentItem,
             'pictures' => $pictures,
             'attachments' => $attachments,
+            'history' => $history,
         ]);
     }
 
@@ -115,11 +127,27 @@ class ItemsView extends Component
         }
     }
 
-    public function retireItem($id)
+    public function retireItem()
     {
-        $item = Item::where('id', $id)->update([
+        $item = Item::where('id', $this->id)->update([
             'date_of_retirement' => date("Y-m-d"),
         ]);
+
+        if ($item) {
+            Flux::toast(variant: 'success', text: trans('inventory.itemRetired'));
+        } else {
+            Flux::toast(variant: 'danger', text: trans('inventory.itemRetirementFailed'));
+        }
+
+        ItemEditHistory::create([
+            'item' => $this->id,
+            'name' => auth()->user()->name,
+            'username' => auth()->user()->username,
+            'action' => 'retire',
+            'date' => now(),
+        ]);
+
+        $this->modal('retire-item')->close();
     }
 
     public function exportPdf()

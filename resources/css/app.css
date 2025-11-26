@@ -213,6 +213,35 @@
     input[type="file"] {
         @apply dark:border-zinc-700;
     }
+
+    .message-left {
+        @apply relative mb-4;
+    }
+
+    .message-left:after {
+        @apply block relative h-0 w-0;
+        content: '';
+        left: -1.25rem;
+        border: 1rem solid;
+        border-color: transparent var(--color-zinc-200) var(--color-zinc-200) transparent;
+    }
+
+    @media (prefers-color-scheme: dark) {
+        .message-left:after {
+            border-color: transparent var(--color-zinc-700) var(--color-zinc-700) transparent;
+        }
+    }
+
+    .message-right {
+        @apply relative mb-12;
+    }
+
+    .message-right:after{
+        @apply block relative w-0 h-0 float-right -mr-5;
+        content: '';
+        border: 1rem solid;
+        border-color: transparent transparent var(--color-accent) var(--color-accent);
+    }
 }
 
 @utility sidebar-nav-button {

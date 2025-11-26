@@ -37,4 +37,8 @@ return [
     'and' => 'en',
     'contributors' => 'bijdragers',
     'changesSaved' => 'De wijzigingen zijn opgeslagen.',
+    'created' => 'Aangemaakt op',
+    'history' => 'Geschiedenis',
+    'updated' => 'Bijgewerkt op',
+    'stayOnPage' => 'Op deze pagina blijven',
 ];

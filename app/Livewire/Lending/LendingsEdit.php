@@ -3,6 +3,7 @@
 namespace App\Livewire\Lending;
 
 use App\Models\GroupRoles;
+use App\Models\LendingEditHistory;
 use App\Models\LendingRequest;
 use Illuminate\Support\Facades\Request;
 use Livewire\Component;
@@ -89,11 +90,6 @@ class LendingsEdit extends Component
 
     public function save()
     {
-        array_push($this->editHistory, [
-            'name' => auth()->user()->name,
-            'username' => auth()->user()->username,
-            'date' => now()->format('Y-m-d H:i:s'),
-        ]);
         LendingRequest::where('id', $this->id)->update([
             'project_name' => $this->projectName,
             'project_description' => $this->projectDescription,
@@ -108,7 +104,14 @@ class LendingsEdit extends Component
             'pickup' => $this->pickup,
             'return' => $this->return,
             'notes' => $this->notes,
-            'edit_history' => json_encode($this->editHistory),
+        ]);
+
+        LendingEditHistory::create([
+            'lending' => $this->id,
+            'name' => auth()->user()->name,
+            'username' => auth()->user()->username,
+            'action' => 'update',
+            'date' => now(),
         ]);
 
         redirect()->route('lending-view', ['id' => $this->id]);

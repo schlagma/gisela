@@ -127,8 +127,8 @@
                                         @foreach ($subitems as $item)
                                         <flux:table.row>
                                             <flux:table.cell class="w-[4.75rem] !pl-3 !pr-0">
-                                                @if($item->image)
-                                                    <img src="/item-img/{{ $item->id }}/0-100.jpg" class="size-[3.5rem] border border-zinc-300 rounded-md">
+                                                @if($item->image_url)
+                                                    <img src="{{ $item->image_url }}" class="size-[3.5rem] border border-zinc-300 dark:border-zinc-700 rounded-md">
                                                 @else
                                                     <div class="size-[3.5rem] bg-zinc-200 dark:bg-zinc-800 border border-zinc-300 dark:border-zinc-700 rounded-md flex">
                                                         <flux:icon.image class="text-zinc-400 dark:text-zinc-500 size-8 m-auto" />

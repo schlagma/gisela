@@ -4,6 +4,9 @@ namespace App\Livewire\Lending;
 
 use App\Models\GroupRoles;
 use App\Models\InventoryImage;
+use App\Models\Item;
+use App\Models\LendingEditHistory;
+use App\Models\LendingItem;
 use App\Models\LendingRequest;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
@@ -16,6 +19,8 @@ class LendingsEditItems extends Component
 
     public $items;
 
+    public $selectedItems;
+
     public function mount($id)
     {
         $this->id = $id;
@@ -24,11 +29,20 @@ class LendingsEditItems extends Component
     public function render()
     {
         // Get the group ID from the lending request
-        $groupAndUsername = LendingRequest::select('group_id', 'username')->where('id', $this->id)->first();
-        if (is_null($groupAndUsername)) {
+        $groupUsernameStatus = LendingRequest::select('group_id', 'username', 'status')->where('id', $this->id)->first();
+        
+        // Send Not Found error if lending does not exist
+        if (is_null($groupUsernameStatus)) {
             abort(404);
         }
-        $groupId = $groupAndUsername->group_id;
+
+        // Send Forbidden error if lending is not new, in process or ready
+        if ($groupUsernameStatus->status > 3) {
+            abort(403);
+        }
+
+        // Extract the group ID
+        $groupId = $groupUsernameStatus->group_id;
 
         // Get the group roles for the current user
         $idpGroups = GroupRoles::select('role')->where('group', $groupId)->get();
@@ -84,8 +98,73 @@ class LendingsEditItems extends Component
         } else {
             abort(403);
         }
+
+        $itemIDs = [];
+        foreach ($this->items as $item) {
+            array_push($itemIDs, $item->id);
+        }
+
+        $selectableItems = Item::select('id', 'title')
+            ->where('borrowable', true)
+            ->where('group', $groupId)
+            ->whereNotIn('id', $itemIDs)
+            ->orderBy('title')
+            ->get();
+
         return view('livewire.lending.lendings-edit-items', [
             'pictures' => $pictures,
+            'selectableItems' => $selectableItems,
+        ]);
+    }
+
+    public function save()
+    {
+        foreach ($this->items as $item) {
+            LendingItem::where('lending', $this->id)
+                ->where('item', $item->id)
+                ->update([
+                    'number' => $item->number,
+                ]);
+        }
+
+        LendingEditHistory::create([
+            'lending' => $this->id,
+            'name' => auth()->user()->name,
+            'username' => auth()->user()->username,
+            'action' => 'update',
+            'date' => now(),
+        ]);
+    }
+
+    public function addItems()
+    {
+        foreach ($this->selectedItems as $item) {
+            LendingItem::updateOrCreate([
+                'lending' => $this->id,
+                'item' => $item,
+                'number' => 1,
+            ]);
+        }
+
+        LendingEditHistory::create([
+            'lending' => $this->id,
+            'name' => auth()->user()->name,
+            'username' => auth()->user()->username,
+            'action' => 'update',
+            'date' => now(),
+        ]);
+    }
+
+    public function removeItem($id)
+    {
+        LendingItem::where('lending', $this->id)->where('item', $id)->delete();
+
+        LendingEditHistory::create([
+            'lending' => $this->id,
+            'name' => auth()->user()->name,
+            'username' => auth()->user()->username,
+            'action' => 'update',
+            'date' => now(),
         ]);
     }
 }

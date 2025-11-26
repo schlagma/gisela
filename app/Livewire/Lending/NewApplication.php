@@ -3,13 +3,16 @@
 namespace App\Livewire\Lending;
 
 use App\Models\Group;
+use App\Models\InventoryImage;
 use App\Models\Item;
+use App\Models\LendingEditHistory;
 use App\Models\LendingItem;
 use App\Models\LendingRequest;
 use Flux\Flux;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Facades\Storage;
 use Livewire\Attributes\Session;
 use Livewire\Attributes\Validate;
 use Livewire\Component;
@@ -85,7 +88,7 @@ class NewApplication extends Component
                 }
 
                 // Get items from the database
-                $query = Item::whereIn('items.id', (array) $arrayOfIDs)->orderBy('group');
+                $query = DB::table('items')->whereIn('items.id', (array) $arrayOfIDs)->orderBy('group');
                 $query->join('groups', 'groups.id', '=', 'items.group');
                 $query->join('places', 'places.id', '=', 'items.place');
                 $query->select(
@@ -95,7 +98,6 @@ class NewApplication extends Component
                     'items.place',
                     'groups.title as group_title',
                     'places.title as place_title',
-                    'items.image',
                     'items.number',
                 );
                 $items = $query->get();
@@ -107,6 +109,14 @@ class NewApplication extends Component
                     });
                     $searchResultItem = array_slice($searchResult, 0, 1)[0];
                     $item->cart_number = $searchResultItem['number'];
+
+                    // Add a temporary image url if an image is associated with the item
+                    $filename = InventoryImage::select('filename')->where('item_id', $item->id)->first();
+                    if ($filename) {
+                        $item->image_url = Storage::temporaryUrl('item-images/' . $filename->filename . '_200.avif', now()->addMinutes(3005));
+                    } else {
+                        $item->image_url = null;
+                    }
 
                     // Put items into arrays by group
                     $itemsLength = count($this->items);
@@ -210,9 +220,11 @@ class NewApplication extends Component
 
     public function sendRequest()
     {
+        $this->updateCart();
+
         $this->validate();
 
-        $phoneNumberFormatted = str_replace('-', '', str_replace('/', '', str_replace(' ', '', $this->phoneNumber)));
+        $phoneNumberFormatted = str_replace(['-', '/', ' '], '', $this->phoneNumber);
 
         foreach ($this->items as $subitems) {
             $request = LendingRequest::create([
@@ -238,10 +250,18 @@ class NewApplication extends Component
             foreach ($subitems as $item) {
                 LendingItem::create([
                     'lending' => $request->id,
-                    'item' => $item['id'],
-                    'number' => $item['number'],
+                    'item' => $item->id,
+                    'number' => $item->cart_number,
                 ]);
             }
+
+            LendingEditHistory::create([
+                'lending' => $request->id,
+                'name' => auth()->user()->name,
+                'username' => auth()->user()->username,
+                'action' => 'create',
+                'date' => now(),
+            ]);
 
             $abEmail = Group::select('email')->where('id', $subitems[0]->group)->first();
             foreach ([$abEmail->email, env('EMAIL_HV')] as $recipient) {

@@ -49,4 +49,8 @@ return [
     'and' => 'und',
     'contributors' => 'Beitragende',
     'changesSaved' => 'Die Änderungen wurden gespeichert.',
+    'created' => 'Erstellt',
+    'history' => 'Historie',
+    'updated' => 'Aktualisiert',
+    'stayOnPage' => 'Bleibe auf dieser Seite',
 ];

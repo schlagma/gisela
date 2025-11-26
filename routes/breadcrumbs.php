@@ -40,7 +40,7 @@ Breadcrumbs::for('items-view', function (BreadcrumbTrail $trail) {
 Breadcrumbs::for('items-edit', function (BreadcrumbTrail $trail) {
     $id = Route::current()->parameter('id');
     $trail->parent('inventory');
-    $trail->push($id, route('items-edit', ['id' => $id]));
+    $trail->push($id, route('items-view', ['id' => $id]));
     $trail->push(trans('common.edit'));
 });
 

@@ -3,14 +3,16 @@
 namespace App\Livewire\Lending;
 
 use App\Mail\LendingReady;
-use App\Mail\LendingMessage;
 use App\Models\Group;
 use App\Models\GroupRoles;
 use App\Models\InventoryImage;
+use App\Models\LendingEditHistory;
 use App\Models\LendingItem;
+use App\Models\LendingMessage;
 use App\Models\LendingRequest;
 use Flux\Flux;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Request;
 use Illuminate\Support\Facades\Storage;
@@ -34,6 +36,8 @@ class LendingsView extends Component
     public $deposit;
 
     public $lastEdited;
+
+    public $messages;
 
     public $newMessageText;
 
@@ -112,8 +116,16 @@ class LendingsView extends Component
 
         $this->isLendingOfficer = count($intersection) > 0 ? true : false;
 
+        $this->messages = LendingMessage::where('lending', $this->id)->orderBy('date')->get();
+
+        $history = null;
+        if (Gate::check(['admin'])) {
+            $history = LendingEditHistory::where('lending', $this->id)->get();
+        }
+
         return view('livewire.lending.lendings-view', [
             'pictures' => $pictures,
+            'history' => $history,
         ]);
     }
 
@@ -133,6 +145,14 @@ class LendingsView extends Component
                 'ab_name' => auth()->user()->name,
             ]);
         }
+
+        LendingEditHistory::create([
+            'lending' => $this->id,
+            'name' => auth()->user()->name,
+            'username' => auth()->user()->username,
+            'action' => 'change_status',
+            'date' => now(),
+        ]);
 
         // Refresh the page
         back();
@@ -155,6 +175,14 @@ class LendingsView extends Component
             ]);
         }
 
+        LendingEditHistory::create([
+            'lending' => $this->id,
+            'name' => auth()->user()->name,
+            'username' => auth()->user()->username,
+            'action' => 'change_status',
+            'date' => now(),
+        ]);
+
         // Refresh the page
         back();
     }
@@ -176,6 +204,14 @@ class LendingsView extends Component
             'status' => 6,
         ]);
 
+        LendingEditHistory::create([
+            'lending' => $this->id,
+            'name' => auth()->user()->name,
+            'username' => auth()->user()->username,
+            'action' => 'change_status',
+            'date' => now(),
+        ]);
+
         // Refresh the page
         back();
     }
@@ -187,6 +223,14 @@ class LendingsView extends Component
             'issued_date' => now(),
             'issued_name' => auth()->user()->name,
             'issued_username' => auth()->user()->username,
+        ]);
+
+        LendingEditHistory::create([
+            'lending' => $this->id,
+            'name' => auth()->user()->name,
+            'username' => auth()->user()->username,
+            'action' => 'change_status',
+            'date' => now(),
         ]);
 
         // Refresh the page
@@ -202,6 +246,14 @@ class LendingsView extends Component
             'returned_username' => auth()->user()->username,
         ]);
 
+        LendingEditHistory::create([
+            'lending' => $this->id,
+            'name' => auth()->user()->name,
+            'username' => auth()->user()->username,
+            'action' => 'change_status',
+            'date' => now(),
+        ]);
+
         // Refresh the page
         back();
     }
@@ -213,6 +265,14 @@ class LendingsView extends Component
             'reject_date' => now(),
             'reject_name' => auth()->user()->name,
             'reject_reason' => $this->rejectReason,
+        ]);
+
+        LendingEditHistory::create([
+            'lending' => $this->id,
+            'name' => auth()->user()->name,
+            'username' => auth()->user()->username,
+            'action' => 'change_status',
+            'date' => now(),
         ]);
 
         // Refresh the page
@@ -247,19 +307,16 @@ class LendingsView extends Component
             'deposit' => str_replace(',', '.', $this->deposit),
         ]);
 
+        LendingEditHistory::create([
+            'lending' => $this->id,
+            'name' => auth()->user()->name,
+            'username' => auth()->user()->username,
+            'action' => 'set_deposit',
+            'date' => now(),
+        ]);
+
         // Refresh the page
         back();
-    }
-
-    public function updateItemNumber($key)
-    {
-        $itemID = $items[$key]->id;
-        LendingItems::where('lending', $this->id)->where('item_id', $itemID)->update();
-    }
-
-    public function removeItem($id)
-    {
-        LendingItems::where('lending', $this->id)->where('item_id', $id)->delete();
     }
 
     /**
@@ -269,32 +326,20 @@ class LendingsView extends Component
     {
         // Check if the new message text is not empty
         if (!empty($this->newMessageText)) {   
-            // Decode existing messages or initialize an empty array
-            $messages = json_decode($this->lending->messages, true) ?? [];
-
-            // Create a new message
-            $newMessage = [
+            LendingMessage::create([
+                'lending' => $this->id,
                 'name' => auth()->user()->name,
                 'username' => auth()->user()->username,
                 'date' => now(),
                 'text' => $this->newMessageText,
-            ];
-            
-            // Append the new message in JSON format to the existing messages in the database
-            LendingRequest::where('id', $this->id)->update([
-                'messages' => json_encode(array_merge($messages, [$newMessage])),
             ]);
-                
+            
             // Clear the message input
             $this->newMessageText = '';
 
-            $abEmail = Group::select('group_email')->where('group_id', $this->lending->group_id)->first();
-            foreach ([$this->lending->email, $abEmail->group_email, env('EMAIL_HV'), env('EMAIL_KV')] as $recipient) {
-                if (env('EMAIL_SEND_CONTENT')) {
-                    Mail::to($recipient)->send(new LendingMessage($this->id, $this->lending->project_name, $newMessage));
-                } else {
-                    Mail::to($recipient)->send(new LendingMessage($this->id, $this->lending->project_name, []));
-                }
+            $abEmail = Group::select('email')->where('id', $this->lending->group_id)->first();
+            foreach ([$this->lending->email, $abEmail->email, env('EMAIL_HV'), env('EMAIL_KV')] as $recipient) {
+                Mail::to($recipient)->send(new \App\Mail\LendingMessage($this->id, $this->lending->project_name, []));
             }
 
             // Refresh the page
@@ -302,9 +347,13 @@ class LendingsView extends Component
         }
     }
 
+    public function refreshMessages()
+    {
+        $this->messages = LendingMessage::where('lending', $this->id)->orderBy('date')->get();
+    }
+
     public function generatePdf()
     {
-        //dd($this->items);
         $pdf = Pdf::loadView('pdfs.lending', [
             'lending' => $this->lending,
             'items' => $this->items,
@@ -312,13 +361,25 @@ class LendingsView extends Component
 
         return response()->streamDownload(function () use ($pdf) {
             echo $pdf->stream();
-        }, strtolower(__('lending.lending')) . $this->id . '_' . date("Ymd") . date("His") . '.pdf');
+        }, strtolower(__('lending.lending')) . '_' . $this->id . '_' . date("Ymd") . date("His") . '.pdf');
     }
 
     public function delete()
     {
+        $this->authorize('admin');
+
         LendingItem::where('lending', $this->id)->delete();
+        LendingEditHistory::where('lending', $this->id)->delete();
         LendingRequest::where('id', $this->id)->delete();
+
+        LendingEditHistory::create([
+            'lending' => $this->id,
+            'name' => auth()->user()->name,
+            'username' => auth()->user()->username,
+            'action' => 'delete',
+            'date' => now(),
+        ]);
+        
         Flux::toast(variant: 'success', text: __('lending.lendingRequestDeleted'));
         $this->redirectRoute('lending-all'); 
     }

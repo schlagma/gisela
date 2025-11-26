@@ -1,12 +1,21 @@
 <div class="p-6 sm:px-8 w-full h-full">
     <div class="sm:flex">
         <flux:heading size="xl">{{ $lending->project_name }}</flux:heading>
-        <div class="ml-auto flex gap-2">
-            @canany(['admin', 'ab'], Auth::user())
+        <div class="ml-auto mt-4 sm:mt-0 flex flex-wrap gap-2">
+            @can('admin', Auth::user())
                 <flux:button icon="file-text" wire:click="generatePdf">PDF</flux:button>
+                <flux:modal.trigger name="history">
+                    <flux:button icon="history">{{ __('common.history') }}</flux:button>
+                </flux:modal.trigger>
                 <flux:modal.trigger name="delete">
                     <flux:button icon="trash-2">{{ __('common.delete') }}</flux:button>
                 </flux:modal.trigger>
+            @elsecan('hv', Auth::user())
+                <flux:button icon="file-text" wire:click="generatePdf">PDF</flux:button>
+            @else
+                @if($isLendingOfficer)
+                    <flux:button icon="file-text" wire:click="generatePdf">PDF</flux:button>
+                @endif
             @endcanany
         </div>
     </div>
@@ -502,29 +511,15 @@
                 </div>
                 @endif
             </div>
-            @if ($lastEdited)
-            <div class="flex px-4 py-3 bg-zinc-100 dark:bg-zinc-800">
-                <span class="ml-auto"><span class="font-semibold">{{ __('lending.lastEditedBy') }}:</span> {{ $lastEdited['name'] }}, {{ \Carbon\Carbon::parse($lastEdited['date'])->format('Y-m-d H:i') }}</span>
-            </div>
-            @endif
         </fieldset>
 
         <fieldset>
             <legend class="flex">
                 <div class="font-bold">{{ __('lending.items') }}</div>
-                <div class="ml-auto">
-                    @canany(['admin', 'hv'], Auth::user())
-                        <flux:button
-                            size="sm"
-                            variant="ghost"
-                            icon="pencil"
-                            wire:navigate
-                            href="{{ route('lending-edit-items', ['id' => $lending->id]) }}"
-                            title="{{ __('common.edit') }}"
-                            class="absolute -my-2 top-1"
-                        />
-                    @else
-                        @if($isLendingOfficer)
+
+                @if($lending->status < 4)
+                    <div class="ml-auto">
+                        @canany(['admin', 'hv'], Auth::user())
                             <flux:button
                                 size="sm"
                                 variant="ghost"
@@ -534,9 +529,21 @@
                                 title="{{ __('common.edit') }}"
                                 class="absolute -my-2 top-1"
                             />
-                        @endif
-                    @endcanany
-                </div>
+                        @else
+                            @if($isLendingOfficer)
+                                <flux:button
+                                    size="sm"
+                                    variant="ghost"
+                                    icon="pencil"
+                                    wire:navigate
+                                    href="{{ route('lending-edit-items', ['id' => $lending->id]) }}"
+                                    title="{{ __('common.edit') }}"
+                                    class="absolute -my-2 top-1"
+                                />
+                            @endif
+                        @endcanany
+                    </div>
+                @endif
             </legend>
             <div class="overflow-x-auto">
                 <flux:table>
@@ -552,7 +559,7 @@
                         <flux:table.row>
                             <flux:table.cell class="w-[4.75rem] !pl-3 !pr-0" aria-hidden="true">
                                 @if($pictures[$index])
-                                    <img src="{{ $pictures[$index] }}" class="size-[3.5rem] border border-zinc-300 rounded-md">
+                                    <img src="{{ $pictures[$index] }}" class="size-[3.5rem] border border-zinc-300 dark:border-zinc-700 rounded-md">
                                 @else
                                     <div class="size-[3.5rem] bg-zinc-200 dark:bg-zinc-800 border border-zinc-300 dark:border-zinc-700 rounded-md flex">
                                         <flux:icon.image class="text-zinc-400 dark:text-zinc-500 size-8 m-auto" />
@@ -575,18 +582,39 @@
         </fieldset>
 
         <fieldset>
-            <legend>{{ __('lending.messages') }}</legend>
+            <legend class="flex">
+                <div class="font-bold">{{ __('lending.messages') }}</div>
+                <div class="ml-auto">
+                    <flux:button
+                        size="sm"
+                        variant="ghost"
+                        icon="refresh-cw"
+                        wire:click="refreshMessages"
+                        title="{{ __('lending.refreshMessages') }}"
+                        class="absolute -my-2 top-1"
+                    />
+                </div>
+            </legend>
             <div class="p-4">
-                @if ($lending->messages)
-                    @foreach (json_decode($lending->messages) as $message)
-                        <div>
-                            <div><strong>{{ $message->name }}</strong> ({{ \Carbon\Carbon::parse($message->date)->format('Y-m-d H:i') }}):</div>
-                            <div>
-                                {!! $message->text !!}
+                @if ($messages)
+                    @foreach ($messages as $message)
+                        @if($message->username === auth()->user()->username)
+                            <div class="mr-5 ml-16 message-right">
+                                <div class="-mb-8 bg-zinc-100 dark:bg-zinc-800 border border-(--color-accent) rounded-lg rounded-br-none overflow-hidden">
+                                    <div class="px-4 py-3 space-y-2">{!! $message->text !!}</div>
+                                    <div class="px-4 py-2 text-sm flex justify-end gap-1 bg-(--color-accent) text-(--color-accent-foreground)"><strong>{{ $message->name }}</strong> ({{ \Carbon\Carbon::parse($message->date)->format('Y-m-d H:i') }})</div>
+                                </div>
                             </div>
-                        </div>
-                        <flux:separator class="my-4" />
+                        @else
+                            <div class="ml-5 mr-16 message-left">
+                                <div class="-mb-8 bg-zinc-100 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 rounded-lg rounded-bl-none overflow-hidden">
+                                    <div class="px-4 py-3 space-y-2">{!! $message->text !!}</div>
+                                    <div class="px-4 py-2 text-sm flex justify-start gap-1 bg-zinc-200 dark:bg-zinc-700"><strong>{{ $message->name }}</strong> ({{ \Carbon\Carbon::parse($message->date)->format('Y-m-d H:i') }})</div>
+                                </div>
+                            </div>
+                        @endif
                     @endforeach
+                    <flux:separator class="my-4" />
                 @endif
 
                 <flux:editor toolbar="bold italic underline | bullet ordered | subscript superscript | link" wire:model="newMessageText" />
@@ -599,6 +627,46 @@
         </fieldset>
         <div class="block h-[.1rem]"></div>
     </div>
+
+    @can('admin', Auth::user())
+        <flux:modal name="history" class="md:w-96">
+            <div class="space-y-8">
+                <flux:heading size="lg" class="modal-header">{{ __('common.history') }}</flux:heading>
+
+                <div class="flex flex-col -mt-5 -mb-4 -mx-2 divide-y divide-zinc-200 dark:divide-zinc-700">
+                    @foreach($history as $hitem)
+                        <div class="flex gap-4 py-2">
+                            <div class="flex items-center">
+                                @if($hitem->action === 'create')
+                                    <flux:icon name="plus" variant="mini" />
+                                @elseif($hitem->action === 'change_status')
+                                    <flux:icon name="chevrons-right" variant="mini" />
+                                @elseif($hitem->action === 'set_deposit')
+                                    <flux:icon name="coins" variant="mini" />
+                                @else
+                                    <flux:icon name="pencil" variant="mini" />
+                                @endif
+                            </div>
+                            <div class="flex-1">
+                                <div>
+                                    @if($hitem->action === 'create')
+                                        <strong>{{ __('common.created') }}</strong>
+                                    @elseif($hitem->action === 'change_status')
+                                        <strong>{{ __('lending.statusChanged') }}</strong>
+                                    @elseif($hitem->action === 'set_deposit')
+                                        <strong>{{ __('lending.depositSet') }}</strong>
+                                    @else
+                                        <strong>{{ __('common.updated') }}</strong>
+                                    @endif
+                                </div>
+                                <div class="text-sm">{{ $hitem->name }} &middot;  {{ \Carbon\Carbon::parse($hitem->date)->format('Y-m-d H:i') }}</div>
+                            </div>
+                        </div>
+                    @endforeach
+                </div>
+            </div>
+        </flux:modal>
+    @endcan
 
     <flux:modal name="delete" class="md:w-96">
         <div class="space-y-8">

@@ -5,6 +5,7 @@ namespace App\Livewire\Inventory;
 use App\Models\Category;
 use App\Models\Group;
 use App\Models\Item;
+use App\Models\ItemEditHistory;
 use App\Models\Place;
 use Livewire\Component;
 use Livewire\Attributes\Validate;
@@ -67,6 +68,17 @@ class MassActions extends Component
                 'date_of_retirement' => $this->retirement,
             ]);
         }
+
+        foreach ($this->items as $item) {
+            ItemEditHistory::create([
+                'item' => $item,
+                'name' => auth()->user()->name,
+                'username' => auth()->user()->username,
+                'action' => 'update',
+                'date' => now(),
+            ]);
+        }
+
         $this->redirect('/inventory/items', navigate: true);
     }
 }

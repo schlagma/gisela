@@ -8,9 +8,11 @@ return [
     'cancel' => 'Cancel',
     'changesSaved' => 'The changes have been saved.',
     'currency' => 'Currency',
+    'created' => 'Created',
     'documentation' => 'Documentation',
     'edit' => 'Edit',
     'delete' => 'Delete',
+    'history' => 'History',
     'login' => 'Log in',
     'logout' => 'Log out',
     'multipleSeparatedByComma' => 'multiple separated by comma',
@@ -37,4 +39,6 @@ return [
     'dropFileHere' => 'Drop file here or click to browse',
     'and' => 'and',
     'contributors' => 'contributors',
+    'updated' => 'Updated',
+    'stayOnPage' => 'Stay on this page',
 ];

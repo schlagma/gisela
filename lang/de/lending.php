@@ -35,7 +35,7 @@ return [
     'name' => 'Name',
     'notes' => 'Anmerkungen',
     'organization' => 'Organisation',
-    'organizationPlaceholder' => 'Referat IT',
+    'organizationPlaceholder' => 'Organisation XY',
     'emailAddress' => 'E-Mail-Adresse',
     'address' => 'Adresse',
     'paid' => 'Bezahlt',
@@ -81,4 +81,7 @@ return [
     'deleteLendingDialogQuestion' => 'Bist du sicher, dass du diese Ausleihe löschen möchtest?',
     'editItems' => 'Gegenstände bearbeiten',
     'lendingRequestDeleted' => 'Die Ausleihe-Anfrage wurde gelöscht.',
+    'depositSet' => 'Kaution festgesetzt',
+    'refreshMessages' => 'Aktualisiere Nachrichten',
+    'statusChanged' => 'Status geändert',
 ];

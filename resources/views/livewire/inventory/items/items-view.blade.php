@@ -125,6 +125,12 @@
                     <div class="sm:pt-3 pb-3 sm:px-3 first:ps-0 last:pe-0 text-zinc-800 dark:text-zinc-300">{{ $item->guarantee_until }}</div>
                 </div>
                 @endif
+                @if ($item->next_technical_inspection != "")
+                <div class="grid sm:grid-cols-[12rem_1fr] border-t border-black/10 dark:border-white/10">
+                    <div class="py-3 sm:px-3 first:ps-0 last:pe-0 text-zinc-800 dark:text-zinc-300 font-bold">{{ __('inventory.nextTechnicalInspection') }}</div>
+                    <div class="sm:pt-3 pb-3 sm:px-3 first:ps-0 last:pe-0 text-zinc-800 dark:text-zinc-300">{{ $item->next_technical_inspection }}</div>
+                </div>
+                @endif
                 <div class="grid sm:grid-cols-[12rem_1fr] border-t border-black/10 dark:border-white/10">
                     <div class="py-3 sm:px-3 first:ps-0 last:pe-0 text-zinc-800 dark:text-zinc-300 font-bold">{{ __('inventory.borrowable') }}</div>
                     <div class="sm:pt-3 pb-3 sm:px-3 first:ps-0 last:pe-0 text-zinc-800 dark:text-zinc-300">

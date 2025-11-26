@@ -29,7 +29,7 @@ return [
     'lendingRequestsText' => 'Een lijst met alle openstaande verzoeken, gesorteerd op verwerkingsstatus.',
     'messagePlaceholder' => 'Berichtinhoud',
     'organization' => 'Organisatie',
-    'organizationPlaceholder' => 'IT-afdeling',
+    'organizationPlaceholder' => 'Organisatie XY',
     'paid' => 'Betaald',
     'pending' => 'In behandeling',
     'emailAddress' => 'E-mailadres',
@@ -72,4 +72,7 @@ return [
     'deleteLendingDialogQuestion' => 'Weet je zeker dat je deze lening wilt verwijderen?',
     'editItems' => 'Items bewerken',
     'lendingRequestDeleted' => 'Het uitleenverzoek is gewist.',
+    'depositSet' => 'Aanbetaling ingesteld',
+    'refreshMessages' => 'Controleren op berichten',
+    'statusChanged' => 'Status gewijzigd',
 ];

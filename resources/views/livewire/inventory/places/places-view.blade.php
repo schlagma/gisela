@@ -30,7 +30,7 @@
                 </div>
                 <div>
                     @if ($place->latitude != '' && $place->longitude != '')
-                        <div id="map" class="z-10 h-[15rem]"></div>
+                        <div wire:ignore id="map" class="h-[16rem]"></div>
                     @endif
                 </div>
             </div>
@@ -57,26 +57,22 @@
 
 @script
 <script>
-    const map = new L.Map("map").setView([{{ $place->latitude }}, {{ $place->longitude }}], 14);
-
-    const tiles = new L.TileLayer("{{ Config::get('app.map_tiles') }}", {
-        minZoom: 12,
-        maxZoom: 18,
-        attribution: "{!! Config::get('app.map_notice') !!}",
-    }).addTo(map);
-
-    const markerIcon = new L.Icon({
-        iconUrl: '/build/assets/images/marker-icon-2x.png',
-        shadowUrl: '/build/assets/images/marker-shadow.png',
-        iconSize: [25, 41],
-        iconAnchor: [12, 41],
-        popupAnchor: [1, -34],
-        shadowSize: [41, 41]
+    var map = new maplibregl.Map({
+        container: 'map',
+        style: "{{ config('app.map.tiles') }}",
+        center: [{{ $place->longitude }}, {{ $place->latitude }}],
+        zoom: 13,
     });
+    map.addControl(new maplibregl.NavigationControl())
+    map.addControl(new maplibregl.GeolocateControl({
+        positionOptions: { enableHighAccuracy: true },
+        trackUserLocation: true,
+    }));
 
-    new L.Marker(
-        [{{ $place->latitude }}, {{ $place->longitude }}],
-        { alt: "{{ $place->title }}", icon: markerIcon }
-    ).addTo(map);
+    let marker = new maplibregl.Marker({
+        color: '#0069a8',
+    });
+    marker.setLngLat([{{ $place->longitude }}, {{ $place->latitude }}]);
+    marker.addTo(map);
 </script>
 @endscript

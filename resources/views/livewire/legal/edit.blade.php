@@ -7,6 +7,7 @@
                 <flux:tabs scrollable scrollable:fade>
                     <flux:tab name="de">Deutsch (DE)</flux:tab>
                     <flux:tab name="en">English (EN)</flux:tab>
+                    <flux:tab name="nl">Nederlands (NL)</flux:tab>
                 </flux:tabs>
 
                 <flux:tab.panel name="de">
@@ -23,6 +24,13 @@
                         class="**:data-[slot=content]:h-[15rem]!"
                     />
                 </flux:tab.panel>
+                <flux:tab.panel name="nl">
+                    <flux:editor
+                        toolbar="heading | bold italic underline strike | bullet ordered blockquote | link | align"
+                        wire:model="imprintText_nl"
+                        class="**:data-[slot=content]:h-[15rem]!"
+                    />
+                </flux:tab.panel>
             </flux:tab.group>
         </div>
 
@@ -33,6 +41,7 @@
                 <flux:tabs scrollable scrollable:fade>
                     <flux:tab name="de">Deutsch (DE)</flux:tab>
                     <flux:tab name="en">English (EN)</flux:tab>
+                    <flux:tab name="nl">Nederlands (NL)</flux:tab>
                 </flux:tabs>
 
                 <flux:tab.panel name="de">
@@ -49,6 +58,13 @@
                         class="**:data-[slot=content]:h-[15rem]!"
                     />
                 </flux:tab.panel>
+                <flux:tab.panel name="nl">
+                    <flux:editor
+                        toolbar="heading | bold italic underline strike | bullet ordered blockquote | link | align"
+                        wire:model="privacyText_nl"
+                        class="**:data-[slot=content]:h-[15rem]!"
+                    />
+                </flux:tab.panel>
             </flux:tab.group>
         </div>
         
@@ -59,6 +75,7 @@
                 <flux:tabs scrollable scrollable:fade>
                     <flux:tab name="de">Deutsch (DE)</flux:tab>
                     <flux:tab name="en">English (EN)</flux:tab>
+                    <flux:tab name="nl">Nederlands (NL)</flux:tab>
                 </flux:tabs>
 
                 <flux:tab.panel name="de">
@@ -72,6 +89,13 @@
                     <flux:editor
                         toolbar="heading | bold italic underline strike | bullet ordered blockquote | link | align"
                         wire:model="accessibilityText_en"
+                        class="**:data-[slot=content]:h-[15rem]!"
+                    />
+                </flux:tab.panel>
+                <flux:tab.panel name="nl">
+                    <flux:editor
+                        toolbar="heading | bold italic underline strike | bullet ordered blockquote | link | align"
+                        wire:model="accessibilityText_nl"
                         class="**:data-[slot=content]:h-[15rem]!"
                     />
                 </flux:tab.panel>

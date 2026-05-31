@@ -26,6 +26,7 @@
                     <flux:select.option value="borrowability">{{ __('inventory.borrowability') }}</flux:select.option>
                     <flux:select.option value="retirement">{{ __('inventory.retire') }}</flux:select.option>
                 </flux:select>
+                <flux:error name="action" />
             </flux:field>
 
             <flux:field x-show="action == 'category'">
@@ -43,6 +44,7 @@
                     <flux:select.option value="{{ $item->id }}">{{ $item->title }}</flux:select.option>
                     @endforeach
                 </flux:select>
+                <flux:error name="place" />
             </flux:field>
             <flux:field x-show="action == 'group'">
                 <flux:label>{{ __('inventory.newGroup') }}</flux:label>
@@ -51,18 +53,22 @@
                     <flux:select.option value="{{ $item->id }}">{{ $item->title }}</flux:select.option>
                     @endforeach
                 </flux:select>
+                <flux:error name="group" />
             </flux:field>
             <flux:field x-show="action == 'inspection'">
                 <flux:label>{{ __('inventory.nextTechnicalInspection') }}</flux:label>
                 <flux:input type="date" wire:model="inspection" />
+                <flux:error name="inspection" />
             </flux:field>
             <flux:field x-show="action == 'borrowability'" class="flex flex-col mt-3">
                 <flux:label>{{ __('inventory.borrowability') }}</flux:label>
                 <flux:switch wire:model="borrowability" />
+                <flux:error name="borrowability" />
             </flux:field>
             <flux:field x-show="action == 'retirement'">
                 <flux:label for="retirement">{{ __('inventory.dateOfRetirement') }}</flux:label>
                 <flux:input type="date" wire:model="retirement" />
+                <flux:error name="retirement" />
             </flux:field>
         </div>
     </div>

@@ -12,5 +12,6 @@ class LegalText extends Model
         'type',
         'text_de',
         'text_en',
+        'text_nl',
     ];
 }

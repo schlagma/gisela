@@ -77,7 +77,12 @@ class LendingsView extends Component
             count($intersection) > 0 ||
             $groupAndUsername->username === auth()->user()->username
         ) {
-            $this->lending = LendingRequest::where('id', $this->id)->first();
+            $lending = LendingRequest::where('id', $this->id)->first();
+            $lending->project_description = strip_tags($lending->project_description, '<p><br><ul><ol><li><a><strong><em><u><s><sup><sub>');
+            $lending->notes = strip_tags($lending->notes, '<p><br><ul><ol><li><a><strong><em><u><s><sup><sub>');
+            $lending->reject_reason = strip_tags($lending->reject_reason, '<p><br><ul><ol><li><a><strong><em><u><s><sup><sub>');
+            $this->lending = $lending;
+
             $this->items = DB::table('lending_items')
                 ->where('lending', $this->id)
                 ->join('items', 'items.id', '=', 'lending_items.item')
@@ -116,7 +121,11 @@ class LendingsView extends Component
 
         $this->isLendingOfficer = count($intersection) > 0 ? true : false;
 
-        $this->messages = LendingMessage::where('lending', $this->id)->orderBy('date')->get();
+        $messages = LendingMessage::where('lending', $this->id)->orderBy('date')->get();
+        foreach($messages as $message) {
+            $message->text = strip_tags($message->text, '<p><br><ul><ol><li><a><strong><em><u><s><sup><sub>');
+        }
+        $this->messages = $messages;
 
         $history = null;
         if (Gate::check(['admin'])) {
@@ -297,11 +306,6 @@ class LendingsView extends Component
 
     public function setDeposit()
     {
-        // Validate the deposit input
-        $this->validate([
-            'deposit' => 'required|numeric|min:0',
-        ]);
-
         // Update the deposit in the database
         LendingRequest::where('id', $this->id)->update([
             'deposit' => str_replace(',', '.', $this->deposit),

@@ -27,7 +27,7 @@ class ItemsView extends Component
 
     private function loadItem()
     {
-        return Item::where('items.id', $this->id)
+        $item = Item::where('items.id', $this->id)
             ->join('categories', 'categories.id', '=', 'items.category')
             ->join('groups', 'groups.id', '=', 'items.group')
             ->join('places', 'places.id', '=', 'items.place')
@@ -59,6 +59,11 @@ class ItemsView extends Component
                 'items.parent_item',
                 'items.image',
             )->first();
+
+        $item->description = strip_tags($item->description, '<p><br><ul><ol><li><a><strong><em><u><s><sup><sub>');
+        $item->condition = strip_tags($item->condition, '<p><br><ul><ol><li><a><strong><em><u><s><sup><sub>');
+
+        return $item;
     }
 
     private function loadParentItem($id)

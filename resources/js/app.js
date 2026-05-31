@@ -1,7 +1,9 @@
 import './bootstrap';
 
-import L from 'leaflet';
-window.L = L;
+import maplibregl from 'maplibre-gl';
+window.maplibregl = maplibregl;
+import MaplibreGeocoder from '@maplibre/maplibre-gl-geocoder';
+window.MaplibreGeocoder = MaplibreGeocoder;
 
 import Cropper from 'cropperjs';
 window.Cropper = Cropper;

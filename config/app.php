@@ -139,12 +139,15 @@ return [
     'project_base_url' => env('PROJECT_BASE_URL'),
     'receipt_base_url' => env('RECEIPT_BASE_URL'),
 
-    /*
-    |--------------------------------------------------------------------------
-    | Maps
-    |--------------------------------------------------------------------------
-    */
+    /* Map */
 
-    'map_tiles' => env('MAP_TILES', "https://tile.openstreetmap.org/{z}/{x}/{y}.png"),
-    'map_notice' => env('MAP_NOTICE', "&copy; <a href='https://www.openstreetmap.org/copyright' target='_blank'>OpenStreetMap</a>"),
+    'map' => [
+        'tiles' => env('MAP_TILES', 'https://tiles.openfreemap.org/styles/liberty'),
+        'default_latitude' => env('MAP_DEFAULT_LATITUDE', '50.681370'),
+        'default_longitude' => env('MAP_DEFAULT_LONGITUDE', '10.933180'),
+        'nominatim' => [
+            'search_url' => env('MAP_NOMINATIM_SEARCH_URL', 'https://nominatim.openstreetmap.org/search'),
+            'attribution' => env('MAP_NOMINATIM_ATTRIBUTION', "Search powered by <a href='https://www.openstreetmap.org/copyright' target='_blank'>OpenStreetMap</a>."),
+        ],
+    ],
 ];

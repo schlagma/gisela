@@ -112,7 +112,6 @@
                     </div>
                     <flux:label for="selectCategory" class="mb-0! inline-flex items-center border border-zinc-200 rounded-tr-md px-3 py-2.5 text-zinc-700 bg-zinc-100 dark:bg-white/5 dark:border-white/10 border-b-0 dark:text-gray-300 font-bold">{{ __('inventory.category') }}</flux:label>
                     <flux:pillbox
-                        variant="listbox"
                         multiple
                         searchable
                         id="selectCategory"
@@ -135,7 +134,6 @@
                     </div>
                     <flux:label for="selectGroup" class="mb-0! inline-flex items-center border border-zinc-200 rounded-tr-md px-3 py-2.5 text-zinc-700 bg-zinc-100 dark:bg-white/5 dark:border-white/10 border-b-0 dark:text-gray-300 font-bold">{{ __('inventory.group') }}</flux:label>
                     <flux:pillbox
-                        variant="listbox"
                         multiple
                         searchable
                         wire:model="group"
@@ -157,7 +155,6 @@
                     </div>
                     <flux:label for="selectPlace" class="mb-0! inline-flex items-center border border-zinc-200 rounded-tr-md px-3 py-2.5 text-zinc-700 bg-zinc-100 dark:bg-white/5 dark:border-white/10 border-b-0 dark:text-gray-300 font-bold">{{ __('inventory.place') }}</flux:label>
                     <flux:pillbox
-                        variant="listbox"
                         multiple
                         searchable
                         id="selectPlace"

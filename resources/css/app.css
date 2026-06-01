@@ -1,7 +1,8 @@
 @import 'tailwindcss';
 @import '../../vendor/livewire/flux/dist/flux.css';
 @import 'cropperjs/dist/cropper.min.css';
-@import 'leaflet/dist/leaflet.css';
+@import 'maplibre-gl/dist/maplibre-gl.css';
+@import '@maplibre/maplibre-gl-geocoder/dist/maplibre-gl-geocoder.css';
 
 @source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
 @source '../../vendor/masmerise/livewire-toaster/resources/views/*.blade.php';
@@ -64,6 +65,10 @@
     .text li p {
         @apply mb-2;
     }
+
+    .legal blockquote {
+        @apply pl-4 border-l-[5px] border-zinc-200 dark:border-zinc-700 italic;
+    }
     
     /* --- */
     
@@ -75,19 +80,11 @@
         @apply stroke-(--color-accent-content);
     }
 
-    /* Leaflet.js */
+    /* Map */
 
     #map {
         @apply rounded-lg border border-zinc-200 dark:border-zinc-700 shadow-xs;
     }
-
-    /*#map a {
-        @apply border-b-0;
-    }
-
-    #map input {
-        @apply hidden;
-    }*/
 
     /* Flux */
 

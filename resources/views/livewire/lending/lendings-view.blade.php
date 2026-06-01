@@ -625,7 +625,7 @@
                             <flux:avatar size="sm" color="sky" circle name="{{ auth()->user()->name }}" />
                         </flux:timeline.indicator>
                         <flux:timeline.content>
-                            <flux:composer wire:model="prompt" rows="3" label="Prompt" label:sr-only>
+                            <flux:composer wire:model="newMessageText" rows="3" label="{{ __('lending.sendMessage') }}" label:sr-only>
                                 <x-slot name="input">
                                     <flux:editor variant="borderless" toolbar="bold italic underline | bullet ordered | subscript superscript | link" wire:model="newMessageText" />
                                 </x-slot>
@@ -635,8 +635,9 @@
                                         variant="primary"
                                         icon="send-horizontal"
                                         wire:click="sendMessage"
-                                        title="{{ __('lending.sendMessage') }}"
-                                    />
+                                    >
+                                        {{ __('lending.sendMessage') }}
+                                    </flux:button>
                                 </x-slot>
                             </flux:composer>
                         </flux:timeline.content>

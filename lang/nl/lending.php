@@ -75,4 +75,11 @@ return [
     'depositSet' => 'Aanbetaling ingesteld',
     'refreshMessages' => 'Controleren op berichten',
     'statusChanged' => 'Status gewijzigd',
+    'budgetOfficerOk' => 'BO OK',
+    'filterByStatus' => 'Kies een status…',
+    'lendingOfficerOk' => 'LO OK',
+    'issued' => 'Uitgeleend',
+    'issuingAndReturning' => 'Uitlenen en terugbrengen',
+    'status' => 'Status',
+    'takenBack' => 'Teruggebracht',
 ];

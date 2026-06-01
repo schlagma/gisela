@@ -77,6 +77,7 @@
                 icon="file-user"
                 wire:navigate
                 href="{{ route('lending-my') }}"
+                :current="request()->is('lending/my*')"
             >
                 {{ __('lending.myLendingsTitle') }}
             </flux:sidebar.item>
@@ -85,6 +86,7 @@
                     icon="files"
                     wire:navigate
                     href="{{ route('lending-all') }}"
+                    :current="request()->is('lending/*') && !request()->is('lending/my*')"
                 >
                     {{ __('lending.lendingRequestsTitle') }}
                 </flux:sidebar.item>

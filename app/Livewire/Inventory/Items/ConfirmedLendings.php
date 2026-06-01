@@ -30,7 +30,7 @@ class ConfirmedLendings extends Component
         $idpGroups = GroupRoles::select('role')->where('group', $item->group)->get();
         $idpGroupRoles = [];
         foreach ($idpGroups as $group) {
-            array_push($idpGroupRoles, $group->role);
+            $idpGroupRoles[] = $group->role;
         }
 
         // Check if the user belongs to one of the roles that allow access for lending officers
@@ -68,7 +68,7 @@ class ConfirmedLendings extends Component
                     'allDay' => true,
                 ];
             }
-            array_push($lendingsForCalendar, $lendingData);
+            $lendingsForCalendar[] = $lendingData;
         }
 
         return view('livewire.inventory.items.confirmed-lendings', [

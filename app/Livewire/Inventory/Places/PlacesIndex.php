@@ -43,9 +43,9 @@ class PlacesIndex extends Component
         foreach ($places as $place) {
             $usedIn = Item::select('id')->where('place', $place->id)->get();
             if (count($usedIn) > 0) {
-                array_push($inUse, [$place->id => true]);
+                $inUse[] = [$place->id => true];
             } else {
-                array_push($inUse, [$place->id => true]);
+                $inUse[] = [$place->id => true];
             }
         }
 

@@ -135,7 +135,7 @@ class ItemsIndex extends Component
                 });
                 if (empty($searchResult)) {
                     $newCartItem = ['id' => $id, 'number' => 1];
-                    array_push($cart, $newCartItem);
+                    $cart[] = $newCartItem;
                     session()->put('cart', $cart);
                     $this->dispatch('cart-updated');
                     Flux::toast(variant: 'success', text: trans('inventory.itemAddedToCart'));

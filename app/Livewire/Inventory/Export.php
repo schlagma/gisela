@@ -208,126 +208,126 @@ class Export extends Component
             // Write the header row based on the selected columns
             $headers = [];
             if ($this->columnInventoryNumberActive) {
-                array_push($headers, __('inventory.inventoryNumberShort'));
+                $headers[] =  __('inventory.inventoryNumberShort');
             }
             if ($this->columnTitleActive) {
-                array_push($headers, __('inventory.title'));
+                $headers[] = __('inventory.title');
             }
             if ($this->columnDescriptionActive) {
-                array_push($headers, __('inventory.description'));
+                $headers[] = __('inventory.description');
             }
             if ($this->columnConditionActive) {
-                array_push($headers, __('inventory.condition'));
+                $headers[] = __('inventory.condition');
             }
             if ($this->columnNumberActive) {
-                array_push($headers, __('inventory.number'));
+                $headers[] = __('inventory.number');
             }
             if ($this->columnPartOfActive) {
-                array_push($headers, __('inventory.partOf'));
+                $headers[] = __('inventory.partOf');
             }
             if ($this->columnGroupActive) {
-                array_push($headers, __('inventory.group'));
+                $headers[] = __('inventory.group');
             }
             if ($this->columnCategoryActive) {
-                array_push($headers, __('inventory.category'));
+                $headers[] = __('inventory.category');
             }
             if ($this->columnPlaceActive) {
-                array_push($headers, __('inventory.place'));
+                $headers[] = __('inventory.place');
             }
             if ($this->columnDateOfReceiptActive) {
-                array_push($headers, __('inventory.dateOfReceipt'));
+                $headers[] = __('inventory.dateOfReceipt');
             }
             if ($this->columnDateOfRetirementActive) {
-                array_push($headers, __('inventory.dateOfRetirement'));
+                $headers[] = __('inventory.dateOfRetirement');
             }
             if ($this->columnAcquisitionCostActive) {
-                array_push($headers, __('inventory.acquisitionCost'));
+                $headers[] = __('inventory.acquisitionCost');
             }
             if ($this->columnProjectActive) {
-                array_push($headers, __('inventory.project'));
+                $headers[] = __('inventory.project');
             }
             if ($this->columnReceiptActive) {
-                array_push($headers, __('inventory.receipt'));
+                $headers[] = __('inventory.receipt');
             }
             if ($this->columnSupplierActive) {
-                array_push($headers, __('inventory.supplier'));
+                $headers[] = __('inventory.supplier');
             }
             if ($this->columnDateOfAccountingActive) {
-                array_push($headers, __('inventory.dateOfAccounting'));
+                $headers[] = __('inventory.dateOfAccounting');
             }
             if ($this->columnGuaranteeUntilActive) {
-                array_push($headers, __('inventory.guaranteeUntil'));
+                $headers[] = __('inventory.guaranteeUntil');
             }
             if ($this->columnNextTechnicalInspectionActive) {
-                array_push($headers, __('inventory.nextTechnicalInspection'));
+                $headers[] = __('inventory.nextTechnicalInspection');
             }
             if ($this->columnBorrowableActive) {
-                array_push($headers, __('inventory.borrowable'));
+                $headers[] = __('inventory.borrowable');
             }
             fputcsv($file, $headers);
 
             foreach ($items as $row) {
                 $itemRow = [];
                 if ($this->columnInventoryNumberActive) {
-                    array_push($itemRow, $row->id);
+                    $itemRow[] = $row->id;
                 }
                 if ($this->columnTitleActive) {
-                    array_push($itemRow, $row->title);
+                    $itemRow[] = $row->title;
                 }
                 if ($this->columnDescriptionActive) {
-                    array_push($itemRow, $row->description);
+                    $itemRow[] = $row->description;
                 }
                 if ($this->columnConditionActive) {
-                    array_push($itemRow, $row->condition);
+                    $itemRow[] = $row->condition;
                 }
                 if ($this->columnNumberActive) {
-                    array_push($itemRow, $row->number);
+                    $itemRow[] = $row->number;
                 }
                 if ($this->columnPartOfActive) {
-                    array_push($itemRow, $row->parent_item);
+                    $itemRow[] = $row->parent_item;
                 }
                 if ($this->columnGroupActive) {
-                    array_push($itemRow, $row->group);
+                    $itemRow[] = $row->group;
                 }
                 if ($this->columnCategoryActive) {
-                    array_push($itemRow, $row->category);
+                    $itemRow[] = $row->category;
                 }
                 if ($this->columnPlaceActive) {
-                    array_push($itemRow, $row->place);
+                    $itemRow[] = $row->place;
                 }
                 if ($this->columnDateOfReceiptActive) {
-                    array_push($itemRow, $row->date_of_receipt);
+                    $itemRow[] = $row->date_of_receipt;
                 }
                 if ($this->columnDateOfRetirementActive) {
-                    array_push($itemRow, $row->date_of_retirement);
+                    $itemRow[] = $row->date_of_retirement;
                 }
                 if ($this->columnAcquisitionCostActive) {
                     $acquisitionCost = '';
                     if ($row->acquisition_cost != '') {
                         $acquisitionCost = $row->acquisition_cost . ' €';
                     }
-                    array_push($itemRow, $acquisitionCost);
+                    $itemRow[] = $acquisitionCost;
                 }
                 if ($this->columnProjectActive) {
-                    array_push($itemRow, json_decode($row->project)->title ?? '');
+                    $itemRow[] = json_decode($row->project)->title ?? '';
                 }
                 if ($this->columnReceiptActive) {
-                    array_push($itemRow, json_decode($row->receipt)->title ?? '');
+                    $itemRow[] = json_decode($row->receipt)->title ?? '';
                 }
                 if ($this->columnSupplierActive) {
-                    array_push($itemRow, $row->supplier);
+                    $itemRow[] = $row->supplier;
                 }
                 if ($this->columnDateOfAccountingActive) {
-                    array_push($itemRow, $row->date_of_accounting);
+                    $itemRow[] = $row->date_of_accounting;
                 }
                 if ($this->columnGuaranteeUntilActive) {
-                    array_push($itemRow, $row->guarantee_until);
+                    $itemRow[] = $row->guarantee_until;
                 }
                 if ($this->columnNextTechnicalInspectionActive) {
-                    array_push($itemRow, $row->next_technical_inspection);
+                    $itemRow[] = $row->next_technical_inspection;
                 }
                 if ($this->columnBorrowableActive) {
-                    array_push($itemRow, $row->borrowable ? __('inventory.yes') : __('inventory.no'));
+                    $itemRow[] = $row->borrowable ? __('inventory.yes') : __('inventory.no');
                 }
                 fputcsv($file, $itemRow);
             }
@@ -345,7 +345,7 @@ class Export extends Component
                 foreach ($this->category as $id) {
                     foreach ($categories as $category) {
                         if ($category->id == $id) {
-                            array_push($current_category, $category->title);
+                            $current_category[] = $category->title;
                         }
                     }
                 }
@@ -357,7 +357,7 @@ class Export extends Component
                 foreach ($this->group as $id) {
                     foreach ($groups as $group) {
                         if ($group->id == $id) {
-                            array_push($current_group, $group->title);
+                            $current_group[] = $group->title;
                         }
                     }
                 }
@@ -369,7 +369,7 @@ class Export extends Component
                 foreach ($this->place as $id) {
                     foreach ($places as $place) {
                         if ($place->id == $id) {
-                            array_push($current_place, $place->title);
+                            $current_place[] = $place->title;
                         }
                     }
                 }

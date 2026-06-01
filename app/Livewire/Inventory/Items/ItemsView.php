@@ -87,7 +87,10 @@ class ItemsView extends Component
         // Create a temporary URL for each image and add it to the pictures array
         foreach ($images as $image) {
             $pictureUrl = Storage::temporaryUrl('item-images/' . $image->filename . '_600.avif', now()->addMinutes(3005));
-            array_push($pictures, ['url' => $pictureUrl, 'filename' => $image->filename]);
+            $pictures[] = [
+                'url' => $pictureUrl,
+                'filename' => $image->filename,
+            ];
         }
 
         // Get the attachments associated with the item
@@ -122,7 +125,7 @@ class ItemsView extends Component
             });
             if (empty($searchResult)) {
                 $newCartItem = ['id' => $id, 'number' => 1];
-                array_push($cart, $newCartItem);
+                $cart[] = $newCartItem;
                 session()->put('cart', $cart);
                 $this->dispatch('cart-updated');
                 Flux::toast(variant: 'success', text: trans('inventory.itemAddedToCart'));

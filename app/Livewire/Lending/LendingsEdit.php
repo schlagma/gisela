@@ -46,7 +46,7 @@ class LendingsEdit extends Component
         $idpGroups = GroupRoles::select('role')->where('group', $groupId)->get();
         $idpGroupRoles = [];
         foreach ($idpGroups as $group) {
-            array_push($idpGroupRoles, $group->role);
+            $idpGroupRoles[] = $group->role;
         }
 
         // Check if the user belongs to one of the roles that allow access for lending officers

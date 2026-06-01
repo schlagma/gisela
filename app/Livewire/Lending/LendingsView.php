@@ -100,7 +100,7 @@ class LendingsView extends Component
         $idpGroups = GroupRoles::select('role')->where('group', $groupId)->get();
         $idpGroupRoles = [];
         foreach ($idpGroups as $group) {
-            array_push($idpGroupRoles, $group->role);
+            $idpGroupRoles[] = $group->role;
         }
 
         // Check if the user belongs to one of the roles that allow access for lending officers
@@ -141,9 +141,9 @@ class LendingsView extends Component
                 $filename = InventoryImage::select('filename')->where('item_id', $item->id)->first();
                 if ($filename) {
                     $pictureUrl = Storage::temporaryUrl('item-images/' . $filename->filename . '_200.avif', now()->addMinutes(3005));
-                    array_push($pictures, $pictureUrl);
+                    $pictures[] = $pictureUrl;
                 } else {
-                    array_push($pictures, null);
+                    $pictures[] = null;
                 }
             }
 

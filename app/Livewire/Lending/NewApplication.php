@@ -84,7 +84,7 @@ class NewApplication extends Component
                 // Collect all item IDs from the cart
                 $arrayOfIDs = [];
                 foreach ($cart as $cartItem) {
-                    array_push($arrayOfIDs, $cartItem['id']);
+                    $arrayOfIDs[] = $cartItem['id'];
                 }
 
                 // Get items from the database
@@ -121,11 +121,11 @@ class NewApplication extends Component
                     // Put items into arrays by group
                     $itemsLength = count($this->items);
                     if ($itemsLength == 0) {
-                        array_push($this->items, [$item]);
+                        $this->items[] = [$item];
                     } else if ($this->items[$itemsLength - 1][0]->group == $item->group) {
-                        array_push($this->items[$itemsLength - 1], $item);
+                        $this->items[$itemsLength - 1][] = $item;
                     } else {
-                        array_push($this->items, [$item]);
+                        $this->items[] = [$item];
                     }
                 }
 
@@ -208,7 +208,7 @@ class NewApplication extends Component
                     });
                     if (empty($searchResult)) {
                         $newCartItem = ['id' => $id, 'number' => 1];
-                        array_push($cart, $newCartItem);
+                        $cart[] = $newCartItem;
                         session()->put('cart', $cart);
                         $this->dispatch('cart-updated');
                     }

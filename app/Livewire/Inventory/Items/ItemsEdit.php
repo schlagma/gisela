@@ -92,7 +92,10 @@ class ItemsEdit extends Component
         $this->pictures = [];
         foreach ($images as $image) {
             $pictureUrl = Storage::temporaryUrl('item-images/' . $image->filename . '_200.avif', now()->addMinutes(3005));
-            array_push($this->pictures, ['url' => $pictureUrl, 'filename' => $image->filename]);
+            $this->pictures[] = [
+                'url' => $pictureUrl,
+                'filename' => $image->filename,
+            ];
         }
 
         $this->attachments = DB::table('inventory_attachments')->select('id', 'title', 'filename')->where('item_id', $this->id)->get();

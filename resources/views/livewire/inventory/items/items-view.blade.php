@@ -1,6 +1,6 @@
 <div class="p-6 sm:px-8 overflow-y-auto dark:text-white h-full">
     <flux:heading size="xl">{{ $item->title }}</flux:heading>
-    <div class="mt-6 flex gap-2">
+    <div class="mt-6 flex flex-wrap gap-2">
         @if($item->borrowable && !$item->date_of_retirement)
             <flux:button
                 variant="primary"

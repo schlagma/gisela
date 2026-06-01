@@ -47,14 +47,14 @@
                 </div>
                 @if ($item->description != '')
                 <div class="grid sm:grid-cols-[12rem_1fr] border-t border-black/10 dark:border-white/10">
-                    <div class="py-3 sm:px-3 first:ps-0 last:pe-0 text-zinc-800 dark:text-zinc-300 font-bold">{{ __('common.description') }}</div>
-                    <div class="sm:pt-3 pb-3 sm:px-3 first:ps-0 last:pe-0 text-zinc-800 dark:text-zinc-300 space-y-2">{!! $item->description !!}</div>
+                    <div class="py-3 sm:px-3 first:ps-0 last:pe-0 text-zinc-800 dark:text-zinc-300 font-bold">{{ __('inventory.description') }}</div>
+                    <div class="sm:pt-3 pb-3 sm:px-3 first:ps-0 last:pe-0 text-zinc-800 dark:text-zinc-300 space-y-2 legal">{!! $item->description !!}</div>
                 </div>
                 @endif
                 @if ($item->condition != '')
                 <div class="grid sm:grid-cols-[12rem_1fr] border-t border-black/10 dark:border-white/10">
                     <div class="py-3 sm:px-3 first:ps-0 last:pe-0 text-zinc-800 dark:text-zinc-300 font-bold">{{ __('inventory.condition') }}</div>
-                    <div class="sm:pt-3 pb-3 sm:px-3 first:ps-0 last:pe-0 text-zinc-800 dark:text-zinc-300 space-y-2">{!! $item->condition !!}</div>
+                    <div class="sm:pt-3 pb-3 sm:px-3 first:ps-0 last:pe-0 text-zinc-800 dark:text-zinc-300 space-y-2 legal">{!! $item->condition !!}</div>
                 </div>
                 @endif
                 <div class="grid sm:grid-cols-[12rem_1fr] border-t border-black/10 dark:border-white/10">

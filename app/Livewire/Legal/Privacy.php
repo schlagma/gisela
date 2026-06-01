@@ -16,6 +16,6 @@ class Privacy extends Component
 
         return view('livewire.legal.privacy', [
             'privacy' => $privacy,
-        ]);
+        ])->title(__('common.privacyPolicy'));
     }
 }

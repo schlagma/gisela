@@ -49,6 +49,6 @@ class TechnicalInspection extends Component
 
         return view('livewire.inventory.technical-inspection', [
             'items' => $items,
-        ]);
+        ])->title(__('inventory.technicalInspection'));
     }
 }

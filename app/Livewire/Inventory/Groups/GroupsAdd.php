@@ -19,7 +19,7 @@ class GroupsAdd extends Component
 
     public function render()
     {
-        return view('livewire.inventory.groups.groups-add');
+        return view('livewire.inventory.groups.groups-add')->title(__('inventory.addGroup'));
     }
 
     public function save()

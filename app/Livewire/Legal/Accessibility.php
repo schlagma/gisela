@@ -16,6 +16,6 @@ class Accessibility extends Component
         
         return view('livewire.legal.accessibility', [
             'accessibility' => $accessibility,
-        ]);
+        ])->title(__('common.accessibility'));
     }
 }

@@ -39,7 +39,7 @@ class CategoriesIndex extends Component
 
         return view('livewire.inventory.categories.categories-index', [
             'categories' => $categories
-        ]);
+        ])->title(__('inventory.categoriesTitle'));
     }
 
     public function updating()

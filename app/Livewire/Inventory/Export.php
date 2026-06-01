@@ -74,7 +74,7 @@ class Export extends Component
             'categories' => $categories,
             'groups' => $groups,
             'places' => $places,
-        ]);
+        ])->title(__('inventory.exportDataTitle'));
     }
 
     public function export($type)

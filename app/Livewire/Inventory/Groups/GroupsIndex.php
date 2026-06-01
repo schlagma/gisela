@@ -44,7 +44,7 @@ class GroupsIndex extends Component
 
         $groups = $query->paginate(10);
 
-        return view('livewire.inventory.groups.groups-index', ['groups' => $groups]);
+        return view('livewire.inventory.groups.groups-index', ['groups' => $groups])->title(__('inventory.groupsTitle'));
     }
 
     public function updating()

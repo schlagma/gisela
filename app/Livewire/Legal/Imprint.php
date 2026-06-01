@@ -16,6 +16,6 @@ class Imprint extends Component
 
         return view('livewire.legal.imprint', [
             'imprint' => $imprint,
-        ]);
+        ])->title(__('common.imprint'));
     }
 }

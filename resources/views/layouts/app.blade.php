@@ -1,18 +1,10 @@
 <!DOCTYPE html>
 <html lang="{{ app()->getLocale() }}" class="h-full">
     <head>
-        @if (request()->is('inventory*'))
-        <title>{{ __('inventory.inventoryManagement') }} | {{ config('app.name') }}</title>
-        @elseif (request()->is('lending*'))
-        <title>{{ __('lending.lending') }} | {{ config('app.name') }}</title>
-        @elseif (request()->is('imprint'))
-        <title>{{ __('common.imprint') }} | {{ config('app.name') }}</title>
-        @elseif (request()->is('privacy'))
-        <title>{{ __('common.privacyPolicy') }} | {{ config('app.name') }}</title>
-        @elseif (request()->is('accessibility'))
-        <title>{{ __('common.accessibility') }} | {{ config('app.name') }}</title>
+        @if(isset($title))
+            <title>{{ $title . ' | ' . config('app.name') }}</title>
         @else
-        <title>{{ config('app.name') }}</title>
+            <title>{{ config('app.name') }}</title>
         @endif
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1.0">

@@ -43,7 +43,7 @@ class Edit extends Component
             $this->accessibilityText_nl = $accessibility->text_nl;
         }
 
-        return view('livewire.legal.edit');
+        return view('livewire.legal.edit')->title(__('legal.editLegalTexts'));
     }
 
     public function save()

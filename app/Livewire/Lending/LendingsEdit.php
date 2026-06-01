@@ -85,7 +85,7 @@ class LendingsEdit extends Component
             abort(403);
         }
 
-        return view('livewire.lending.lendings-edit');
+        return view('livewire.lending.lendings-edit')->title($lending->project_name);
     }
 
     public function save()

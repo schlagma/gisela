@@ -90,6 +90,6 @@ class AllApplications extends Component
             'lendingsInProcess' => $lendingsInProcess,
             'lendingsReady' => $lendingsReady,
             'lendingsBorrowed' => $lendingsBorrowed,
-        ]);
+        ])->title(__('lending.lendingRequestsTitle'));
     }
 }

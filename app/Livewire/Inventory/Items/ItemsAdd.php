@@ -61,7 +61,7 @@ class ItemsAdd extends Component
             'categories' => $categories,
             'groups' => $groups,
             'places' => $places,
-        ]);
+        ])->title(__('inventory.addItem'));
     }
 
     public function save()

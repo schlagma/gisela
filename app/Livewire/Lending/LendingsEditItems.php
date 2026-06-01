@@ -114,7 +114,7 @@ class LendingsEditItems extends Component
         return view('livewire.lending.lendings-edit-items', [
             'pictures' => $pictures,
             'selectableItems' => $selectableItems,
-        ]);
+        ])->title(__('lending.editItems'));
     }
 
     public function save()

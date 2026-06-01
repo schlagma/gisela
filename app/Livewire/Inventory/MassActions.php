@@ -36,7 +36,7 @@ class MassActions extends Component
             'categories' => $categories,
             'groups' => $groups,
             'places' => $places,
-        ]);
+        ])->title(__('inventory.massActionsTitle'));
     }
 
     public function save()

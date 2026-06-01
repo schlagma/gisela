@@ -13,7 +13,7 @@ class CategoriesAdd extends Component
 
     public function render()
     {
-        return view('livewire.inventory.categories.categories-add');
+        return view('livewire.inventory.categories.categories-add')->title(__('inventory.addCategory'));
     }
 
     public function save()

@@ -79,6 +79,6 @@ class LendingsPast extends Component
         return view('livewire.lending.lendings-past', [
             'lendings' => $lendings,
             'groups' => $groups,
-        ]);
+        ])->title(__('lending.lendingRequestsTitle'));
     }
 }

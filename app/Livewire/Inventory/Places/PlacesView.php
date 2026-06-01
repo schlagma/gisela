@@ -30,7 +30,7 @@ class PlacesView extends Component
             abort(404);
         }
 
-        return view('livewire.inventory.places.places-view');
+        return view('livewire.inventory.places.places-view')->title($this->place->title);
     }
 
     public function checkUsage()

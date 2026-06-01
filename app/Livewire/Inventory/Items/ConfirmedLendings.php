@@ -73,6 +73,6 @@ class ConfirmedLendings extends Component
 
         return view('livewire.inventory.items.confirmed-lendings', [
             'lendings' => $lendingsForCalendar,
-        ]);
+        ])->title(__('inventory.confirmedLendings'));
     }
 }

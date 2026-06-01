@@ -105,7 +105,7 @@ class ItemsView extends Component
             'pictures' => $pictures,
             'attachments' => $attachments,
             'history' => $history,
-        ]);
+        ])->title($item->title);
     }
 
     public function addToCart($id)

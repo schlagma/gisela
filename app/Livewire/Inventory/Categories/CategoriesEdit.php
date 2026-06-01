@@ -25,7 +25,7 @@ class CategoriesEdit extends Component
         $category = Category::where('id', $this->id)->first();
         $this->title = $category->title;
         $this->description = $category->category_description;
-        return view('livewire.inventory.categories.categories-edit');
+        return view('livewire.inventory.categories.categories-edit')->title(__('inventory.editCategory'));
     }
 
     public function save()

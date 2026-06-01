@@ -135,7 +135,7 @@ class LendingsView extends Component
         return view('livewire.lending.lendings-view', [
             'pictures' => $pictures,
             'history' => $history,
-        ]);
+        ])->title($lending->project_name);
     }
 
     public function setAbOk()

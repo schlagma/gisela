@@ -34,7 +34,7 @@ class GroupsEdit extends Component
 
         $this->roles = GroupRoles::select('id', 'role')->where('group', $this->id)->get();
 
-        return view('livewire.inventory.groups.groups-edit');
+        return view('livewire.inventory.groups.groups-edit')->title(__('inventory.editGroup'));
     }
 
     public function save()

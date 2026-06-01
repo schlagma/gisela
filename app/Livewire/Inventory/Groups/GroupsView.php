@@ -34,7 +34,7 @@ class GroupsView extends Component
 
         return view('livewire.inventory.groups.groups-view', [
             'roles' => $roles,
-        ]);
+        ])->title($this->group->title);
     }
 
     public function checkUsage()

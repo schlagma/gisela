@@ -98,7 +98,7 @@ class ItemsRetired extends Component
             'categories' => $categories,
             'groups' => $groups,
             'places' => $places,
-        ]);
+        ])->title(__('inventory.inventoryTitle'));
     }
 
     public function updating()

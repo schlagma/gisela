@@ -42,6 +42,6 @@ class MyApplications extends Component
         return view('livewire.lending.my-applications', [
             'lendingsCurrent' => $lendingsCurrent,
             'lendingsPast' => $lendingsPast,
-        ]);
+        ])->title(__('lending.myLendingsTitle'));
     }
 }

@@ -164,7 +164,7 @@ class NewApplication extends Component
 
         return view('livewire.lending.new-application', [
             'selectableItems' => $selectableItems,
-        ]);
+        ])->title(__('lending.lendingRequestTitle'));
     }
 
     public function changeItemNumber($id, $number)

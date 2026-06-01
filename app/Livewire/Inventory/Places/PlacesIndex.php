@@ -52,7 +52,7 @@ class PlacesIndex extends Component
         return view('livewire.inventory.places.places-index', [
             'places' => $places,
             'inUse' => $inUse,
-        ]);
+        ])->title(__('inventory.placesTitle'));
     }
 
     public function updating()

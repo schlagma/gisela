@@ -34,7 +34,7 @@ class PlacesEdit extends Component
             $this->latitude = 50.681370;
             $this->longitude = 10.933180;
         }
-        return view('livewire.inventory.places.places-edit');
+        return view('livewire.inventory.places.places-edit')->title(__('inventory.editPlace'));
     }
 
     public function save()

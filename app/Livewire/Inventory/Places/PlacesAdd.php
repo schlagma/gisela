@@ -22,7 +22,7 @@ class PlacesAdd extends Component
 
     public function render()
     {
-        return view('livewire.inventory.places.places-add');
+        return view('livewire.inventory.places.places-add')->title(__('inventory.addPlace'));
     }
 
     public function save()

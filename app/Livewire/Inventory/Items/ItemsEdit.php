@@ -103,7 +103,7 @@ class ItemsEdit extends Component
             'categories' => $categories,
             'groups' => $groups,
             'places' => $places,
-        ]);
+        ])->title(__('inventory.editItem'));
     }
 
     public function uploadImage($imageString)

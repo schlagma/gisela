@@ -126,4 +126,7 @@ return [
     'itemRetirementFailed' => 'Het item kan niet worden gemarkeerd als verouderd.',
     'places' => 'Locaties',
     'retiredHistory' => 'Verouderd',
+    'categories' => 'Categorieën',
+    'groups' => 'Groepen',
+    'upload' => 'Uploaden',
 ];

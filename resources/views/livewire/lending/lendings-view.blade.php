@@ -281,8 +281,20 @@
                             <span>{{ $lending->reject_name }} ({{ \Carbon\Carbon::parse($lending->reject_date)->format('Y-m-d H:i') }})</span>
                             @else
                                 @canany(['admin', 'hv'], Auth::user())
-                                <flux:editor toolbar="bold italic underline | bullet ordered | subscript superscript | link" wire:model="rejectReason" class="mt-2" />
-                                <flux:button variant="primary" wire:click="setStatusRejected" class="mt-3">{{ __('lending.reject') }}</flux:button>
+                                    <flux:composer wire:model="rejectReason" rows="3" label="{{ __('lending.sendMessage') }}" label:sr-only class="mt-2">
+                                        <x-slot name="input">
+                                            <flux:editor variant="borderless" toolbar="bold italic underline | bullet ordered | subscript superscript | link" />
+                                        </x-slot>
+                                        <x-slot name="actionsTrailing">
+                                            <flux:button
+                                                size="sm"
+                                                variant="primary"
+                                                wire:click="setStatusRejected"
+                                            >
+                                                {{ __('lending.reject') }}
+                                            </flux:button>
+                                        </x-slot>
+                                    </flux:composer>
                                 @endcanany
                             @endif
                         </div>
@@ -305,8 +317,20 @@
                                     @if($lending->status == '7')
                                     <span>{{ $lending->rejrect_name }} ({{ \Carbon\Carbon::parse($lending->reject_date)->format('Y-m-d H:i') }})</span>
                                     @else
-                                        <flux:editor toolbar="bold italic underline | bullet ordered | subscript superscript | link" wire:model="rejectReason" class="mt-2" />
-                                        <flux:button variant="primary" wire:click="setStatusRejected" class="mt-3">{{ __('lending.reject') }}</flux:button>
+                                        <flux:composer wire:model="rejectReason" rows="3" label="{{ __('lending.sendMessage') }}" label:sr-only class="mt-2">
+                                            <x-slot name="input">
+                                                <flux:editor variant="borderless" toolbar="bold italic underline | bullet ordered | subscript superscript | link" />
+                                            </x-slot>
+                                            <x-slot name="actionsTrailing">
+                                                <flux:button
+                                                    size="sm"
+                                                    variant="primary"
+                                                    wire:click="setStatusRejected"
+                                                >
+                                                    {{ __('lending.reject') }}
+                                                </flux:button>
+                                            </x-slot>
+                                        </flux:composer>
                                     @endif
                                 </div>
                                 @if ($lending->reject_reason)
@@ -345,8 +369,7 @@
                         <span class="font-semibold">{{ __('lending.depositAmount') }}</span>
                         @if ($lending->status < 3 && !$lending->deposit_paid_date)
                             @canany(['admin', 'hv'], Auth::user())
-                            <div class="grid grid-cols-[1fr_auto] gap-3">
-                                <div>
+                                <flux:input.group>
                                     <flux:input
                                         wire:model="deposit"
                                         type="number"
@@ -354,17 +377,15 @@
                                         step=".01"
                                         class="mt-2"
                                     />
-                                    <flux:error name="deposit" />
-                                </div>
-
-                                <flux:button
-                                    variant="primary"
-                                    icon="save"
-                                    wire:click="setDeposit"
-                                    title="{{ __('common.save') }}"
-                                    class="mt-2"
-                                />
-                            </div>
+                                    <flux:button
+                                        variant="primary"
+                                        icon="save"
+                                        wire:click="setDeposit"
+                                        title="{{ __('common.save') }}"
+                                        class="mt-2"
+                                    />
+                                </flux:input.group>
+                                <flux:error name="deposit" />
                             @else
                             <span>{{ $lending->deposit }} €</span>
                             @endcan
@@ -657,7 +678,7 @@
                         <flux:timeline.content>
                             <flux:composer wire:model="newMessageText" rows="3" label="{{ __('lending.sendMessage') }}" label:sr-only>
                                 <x-slot name="input">
-                                    <flux:editor variant="borderless" toolbar="bold italic underline | bullet ordered | subscript superscript | link" wire:model="newMessageText" />
+                                    <flux:editor variant="borderless" toolbar="bold italic underline | bullet ordered | subscript superscript | link" />
                                 </x-slot>
                                 <x-slot name="actionsTrailing">
                                     <flux:button

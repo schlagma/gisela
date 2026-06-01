@@ -7,8 +7,6 @@
         @auth
             <livewire:cart-button />
         @endauth
-        
-        @include('info')
 
         <flux:dropdown>
             <flux:profile :chevron="false" avatar:name="{{ auth()->user()->name }}" />
@@ -49,6 +47,16 @@
                         {{ __('common.logout') }}
                     </flux:navmenu.item>
                 @endauth
+
+                <flux:navmenu.separator />
+                
+                @include('info')
+
+                <flux:navmenu.separator />
+
+                <flux:navmenu.item wire:navigate href="{{ route('imprint') }}">{{ __('common.imprint') }}</flux:navmenu.item>
+                <flux:navmenu.item wire:navigate href="{{ route('privacy') }}">{{ __('common.privacyPolicy') }}</flux:navmenu.item>
+                <flux:navmenu.item wire:navigate href="{{ route('accessibility') }}">{{ __('common.accessibility') }}</flux:navmenu.item>
             </flux:navmenu>
         </flux:dropdown>
     </div>

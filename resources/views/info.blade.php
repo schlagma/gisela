@@ -1,11 +1,6 @@
 <flux:modal.trigger name="info">
-    <flux:button
-        variant="ghost"
-        icon="info"
-        title="{{ __('common.about') }} GISELA &hellip;"
-        class="-mr-4!"
-    />
-</flux:modal>
+    <flux:navmenu.item icon="info">{{ __('common.about') }} GISELA &hellip;</flux:navmenu.item>
+</flux:modal.trigger>
 
 <flux:modal name="info" class="max-w-lg">
     <flux:heading size="lg" class="modal-header">{{ config('app.name') }}</flux:heading>
@@ -19,13 +14,6 @@
             <p class="text-zinc-800 dark:text-white">{{ __('common.licensedUnder') }} <flux:link href="https://interoperable-europe.ec.europa.eu/collection/eupl/eupl-text-eupl-12" target="_blank" rel="noopener noreferrer">{{ __('common.license') }}</flux:link>.</p>
         </div>
         <div class="space-y-2 bg-zinc-100 dark:bg-zinc-800 border-t border-zinc-200 dark:border-zinc-700 -mx-6 -mb-6 px-6 py-4 mt-8">
-            <div class="flex flex-wrap gap-2 justify-center">
-                <flux:button size="sm" icon="external-link" wire:navigate href="{{ route('imprint') }}">{{ __('common.imprint') }}</flux:button>
-                <flux:button size="sm" icon="external-link" wire:navigate href="{{ route('privacy') }}">{{ __('common.privacyPolicy') }}</flux:button>
-                <flux:button size="sm" icon="external-link" wire:navigate href="{{ route('accessibility') }}">{{ __('common.accessibility') }}</flux:button>
-            </div>
-        </div>
-        <div class="space-y-2 bg-zinc-100 dark:bg-zinc-800 border-t border-zinc-200 dark:border-zinc-700 -mx-6 -mb-6 px-6 py-4 mt-6">
             <div class="flex flex-wrap gap-2 justify-center">
                 <flux:button size="sm" icon="external-link" href="{{ route('documentation') }}" target="_blank">{{ __('common.documentation') }}</flux:button>
                 <flux:button size="sm" icon="external-link" href="{{ route('source-code') }}" target="_blank">{{ __('common.sourceCode') }}</flux:button>

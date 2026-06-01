@@ -9,10 +9,16 @@ use MatanYadaev\EloquentSpatial\Objects\Point;
 
 class PlacesAdd extends Component
 {
-    public $title;
-    public $description;
-    public $latitude = 50.681370;
-    public $longitude = 10.933180;
+    public string $title;
+    public string $description;
+    public float $latitude;
+    public float $longitude;
+
+    public function mount()
+    {
+        $this->latitude = config('app.map.default_latitude');
+        $this->longitude = config('app.map.default_longitude');
+    }
 
     public function render()
     {

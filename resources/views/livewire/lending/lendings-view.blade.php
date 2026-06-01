@@ -84,41 +84,41 @@
                         <g transform="translate(20,55)">
                             @if ($lending->status == '2' && $lending->ab_ok_date)
                                 <rect id="ab-ok" width="120" height="30" rx="6" ry="6" class="fill-green-300 dark:fill-green-400 stroke-green-500 dark:stroke-green-300 stroke-[1.5]" />
-                                <text x="60" y="21" class="fill-zinc-800" text-anchor="middle">AB-OK</text>
+                                <text x="60" y="21" class="fill-zinc-800" text-anchor="middle">{{ __('lending.lendingOfficerOk') }}</text>
                             @elseif ($lending->status == '1' || $lending->status == '2' && !$lending->ab_ok_date)
                                 @can('admin', Auth::user())
                                     <rect wire:click="setAbOk" id="ab-ok" width="120" height="30" rx="6" ry="6" class="fill-sky-300 hover:fill-sky-400 stroke-sky-500 dark:stroke-sky-200 stroke-[1.5] cursor-pointer" />
-                                    <text wire:click="setAbOk" x="60" y="21" class="fill-zinc-800 cursor-pointer" text-anchor="middle">AB-OK</text>
+                                    <text wire:click="setAbOk" x="60" y="21" class="fill-zinc-800 cursor-pointer" text-anchor="middle">{{ __('lending.lendingOfficerOk') }}</text>
                                 @else
                                     @if($isLendingOfficer)
                                         <rect wire:click="setAbOk" id="ab-ok" width="120" height="30" rx="6" ry="6" class="fill-sky-300 hover:fill-sky-400 stroke-sky-500 dark:stroke-sky-200 stroke-[1.5] cursor-pointer" />
-                                        <text wire:click="setAbOk" x="60" y="21" class="fill-zinc-800 cursor-pointer" text-anchor="middle">AB-OK</text>
+                                        <text wire:click="setAbOk" x="60" y="21" class="fill-zinc-800 cursor-pointer" text-anchor="middle">{{ __('lending.lendingOfficerOk') }}</text>
                                     @else
                                         <rect id="ab-ok" width="120" height="30" rx="6" ry="6" class="fill-zinc-200 dark:fill-zinc-700 stroke-[1.5] stroke-zinc-600 dark:stroke-zinc-400" />
-                                        <text x="60" y="21" class="fill-zinc-800 dark:fill-white" text-anchor="middle">AB-OK</text>
+                                        <text x="60" y="21" class="fill-zinc-800 dark:fill-white" text-anchor="middle">{{ __('lending.lendingOfficerOk') }}</text>
                                     @endif
                                 @endcanany
                             @else
                                 <rect id="ab-ok" width="120" height="30" rx="6" ry="6" class="fill-zinc-200 dark:fill-zinc-700 stroke-[1.5] stroke-zinc-600 dark:stroke-zinc-400" />
-                                <text x="60" y="21" class="fill-zinc-800 dark:fill-white" text-anchor="middle">AB-OK</text>
+                                <text x="60" y="21" class="fill-zinc-800 dark:fill-white" text-anchor="middle">{{ __('lending.lendingOfficerOk') }}</text>
                             @endif
                         </g>
 
                         <g transform="translate(20,100)">
                             @if ($lending->status == '2' && $lending->hv_ok_date)
                                 <rect id="hv-ok" width="120" height="30" rx="6" ry="6" class="fill-green-300 dark:fill-green-400 stroke-green-500 dark:stroke-green-300 stroke-[1.5]" />
-                                <text x="60" y="21" class="fill-zinc-800" text-anchor="middle">HV-OK</text>
+                                <text x="60" y="21" class="fill-zinc-800" text-anchor="middle">{{ __('lending.budgetOfficerOk') }}</text>
                             @elseif ($lending->status == '1' || $lending->status == '2' && !$lending->hv_ok_date)
                                 @canany(['admin', 'hv'], Auth::user())
                                     <rect wire:click="setHvOk" id="hv-ok" width="120" height="30" rx="6" ry="6" class="fill-sky-300 hover:fill-sky-400 stroke-sky-500 dark:stroke-sky-200 stroke-[1.5] cursor-pointer" />
-                                    <text wire:click="setHvOk" x="60" y="21" class="fill-zinc-800 cursor-pointer" text-anchor="middle">HV-OK</text>
+                                    <text wire:click="setHvOk" x="60" y="21" class="fill-zinc-800 cursor-pointer" text-anchor="middle">{{ __('lending.budgetOfficerOk') }}</text>
                                 @else
                                     <rect id="hv-ok" width="120" height="30" rx="6" ry="6" class="fill-zinc-200 dark:fill-zinc-700 stroke-[1.5] stroke-zinc-600 dark:stroke-zinc-400" />
-                                    <text x="60" y="21" class="fill-zinc-800 dark:fill-white" text-anchor="middle">HV-OK</text>
+                                    <text x="60" y="21" class="fill-zinc-800 dark:fill-white" text-anchor="middle">{{ __('lending.budgetOfficerOk') }}</text>
                                 @endcanany
                             @else
                                 <rect id="hv-ok" width="120" height="30" rx="6" ry="6" class="fill-zinc-200 dark:fill-zinc-700 stroke-[1.5] stroke-zinc-600 dark:stroke-zinc-400" />
-                                <text x="60" y="21" class="fill-zinc-800 dark:fill-white" text-anchor="middle">HV-OK</text>
+                                <text x="60" y="21" class="fill-zinc-800 dark:fill-white" text-anchor="middle">{{ __('lending.budgetOfficerOk') }}</text>
                             @endif
                         </g>
                     </g>
@@ -245,7 +245,7 @@
                         @else
                             @if($lending->status < 6)
                                 @if($isLendingOfficer)
-                                    <flux:button variant="primary" wire:click="setAbOk" class="mt-2">AB-OK</flux:button>
+                                    <flux:button variant="primary" wire:click="setAbOk" class="mt-2">{{ __('lending.lendingOfficerOk') }}</flux:button>
                                 @else
                                     <span>{{ __('lending.pending') }}</span>
                                 @endif
@@ -548,7 +548,7 @@
             <div class="overflow-x-auto">
                 <flux:table>
                     <flux:table.columns>
-                        <flux:table.column></flux:table.column>
+                        <flux:table.column aria-hidden="true"></flux:table.column>
                         <flux:table.column>{{ __('inventory.inventoryNumberShort')}}</flux:table.column>
                         <flux:table.column>{{ __('inventory.title') }}</flux:table.column>
                         <flux:table.column>{{ __('inventory.place') }}</flux:table.column>
@@ -595,34 +595,53 @@
                     />
                 </div>
             </legend>
-            <div class="p-4">
-                @if ($messages)
-                    @foreach ($messages as $message)
-                        @if($message->username === auth()->user()->username)
-                            <div class="mr-5 ml-16 message-right">
-                                <div class="-mb-8 bg-zinc-100 dark:bg-zinc-800 border border-(--color-accent) rounded-lg rounded-br-none overflow-hidden">
-                                    <div class="px-4 py-3 space-y-2">{!! $message->text !!}</div>
-                                    <div class="px-4 py-2 text-sm flex justify-end gap-1 bg-(--color-accent) text-(--color-accent-foreground)"><strong>{{ $message->name }}</strong> ({{ \Carbon\Carbon::parse($message->date)->format('Y-m-d H:i') }})</div>
-                                </div>
-                            </div>
-                        @else
-                            <div class="ml-5 mr-16 message-left">
-                                <div class="-mb-8 bg-zinc-100 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 rounded-lg rounded-bl-none overflow-hidden">
-                                    <div class="px-4 py-3 space-y-2">{!! $message->text !!}</div>
-                                    <div class="px-4 py-2 text-sm flex justify-start gap-1 bg-zinc-200 dark:bg-zinc-700"><strong>{{ $message->name }}</strong> ({{ \Carbon\Carbon::parse($message->date)->format('Y-m-d H:i') }})</div>
-                                </div>
-                            </div>
-                        @endif
-                    @endforeach
-                    <flux:separator class="my-4" />
-                @endif
+            <div class="p-4 overflow-x-auto ">
+                <flux:timeline align="start">
+                    @if(count($messages) > 0)
+                        @foreach ($messages as $message)
+                            <flux:timeline.item>
+                                <flux:timeline.indicator>
+                                    @if($message->username === auth()->user()->username)
+                                        <flux:avatar size="sm" color="sky" circle name="{{ $message->name }}" />
+                                    @else
+                                        <flux:avatar size="sm" circle name="{{ $message->name }}" />
+                                    @endif
+                                </flux:timeline.indicator>
+                                <flux:timeline.content>
+                                    <flux:callout>
+                                        <flux:callout.heading class="flex">
+                                            <span class="text-base">{{ $message->name }}</span>
+                                            <span class="text-base ml-auto text-(--callout-text)">{{ \Carbon\Carbon::parse($message->date)->format('Y-m-d H:i') }}</span>
+                                        </flux:callout.heading>
+                                        <flux:callout.text class="text-base!">{!! $message->text !!}</flux:callout.text>
+                                    </flux:callout>
+                                </flux:timeline.content>
+                            </flux:timeline.item>
+                        @endforeach
+                    @endif
 
-                <flux:editor toolbar="bold italic underline | bullet ordered | subscript superscript | link" wire:model="newMessageText" />
-                <div class="flex justify-end mt-2">
-                    <flux:button variant="primary" icon="send" wire:click="sendMessage">
-                        {{ __('lending.sendMessage') }}
-                    </flux:button>
-                </div>
+                    <flux:timeline.item>
+                        <flux:timeline.indicator>
+                            <flux:avatar size="sm" color="sky" circle name="{{ auth()->user()->name }}" />
+                        </flux:timeline.indicator>
+                        <flux:timeline.content>
+                            <flux:composer wire:model="prompt" rows="3" label="Prompt" label:sr-only>
+                                <x-slot name="input">
+                                    <flux:editor variant="borderless" toolbar="bold italic underline | bullet ordered | subscript superscript | link" wire:model="newMessageText" />
+                                </x-slot>
+                                <x-slot name="actionsTrailing">
+                                    <flux:button
+                                        size="sm"
+                                        variant="primary"
+                                        icon="send-horizontal"
+                                        wire:click="sendMessage"
+                                        title="{{ __('lending.sendMessage') }}"
+                                    />
+                                </x-slot>
+                            </flux:composer>
+                        </flux:timeline.content>
+                    </flux:timeline.item>
+                </flux:timeline>
             </div>
         </fieldset>
         <div class="block h-[.1rem]"></div>

@@ -10,6 +10,10 @@ use Diglactic\Breadcrumbs\Generator as BreadcrumbTrail;
 
 use Illuminate\Support\Facades\Route;
 
+use App\Models\Category;
+use App\Models\Group;
+use App\Models\Place;
+
 
 // Home > Inventory
 Breadcrumbs::for('inventory', function (BreadcrumbTrail $trail) {
@@ -33,7 +37,6 @@ Breadcrumbs::for('items-view', function (BreadcrumbTrail $trail) {
     $id = Route::current()->parameter('id');
     $trail->parent('inventory');
     $trail->push($id, route('items-view', ['id' => $id]));
-    $trail->push(trans('common.view'));
 });
 
 // Home > Inventory > ID > Edit
@@ -79,8 +82,9 @@ Breadcrumbs::for('categories-add', function (BreadcrumbTrail $trail) {
 // Home > Inventory > Categories > ID > Edit
 Breadcrumbs::for('categories-edit', function (BreadcrumbTrail $trail) {
     $id = Route::current()->parameter('id');
+    $category = Category::where('id', $id)->first();
     $trail->parent('categories-index');
-    $trail->push($id, route('categories-edit', ['id' => $id]));
+    $trail->push($category->title);
     $trail->push(trans('common.edit'));
 });
 
@@ -99,16 +103,14 @@ Breadcrumbs::for('places-add', function (BreadcrumbTrail $trail) {
 // Home > Inventory > Places > ID > View
 Breadcrumbs::for('places-view', function (BreadcrumbTrail $trail) {
     $id = Route::current()->parameter('id');
+    $place = Place::where('id', $id)->first();
     $trail->parent('places-index');
-    $trail->push($id, route('places-view', ['id' => $id]));
-    $trail->push(trans('common.view'));
+    $trail->push($place->title, route('places-view', ['id' => $id]));
 });
 
 // Home > Inventory > Places > ID > Edit
 Breadcrumbs::for('places-edit', function (BreadcrumbTrail $trail) {
-    $id = Route::current()->parameter('id');
-    $trail->parent('places-index');
-    $trail->push($id, route('places-edit', ['id' => $id]));
+    $trail->parent('places-view');
     $trail->push(trans('common.edit'));
 });
 
@@ -127,16 +129,14 @@ Breadcrumbs::for('groups-add', function (BreadcrumbTrail $trail) {
 // Home > Inventory > Groups > ID > View
 Breadcrumbs::for('groups-view', function (BreadcrumbTrail $trail) {
     $id = Route::current()->parameter('id');
+    $group = Group::where('id', $id)->first();
     $trail->parent('groups-index');
-    $trail->push($id, route('groups-view', ['id' => $id]));
-    $trail->push(trans('common.view'));
+    $trail->push($group->title, route('groups-view', ['id' => $id]));
 });
 
 // Home > Inventory > Groups > ID > Edit
 Breadcrumbs::for('groups-edit', function (BreadcrumbTrail $trail) {
-    $id = Route::current()->parameter('id');
-    $trail->parent('groups-index');
-    $trail->push($id, route('groups-edit', ['id' => $id]));
+    $trail->parent('groups-view');
     $trail->push(trans('common.edit'));
 });
 
@@ -199,7 +199,6 @@ Breadcrumbs::for('lending-view', function (BreadcrumbTrail $trail) {
     $id = Route::current()->parameter('id');
     $trail->parent('lending');
     $trail->push($id, route('lending-view', ['id' => $id]));
-    $trail->push(trans('common.view'));
 });
 
 // Home > Lending > ID > Edit

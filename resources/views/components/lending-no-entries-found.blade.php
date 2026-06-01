@@ -1,1 +1,1 @@
-<flux:callout variant="secondary" icon="info" heading="{{ __('common.noEntriesFound') }}" />
+<flux:callout variant="secondary" icon="info" heading="{{ __('common.noEntriesFound') }}" class="rounded-lg!" />

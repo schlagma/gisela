@@ -109,9 +109,9 @@ class LendingsView extends Component
         // Check if the user is an admin or belongs to specific groups that allow access
         // Return Forbidden error if not
         if (
-            in_array(env('GROUP_ADMIN', 'admin'), json_decode(auth()->user()->groups)) ||
-            in_array(env('GROUP_AB', 'hv'), json_decode(auth()->user()->groups)) ||
-            in_array(env('GROUP_KV', 'kv'), json_decode(auth()->user()->groups)) ||
+            in_array(config('app.groups.admin'), json_decode(auth()->user()->groups)) ||
+            in_array(config('app.groups.hv'), json_decode(auth()->user()->groups)) ||
+            in_array(config('app.groups.kv'), json_decode(auth()->user()->groups)) ||
             count($intersection) > 0 ||
             $groupAndUsername->username === auth()->user()->username
         ) {

@@ -150,4 +150,10 @@ return [
             'attribution' => env('MAP_NOMINATIM_ATTRIBUTION', "Search powered by <a href='https://www.openstreetmap.org/copyright' target='_blank'>OpenStreetMap</a>."),
         ],
     ],
+
+    'groups' => [
+        'admin' => env('GROUP_ADMIN', 'admin'),
+        'hv' => env('GROUP_HV', 'hv'),
+        'kv' => env('GROUP_KV', 'kv'),
+    ],
 ];

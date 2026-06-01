@@ -589,34 +589,64 @@
                         size="sm"
                         variant="ghost"
                         icon="refresh-cw"
-                        wire:click="refreshMessages"
+                        wire:click="getMessages"
                         title="{{ __('lending.refreshMessages') }}"
                         class="absolute -my-2 top-1"
                     />
                 </div>
             </legend>
             <div class="p-4 overflow-x-auto ">
-                <flux:timeline align="start">
+                <flux:timeline>
                     @if(count($messages) > 0)
-                        @foreach ($messages as $message)
-                            <flux:timeline.item>
-                                <flux:timeline.indicator>
-                                    @if($message->username === auth()->user()->username)
-                                        <flux:avatar size="sm" color="sky" circle name="{{ $message->name }}" />
-                                    @else
-                                        <flux:avatar size="sm" circle name="{{ $message->name }}" />
-                                    @endif
-                                </flux:timeline.indicator>
-                                <flux:timeline.content>
-                                    <flux:callout>
-                                        <flux:callout.heading class="flex">
-                                            <span class="text-base">{{ $message->name }}</span>
-                                            <span class="text-base ml-auto text-(--callout-text)">{{ \Carbon\Carbon::parse($message->date)->format('Y-m-d H:i') }}</span>
-                                        </flux:callout.heading>
-                                        <flux:callout.text class="text-base!">{!! $message->text !!}</flux:callout.text>
-                                    </flux:callout>
-                                </flux:timeline.content>
-                            </flux:timeline.item>
+                        @foreach($messages as $message)
+                            @if($message['action'])
+                                <flux:timeline.item>
+                                    <flux:timeline.indicator>
+                                        @if($message['action'] === 'create')
+                                            <flux:icon name="plus" variant="micro" />
+                                        @elseif($message['action'] === 'change_status')
+                                            <flux:icon name="chevrons-right" variant="micro" />
+                                        @elseif($message['action'] === 'set_deposit')
+                                            <flux:icon name="coins" variant="micro" />
+                                        @endif
+                                    </flux:timeline.indicator>
+                                    <flux:timeline.content>
+                                        <flux:heading>
+                                            {{ $message['name'] }}
+                                            <flux:text inline>
+                                                ·
+                                                @if($message['action'] === 'create')
+                                                    {{ __('common.created') }}
+                                                @elseif($message['action'] === 'change_status')
+                                                    {{ __('lending.statusChanged') }}
+                                                @elseif($message['action'] === 'set_deposit')
+                                                    {{ __('lending.depositSet') }}
+                                                @endif
+                                                · {{ \Carbon\Carbon::parse($message['date'])->format('Y-m-d H:i') }}
+                                            </flux:text>
+                                        </flux:heading>
+                                    </flux:timeline.content>
+                                </flux:timeline.item>
+                            @else
+                                <flux:timeline.item>
+                                    <flux:timeline.indicator>
+                                        @if($message['username'] === auth()->user()->username)
+                                            <flux:avatar size="sm" color="sky" circle name="{{ $message['name'] }}" />
+                                        @else
+                                            <flux:avatar size="sm" circle name="{{ $message['name'] }}" />
+                                        @endif
+                                    </flux:timeline.indicator>
+                                    <flux:timeline.content>
+                                        <flux:callout>
+                                            <flux:callout.heading class="flex">
+                                                <span class="text-base">{{ $message['name'] }}</span>
+                                                <span class="text-base ml-auto text-(--callout-text)">{{ \Carbon\Carbon::parse($message['date'])->format('Y-m-d H:i') }}</span>
+                                            </flux:callout.heading>
+                                            <flux:callout.text class="text-base!">{!! $message['text'] !!}</flux:callout.text>
+                                        </flux:callout>
+                                    </flux:timeline.content>
+                                </flux:timeline.item>
+                            @endif
                         @endforeach
                     @endif
 

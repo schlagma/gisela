@@ -39,6 +39,8 @@ class LendingsView extends Component
 
     public $messages;
 
+    public $history;
+
     public $newMessageText;
 
     #[Locked]
@@ -47,6 +49,42 @@ class LendingsView extends Component
     public function mount($id)
     {
         $this->id = $id;
+    }
+
+    public function getMessages()
+    {
+        $allMessages = LendingMessage::where('lending', $this->id)->orderBy('date')->get();
+        $amessages = [];
+        foreach ($allMessages as $aitem) {
+            $amessages[] = [
+                'lending' => $aitem->lending,
+                'name' => $aitem->name,
+                'username' => $aitem->username,
+                'date' => $aitem->date,
+                'action' => null,
+                'text' => strip_tags($aitem->text, '<p><br><ul><ol><li><a><strong><em><u><s><sup><sub>'),
+            ];
+        }
+
+        $history = LendingEditHistory::where('lending', $this->id)->get();
+        $hmessages = [];
+        foreach ($history as $hitem) {
+            if ($hitem->action !== 'update') {
+                $hmessages[] = [
+                    'lending' => $hitem->lending,
+                    'name' => $hitem->name,
+                    'username' => $hitem->username,
+                    'date' => $hitem->date,
+                    'action' => $hitem->action,
+                    'text' => null,
+                ];
+            }
+        }
+
+        $messages = array_merge($amessages, $hmessages);
+        usort($messages, fn($a, $b) => strcmp($a['date'], $b['date']));
+        $this->messages = $messages;
+        $this->history = $history;
     }
     
     public function render()
@@ -121,20 +159,10 @@ class LendingsView extends Component
 
         $this->isLendingOfficer = count($intersection) > 0 ? true : false;
 
-        $messages = LendingMessage::where('lending', $this->id)->orderBy('date')->get();
-        foreach($messages as $message) {
-            $message->text = strip_tags($message->text, '<p><br><ul><ol><li><a><strong><em><u><s><sup><sub>');
-        }
-        $this->messages = $messages;
-
-        $history = null;
-        if (Gate::check(['admin'])) {
-            $history = LendingEditHistory::where('lending', $this->id)->get();
-        }
+        $this->getMessages();
 
         return view('livewire.lending.lendings-view', [
             'pictures' => $pictures,
-            'history' => $history,
         ])->title($lending->project_name);
     }
 
@@ -349,11 +377,6 @@ class LendingsView extends Component
             // Refresh the page
             back();
         }
-    }
-
-    public function refreshMessages()
-    {
-        $this->messages = LendingMessage::where('lending', $this->id)->orderBy('date')->get();
     }
 
     public function generatePdf()

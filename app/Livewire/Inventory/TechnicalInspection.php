@@ -5,39 +5,50 @@ namespace App\Livewire\Inventory;
 use App\Models\Group;
 use App\Models\Item;
 use App\Models\Place;
+use Illuminate\Database\Query\Builder;
 use Livewire\Component;
 use Livewire\WithPagination;
+use Livewire\Attributes\Url;
 use Livewire\Attributes\Validate;
 
 class TechnicalInspection extends Component
 {
     use WithPagination;
+
+    #[Url]
+    public $itemID;
+
+    #[Url]
+    public $title;
     
     public function render()
     {
-        $items = Item::select('id', 'title', 'group', 'place', 'next_technical_inspection')
-            ->whereNotNull('next_technical_inspection')
-            ->orderBy('next_technical_inspection', 'asc')
-            ->paginate(10);
+        $query = Item::whereNotNull('next_technical_inspection');
 
-        $groups = Group::orderBy('title')->get();
-        $places = Place::orderBy('title')->get();
-
-        foreach ($items as $item) {
-            foreach ($groups as $group) {
-                if ($item->group == $group->id) {
-                    $item->group = $group->title;
-                }
-            }
-            foreach ($places as $place) {
-                if ($item->place == $place->id) {
-                    $item->place = $place->title;
-                }
-            }
+        if ($this->itemID != '') {
+            $query->where('items.id', 'like', '%' . $this->itemID . '%');
         }
+        if ($this->title != '') {
+            $query->where('items.title', 'like', '%' . $this->title . '%');
+        }
+
+        $query->join('groups', 'groups.id', '=', 'items.group')
+            ->join('places', 'places.id', '=', 'items.place')
+            ->select(
+                'items.id',
+                'items.title',
+                'items.group',
+                'items.place',
+                'groups.title as group_title',
+                'places.title as place_title',
+                'items.next_technical_inspection'
+            )
+            ->orderBy('items.next_technical_inspection', 'asc');
+
+        $items = $query->paginate(10);
 
         return view('livewire.inventory.technical-inspection', [
             'items' => $items,
-        ]);
+        ])->title(__('inventory.technicalInspection'));
     }
 }

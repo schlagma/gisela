@@ -5,6 +5,7 @@ namespace App\Livewire\Inventory\Items;
 use App\Models\Category;
 use App\Models\Group;
 use App\Models\Item;
+use App\Models\ItemEditHistory;
 use App\Models\Place;
 use Flux\Flux;
 use Illuminate\Database\Query\Builder;
@@ -38,23 +39,26 @@ class ItemsIndex extends Component
 
     public $retiredItemsExist = false;
 
+    public $itemToRetireID;
+    public $itemToRetireTitle;
+
     public function render()
     {
         $query = DB::table('items')->whereNull('date_of_retirement');
 
         if ($this->itemID != '') {
-            $query->where('id', 'like', '%' . $this->itemID . '%');
+            $query->where('items.id', 'like', '%' . $this->itemID . '%');
         }
         if ($this->title != '') {
-            $query->where('title', 'like', '%' . $this->title . '%');
+            $query->where('items.title', 'like', '%' . $this->title . '%');
         }
         if ($this->description != '') {
-            $query->where('description', 'like', '%' . $this->description . '%');
+            $query->where('items.description', 'like', '%' . $this->description . '%');
         }
         if ($this->borrowable == 'yes') {
-            $query->where('borrowable', true);
+            $query->where('items.borrowable', true);
         } elseif ($this->borrowable == 'no') {
-            $query->where('borrowable', false);
+            $query->where('items.borrowable', false);
         }
 
         if (count($this->category) > 0) {
@@ -107,7 +111,7 @@ class ItemsIndex extends Component
             'categories' => $categories,
             'groups' => $groups,
             'places' => $places,
-        ]);
+        ])->title(__('inventory.inventoryTitle'));
     }
 
     public function updating()
@@ -131,7 +135,7 @@ class ItemsIndex extends Component
                 });
                 if (empty($searchResult)) {
                     $newCartItem = ['id' => $id, 'number' => 1];
-                    array_push($cart, $newCartItem);
+                    $cart[] = $newCartItem;
                     session()->put('cart', $cart);
                     $this->dispatch('cart-updated');
                     Flux::toast(variant: 'success', text: trans('inventory.itemAddedToCart'));
@@ -142,10 +146,29 @@ class ItemsIndex extends Component
         }
     }
 
-    public function retireItem($id)
+    public function prepareRetireItem($id)
     {
-        $item = Item::where('id', $id)->update([
+        $this->itemToRetireID = $id;
+        $item = Item::select('title')->where('id', $id)->first();
+        $this->itemToRetireTitle = $item->title;
+        $this->modal('retire')->show();
+    }
+
+    public function retireItem()
+    {
+        $item = Item::where('id', $this->itemToRetireID)->update([
             'date_of_retirement' => date("Y-m-d"),
         ]);
+
+        ItemEditHistory::create([
+            'item' => $item->id,
+            'name' => auth()->user()->name,
+            'username' => auth()->user()->username,
+            'action' => 'retire',
+            'date' => now(),
+        ]);
+
+        Flux::toast(variant: 'success', text: trans('inventory.itemRetired'));
+        $this->modal('retire')->close();
     }
 }

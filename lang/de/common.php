@@ -1,5 +1,4 @@
 <?php
-
 return [
     'about' => 'Über',
     'add' => 'Hinzufügen',
@@ -44,4 +43,5 @@ return [
     'license' => 'EUPL 1.2 (oder höher)',
     'required' => 'erforderlich',
     'sourceCode' => 'Quelltext',
+    'translate' => 'Übersetzen',
 ];

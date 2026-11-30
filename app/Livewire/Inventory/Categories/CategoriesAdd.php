@@ -3,6 +3,7 @@
 namespace App\Livewire\Inventory\Categories;
 
 use App\Models\Category;
+use Flux\Flux;
 use Livewire\Component;
 
 class CategoriesAdd extends Component
@@ -12,7 +13,7 @@ class CategoriesAdd extends Component
 
     public function render()
     {
-        return view('livewire.inventory.categories.categories-add');
+        return view('livewire.inventory.categories.categories-add')->title(__('inventory.addCategory'));
     }
 
     public function save()
@@ -21,6 +22,9 @@ class CategoriesAdd extends Component
             'title' => $this->title,
             'description' => $this->description,
         ]);
-        $this->redirect('/inventory/categories');
+
+        Flux::toast(variant: 'success', text: trans('inventory.categoryAdded', ['category' => $this->title]));
+
+        $this->redirect('/inventory/categories', navigate: true);
     }
 }

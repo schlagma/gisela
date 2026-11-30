@@ -5,14 +5,16 @@ namespace App\Livewire\Inventory\Items;
 use App\Models\Category;
 use App\Models\Group;
 use App\Models\Item;
+use App\Models\ItemEditHistory;
 use App\Models\Place;
 use Illuminate\Support\Str;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Intervention\Image\Laravel\Facades\Image;
+use Livewire\Attributes\Session;
+use Livewire\Attributes\Validate;
 use Livewire\Component;
 use Livewire\WithFileUploads;
-use Livewire\Attributes\Validate;
 
 class ItemsAdd extends Component
 {
@@ -35,7 +37,6 @@ class ItemsAdd extends Component
     public $partOf = null;
     public $supplier = null;
     public $guaranteeUntil = null;
-
     public $acquisitionCost = 0.0;
     
     //#[Validate('regex:/[0-8](,[0-8])*/')]
@@ -46,10 +47,7 @@ class ItemsAdd extends Component
 
     public $dateOfAccounting = null;
     public $borrowable = false;
-    public $image = null;
     public $nextInspection = null;
-
-    public $ready = false;
 
     public function render()
     {
@@ -57,20 +55,13 @@ class ItemsAdd extends Component
         $categories = Category::orderBy('title')->get();
         $groups = Group::orderBy('title')->get();
         $places = Place::orderBy('title')->get();
-        
-        if (count($categories) > 0 && count($groups) > 0 && count($places) > 0) {
-            $this->category = $categories[0]->category_id;
-            $this->group = $groups[0]->group_id;
-            $this->place = $places[0]->place_id;
-            $this->ready = true;
-        }
 
         return view('livewire.inventory.items.items-add', [
             'items' => $items,
             'categories' => $categories,
             'groups' => $groups,
             'places' => $places,
-        ]);
+        ])->title(__('inventory.addItem'));
     }
 
     public function save()
@@ -114,11 +105,19 @@ class ItemsAdd extends Component
             'next_technical_inspection' => $this->nextInspection,
         ]);
 
-        $this->dispatch('item-added');
+        ItemEditHistory::create([
+            'item' => $item->id,
+            'name' => auth()->user()->name,
+            'username' => auth()->user()->username,
+            'action' => 'create',
+            'date' => now(),
+        ]);
+
+        $this->modal('add-another-item')->show();
     }
 
-    public function redirectToIndex()
+    public function closeAddAnotherItemModal()
     {
-        $this->redirect('/inventory/items', navigate: true);
+        $this->modal('add-another-item')->close();
     }
 }

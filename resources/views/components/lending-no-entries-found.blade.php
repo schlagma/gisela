@@ -1,1 +1,1 @@
-<div class="px-4 py-2 bg-zinc-100 dark:bg-zinc-700 border border-solid border-zinc-300 dark:border-zinc-600 dark:text-white rounded-md">{{ __('common.noEntriesFound') }}</div>
+<flux:callout variant="secondary" icon="info" heading="{{ __('common.noEntriesFound') }}" class="rounded-lg!" />

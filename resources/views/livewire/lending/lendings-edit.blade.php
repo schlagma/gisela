@@ -1,4 +1,4 @@
-<div class="px-6 pt-6 sm:px-8 sm:pt-8 overflow-y-auto flex flex-col h-full space-y-8" x-data="{ project_name: '{{ $projectName }}' }">
+<div class="px-6 pt-6 sm:px-8 overflow-y-auto flex flex-col h-full space-y-8" x-data="{ project_name: '{{ $projectName }}' }">
     <flux:heading size="xl" x-text="project_name" />
 
     <div class="grid grid-cols-1 gap-6 sm:grid-cols-2">

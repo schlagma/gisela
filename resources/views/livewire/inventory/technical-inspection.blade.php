@@ -5,47 +5,69 @@
             <flux:text class="text-base">{{ __('inventory.technicalInspectionIntro') }}</flux:text>
         </div>
 
-                @if (count($items) > 0)
-                    <flux:table>
-                        <flux:table.columns>
-                            <flux:table.column class="min-w-[6.5rem]">{{ __('inventory.inventoryNumberShort') }}</flux:table.column>
-                            <flux:table.column class="min-w-[12rem]">{{ __('inventory.title') }}</flux:table.column>
-                            <flux:table.column class="min-w-[10rem]">{{ __('inventory.place') }}</flux:table.column>
-                            <flux:table.column class="min-w-[10rem]">{{ __('inventory.group') }}</flux:table.column>
-                            <flux:table.column class="min-w-[12.5rem]">{{ __('inventory.technicalInspection') }}</flux:table.column>
-                            <flux:table.column><span class="sr-only">{{ __('inventory.options') }}</span></flux:table.column>
-                        </flux:table.columns>
-                        <flux:table.rows>
-                            @foreach ($items as $item)
-                                <flux:table.row>
-                                    <flux:table.cell>{{ $item->id }}</flux:table.cell>
-                                    <flux:table.cell>{{ $item->title }}</flux:table.cell>
-                                    <flux:table.cell>{{ $item->place }}</flux:table.cell>
-                                    <flux:table.cell>{{ $item->group }}</flux:table.cell>
-                                    <flux:table.cell>{{ \Carbon\Carbon::parse($item->next_technical_inspection)->format('Y-m-d') }}</flux:table.cell>
-                                    <flux:table.cell class="flex justify-end gap-2">
-                                        <flux:button
-                                            size="sm"
-                                            variant="primary"
-                                            icon="eye"
-                                            wire:navigate
-                                            href="{{ route('items-view', ['id' => $item->id]) }}"
-                                        >
-                                            {{ __('common.view') }}
-                                        </flux:button>
-                                    </flux:table.cell>
-                                </flux:table.row>
-                            @endforeach
-                        </flux:table.rows>
-                    </flux:table>
-                @else
+        <div class="border border-zinc-200 dark:border-zinc-700 rounded-lg overflow-hidden" x-data="{ expanded: false }">
+            <button class="bg-zinc-100 dark:bg-zinc-800 px-4 py-3 font-semibold flex w-full cursor-pointer" @click="expanded = !expanded">
+                <flux:icon name="funnel" class="mr-3 text-zinc-500 dark:text-white/80" />
+                <span>{{ __('inventory.filterResults') }}</span>
+                <flux:icon name="chevron-down" class="ml-auto text-zinc-500 dark:text-white/80" x-show="!expanded" />
+                <flux:icon name="chevron-up" class="ml-auto text-zinc-500 dark:text-white/80" x-show="expanded" />
+            </button>
+        
+            <div class="grid sm:grid-cols-2 gap-6 px-4 pt-3 pb-4 border-t border-zinc-200 dark:border-zinc-700" x-show="expanded" x-collapse>
+                <flux:field>
+                    <flux:label>{{ __('inventory.inventoryNumber') }}</flux:label>
+                    <flux:input type="number" icon="search" wire:model.live="itemID" clearable />
+                </flux:field>
                 <div>
-                    <p class="text-zinc-800 dark:text-white">Die Suche ergab keine Ergebnisse.</p>
+                    <flux:input icon="search" label="{{ __('inventory.title') }}" wire:model.live="title" clearable />
                 </div>
-                @endif
-
-        <div class="mt-6">
-            @if(count($items) > 0){{ $items->links() }}@endif
+            </div>
         </div>
+
+        @if(count($items) > 0)
+            <flux:table>
+                <flux:table.columns>
+                    <flux:table.column class="min-w-[6.5rem]">{{ __('inventory.inventoryNumberShort') }}</flux:table.column>
+                    <flux:table.column class="min-w-[12rem]">{{ __('inventory.title') }}</flux:table.column>
+                    <flux:table.column class="min-w-[10rem]">{{ __('inventory.place') }}</flux:table.column>
+                    <flux:table.column class="min-w-[10rem]">{{ __('inventory.group') }}</flux:table.column>
+                    <flux:table.column class="min-w-[12.5rem]">{{ __('inventory.technicalInspection') }}</flux:table.column>
+                    <flux:table.column><span class="sr-only">{{ __('inventory.options') }}</span></flux:table.column>
+                </flux:table.columns>
+                <flux:table.rows>
+                    @foreach ($items as $item)
+                        <flux:table.row>
+                            <flux:table.cell>{{ $item->id }}</flux:table.cell>
+                            <flux:table.cell>
+                                <flux:link wire:navigate href="{{ route('items-view', ['id' => $item->id]) }}">{{ $item->title }}</flux:link>
+                            </flux:table.cell>
+                            <flux:table.cell>
+                                <flux:link wire:navigate href="{{ route('places-view', ['id' => $item->place]) }}">{{ $item->place_title }}</flux:link>
+                            </flux:table.cell>
+                            <flux:table.cell>
+                                <flux:link wire:navigate href="{{ route('groups-view', ['id' => $item->group]) }}">{{ $item->group_title }}</flux:link>
+                            </flux:table.cell>
+                            <flux:table.cell>{{ \Carbon\Carbon::parse($item->next_technical_inspection)->format('Y-m-d') }}</flux:table.cell>
+                            <flux:table.cell class="flex justify-end gap-2">
+                                <flux:button
+                                    size="sm"
+                                    variant="primary"
+                                    icon="eye"
+                                    wire:navigate
+                                    href="{{ route('items-view', ['id' => $item->id]) }}"
+                                >
+                                    {{ __('common.view') }}
+                                </flux:button>
+                            </flux:table.cell>
+                        </flux:table.row>
+                    @endforeach
+                </flux:table.rows>
+            </flux:table>
+            <div class="pagination -mt-8">
+                <flux:pagination :paginator="$items" />
+            </div>
+        @else
+            <flux:callout variant="warning" icon="exclamation-circle" heading="{{ __('inventory.noSearchResults') }}" />
+        @endif
     </div>
 </div>

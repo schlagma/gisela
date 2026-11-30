@@ -1,4 +1,4 @@
-<flux:navbar class="flex h-[4rem] shrink-0 items-center gap-x-4 border-b border-zinc-300 dark:border-zinc-700 bg-zinc-200 dark:bg-zinc-800 px-4 sm:gap-x-6 sm:px-6 lg:px-8 z-10 print:hidden">
+<flux:navbar class="flex h-[4rem] shrink-0 items-center gap-x-4 border-b border-zinc-200 dark:border-zinc-700 bg-zinc-100 dark:bg-zinc-800 px-4 sm:gap-x-6 sm:px-6 lg:px-8 z-10 print:hidden">
     <flux:sidebar.toggle class="lg:hidden" icon="menu" />
     <div class="hidden md:inline">
         {{ Breadcrumbs::render() }}
@@ -7,8 +7,6 @@
         @auth
             <livewire:cart-button />
         @endauth
-        
-        @include('info')
 
         <flux:dropdown>
             <flux:profile :chevron="false" avatar:name="{{ auth()->user()->name }}" />
@@ -49,6 +47,16 @@
                         {{ __('common.logout') }}
                     </flux:navmenu.item>
                 @endauth
+
+                <flux:navmenu.separator />
+                
+                @include('info')
+
+                <flux:navmenu.separator />
+
+                <flux:navmenu.item wire:navigate href="{{ route('imprint') }}">{{ __('common.imprint') }}</flux:navmenu.item>
+                <flux:navmenu.item wire:navigate href="{{ route('privacy') }}">{{ __('common.privacyPolicy') }}</flux:navmenu.item>
+                <flux:navmenu.item wire:navigate href="{{ route('accessibility') }}">{{ __('common.accessibility') }}</flux:navmenu.item>
             </flux:navmenu>
         </flux:dropdown>
     </div>

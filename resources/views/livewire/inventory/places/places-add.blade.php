@@ -1,4 +1,4 @@
-<div class="px-8 pt-8 overflow-y-auto h-full">
+<div class="px-6 pt-6 sm:px-8 overflow-y-auto h-full">
     <div class="flex flex-col h-full">
         <div class="space-y-12">
             <div class="pb-12">
@@ -16,10 +16,11 @@
                             <flux:textarea wire:model="description" />
                         </flux:field>
                     </div>
-                    <div>
+                    <flux:field>
                         <flux:label>{{ __('inventory.map') }}</flux:label>
-                        <div id="map" class="z-10"></div>
-                    </div>
+                        <div id="map" class="z-10 h-[15rem] md:h-[20.25rem]"></div>
+                        <flux:description>{!! config('app.map.nominatim.attribution') !!}</flux:description>
+                    </flux:field>
                 </div>
             </div>
         </div>
@@ -35,27 +36,83 @@
     </div>
 </div>
 
-@assets
-<link rel="stylesheet" href="/libs/leaflet/leaflet.css">
-<script src="/libs/leaflet/leaflet.js"></script>
-@endassets
-
 @script
 <script>
-    const map = new L.Map("map").setView([{{ $latitude }}, {{ $longitude }}], 15);
+    var map = new maplibregl.Map({
+        container: 'map',
+        style: "{{ config('app.map.tiles') }}",
+        center: [{{ $longitude }}, {{ $latitude }}],
+        zoom: 13,
+    });
+    map.addControl(new maplibregl.NavigationControl())
+    map.addControl(new maplibregl.GeolocateControl({
+        positionOptions: { enableHighAccuracy: true },
+        trackUserLocation: true,
+    }));
 
-    const tiles = new L.TileLayer("{{ Config::get('app.map_tiles') }}", {
-        minZoom: 12,
-        maxZoom: 18,
-        attribution: "{!! Config::get('app.map_notice') !!}",
-    }).addTo(map);
+    let marker = new maplibregl.Marker({
+        color: '#0069a8',
+        draggable: true,
+    });
+    marker.setLngLat([{{ $longitude }}, {{ $latitude }}]);
+    marker.addTo(map);
 
-    let marker = L.marker([{{ $latitude }}, {{ $longitude }}], { draggable: 'true' }).addTo(map);
+    const geocoderApi = {
+        forwardGeocode: async (config) => {
+            const features = [];
+            try {
+                const request =
+            `{{ config('app.map.nominatim.search_url') }}?q=${
+                config.query
+            }&format=geojson&polygon_geojson=1&addressdetails=1`;
+                const response = await fetch(request);
+                const geojson = await response.json();
+                for (const feature of geojson.features) {
+                    const center = [
+                        feature.bbox[0] +
+                    (feature.bbox[2] - feature.bbox[0]) / 2,
+                        feature.bbox[1] +
+                    (feature.bbox[3] - feature.bbox[1]) / 2
+                    ];
+                    const point = {
+                        type: 'Feature',
+                        geometry: {
+                            type: 'Point',
+                            coordinates: center
+                        },
+                        place_name: feature.properties.display_name,
+                        properties: feature.properties,
+                        text: feature.properties.display_name,
+                        place_type: ['place'],
+                        center
+                    };
+                    if (features.length < 1) {
+                        features.push(point);
+                    }
+                }
+            } catch (e) {
+                console.error(`Failed to forwardGeocode with error: ${e}`);
+            }
+
+            if (features.length > 0) {
+                marker.setLngLat(features[0].geometry.coordinates);
+            }
+
+            return {
+                features
+            };
+        }
+    };
+    map.addControl(
+        new MaplibreGeocoder(geocoderApi, {
+            maplibregl
+        }), 'top-left'
+    );
 
     $js('save', () => {
-        let markerCoordinates = marker.getLatLng();
-        $wire.latitude = markerCoordinates.lat.toFixed(6);
-        $wire.longitude = markerCoordinates.lng.toFixed(6);
+        const lngLat = marker.getLngLat();
+        $wire.latitude = lngLat.lat.toFixed(6);
+        $wire.longitude = lngLat.lng.toFixed(6);
         $wire.save();
     })
 </script>

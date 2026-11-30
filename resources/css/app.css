@@ -1,7 +1,8 @@
 @import 'tailwindcss';
 @import '../../vendor/livewire/flux/dist/flux.css';
 @import 'cropperjs/dist/cropper.min.css';
-@import 'leaflet/dist/leaflet.css';
+@import 'maplibre-gl/dist/maplibre-gl.css';
+@import '@maplibre/maplibre-gl-geocoder/dist/maplibre-gl-geocoder.css';
 
 @source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
 @source '../../vendor/masmerise/livewire-toaster/resources/views/*.blade.php';
@@ -64,6 +65,10 @@
     .text li p {
         @apply mb-2;
     }
+
+    .legal blockquote {
+        @apply pl-4 border-l-[5px] border-zinc-200 dark:border-zinc-700 italic;
+    }
     
     /* --- */
     
@@ -75,19 +80,11 @@
         @apply stroke-(--color-accent-content);
     }
 
-    /* Leaflet.js */
+    /* Map */
 
     #map {
-        @apply h-[300px] rounded-md border border-zinc-200 dark:border-zinc-700 shadow-xs;
+        @apply rounded-lg border border-zinc-200 dark:border-zinc-700 shadow-xs;
     }
-
-    /*#map a {
-        @apply border-b-0;
-    }
-
-    #map input {
-        @apply hidden;
-    }*/
 
     /* Flux */
 
@@ -101,7 +98,7 @@
     }
 
     ui-label {
-        @apply text-base! font-semibold! mb-2! text-zinc-600 dark:text-zinc-300;
+        @apply font-semibold! mb-2! text-zinc-600 dark:text-zinc-300;
     }
 
     ui-toast-group {
@@ -109,7 +106,8 @@
     }
 
     .flux-input-rounded-br-md > button,
-    .flux-input-rounded-br-md > input {
+    .flux-input-rounded-br-md > input,
+    .flux-input-rounded-br-md > ui-pillbox-trigger {
         @apply rounded-none! rounded-br-md!;
     }
 
@@ -141,6 +139,7 @@
         @apply -mt-2 -mr-2;
     }
 
+    /*
     nav a {
         @apply text-base!;
     }
@@ -148,9 +147,39 @@
     nav a svg {
         @apply mr-3!;
     }
+    */
 
     input:disabled {
         @apply bg-zinc-100 dark:bg-zinc-800 cursor-not-allowed;
+    }
+
+    .breadcrumbs div:last-of-type > div {
+        @apply text-zinc-600! dark:text-white/80!;
+    }
+
+    .pagination > div {
+        @apply border-zinc-200 dark:border-zinc-700;
+    }
+
+    .pagination > div div {
+        @apply text-sm!;
+    }
+
+    .pagination > div > div:last-of-type {
+        @apply divide-x divide-zinc-200 dark:divide-zinc-700 p-0;
+    }
+
+    .pagination > div > div:last-of-type div,
+    .pagination > div > div:last-of-type button {
+        @apply text-sm! h-8 px-3 rounded-none;
+    }
+
+    .pagination > div > div:last-of-type button {
+        @apply cursor-pointer;
+    }
+
+    .pagination > div > div:last-of-type div[aria-current="page"] {
+        @apply bg-zinc-100 dark:bg-zinc-800;
     }
 
     /* FullCalendar */
@@ -180,6 +209,35 @@
     
     input[type="file"] {
         @apply dark:border-zinc-700;
+    }
+
+    .message-left {
+        @apply relative mb-4;
+    }
+
+    .message-left:after {
+        @apply block relative h-0 w-0;
+        content: '';
+        left: -1.25rem;
+        border: 1rem solid;
+        border-color: transparent var(--color-zinc-200) var(--color-zinc-200) transparent;
+    }
+
+    @media (prefers-color-scheme: dark) {
+        .message-left:after {
+            border-color: transparent var(--color-zinc-700) var(--color-zinc-700) transparent;
+        }
+    }
+
+    .message-right {
+        @apply relative mb-12;
+    }
+
+    .message-right:after{
+        @apply block relative w-0 h-0 float-right -mr-5;
+        content: '';
+        border: 1rem solid;
+        border-color: transparent transparent var(--color-accent) var(--color-accent);
     }
 }
 

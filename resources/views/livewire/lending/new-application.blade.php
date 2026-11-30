@@ -40,7 +40,6 @@
                     </div>
 
                     <flux:heading class="text-[1.2rem] font-semibold mb-4">{{ __('lending.event') }}</flux:heading>
-                    <flux:text class="text-base">{{ __('lending.projectDescriptionHint') }}</flux:text>
                     <div class="grid grid-cols-1 gap-6 sm:grid-cols-2">
                         <flux:field class="col-span-full">
                             <flux:label badge="{{ __('common.required') }}">{{ __('lending.name') }}</flux:label>
@@ -73,7 +72,6 @@
                     </div>
 
                     <flux:heading class="text-[1.2rem] font-semibold mb-4">{{ __('lending.pickupAndReturn') }}</flux:heading>
-                    <flux:text class="text-base">{{ __('lending.pickupAndReturnText') }}</flux:text>
                     <div class="grid grid-cols-1 gap-x-6 gap-y-8 sm:grid-cols-2">
                         <flux:field>
                             <flux:label badge="{{ __('common.required') }}">{{ __('lending.pickup') }}</flux:label>
@@ -94,19 +92,22 @@
                             <flux:editor
                                 toolbar="bold italic underline strike | bullet ordered | subscript superscript | link"
                                 wire:model.live="notes"
+                                placeholder="{{ __('lending.notesPlaceholder') }}"
                             />
                         </flux:field>
 
                         <flux:field class="col-span-full">
                             <flux:label badge="{{ __('common.required') }}">{{ __('lending.lendingRegulations') }}</flux:label>
                             <div class="flex">
-                                <div class="items-center border border-r-0 border-zinc-300 rounded-l-md px-3 py-2 text-zinc-500 dark:bg-white/5 dark:border-white/10 dark:text-gray-300">
+                                <div class="items-center border border-r-0 border-zinc-200 rounded-l-md px-3 py-2 text-zinc-500 dark:bg-white/5 dark:border-white/10 dark:text-gray-300">
                                     <flux:checkbox wire:model.change="termsAccepted" />
                                 </div>
-                                <div class="flex-1 items-center border border-zinc-300 rounded-r-md px-3 py-2 text-zinc-800 dark:bg-white/5 dark:border-white/10 dark:text-gray-300">
-                                    <flux:label>{{ __('lending.lendingRegulationsText') }}</flux:label><br />
-                                    <span class="mr-1"><flux:link href="{{ route('lending-regulations') }}" target="_blank">&#8599; {{ __('lending.lendingRegulations') }}</flux:link></span>
-                                    <span><flux:link href="{{ route('privacy') }}" target="_blank">&#8599; {{ __('common.privacyPolicy') }}</flux:link></span>
+                                <div class="flex-1 items-center border border-zinc-200 rounded-r-md px-3 py-2 text-zinc-800 dark:bg-white/5 dark:border-white/10 dark:text-gray-300">
+                                    <flux:label>{{ __('lending.lendingRegulationsText') }}</flux:label>
+                                    <div class="flex flex-wrap gap-2">
+                                        <flux:button size="sm" icon="external-link" href="{{ route('lending-regulations') }}" target="_blank">{{ __('lending.lendingRegulations') }}</flux:button>
+                                        <flux:button size="sm" icon="external-link" href="{{ route('privacy') }}" target="_blank">{{ __('common.privacyPolicy') }}</flux:button>
+                                    </div>
                                 </div>
                             </div>
                             <flux:error name="termsAccepted" />
@@ -120,14 +121,14 @@
                             <div class="overflow-hidden shadow-sm ring-1 ring-zinc-200 dark:ring-zinc-700 rounded-lg">
                                 <flux:table>
                                     <flux:table.columns>
-                                        <flux:table.column colspan="3" class="bg-zinc-100 dark:bg-zinc-800 !pl-3 !py-2">{{ $subitems[0]->group_title }}</flux:table.column>
+                                        <flux:table.column colspan="3" class="bg-zinc-100 dark:bg-zinc-800 border-zinc-200 dark:border-zinc-700 !pl-3 !py-2">{{ $subitems[0]->group_title }}</flux:table.column>
                                     </flux:table.columns>
                                     <flux:table.rows>
                                         @foreach ($subitems as $item)
                                         <flux:table.row>
                                             <flux:table.cell class="w-[4.75rem] !pl-3 !pr-0">
-                                                @if($item->image)
-                                                    <img src="/item-img/{{ $item->id }}/0-100.jpg" class="size-[3.5rem] border border-zinc-300 rounded-md">
+                                                @if($item->image_url)
+                                                    <img src="{{ $item->image_url }}" class="size-[3.5rem] border border-zinc-300 dark:border-zinc-700 rounded-md">
                                                 @else
                                                     <div class="size-[3.5rem] bg-zinc-200 dark:bg-zinc-800 border border-zinc-300 dark:border-zinc-700 rounded-md flex">
                                                         <flux:icon.image class="text-zinc-400 dark:text-zinc-500 size-8 m-auto" />
@@ -166,9 +167,8 @@
                             variant="primary"
                             icon="plus"
                             wire:click="addToCart"
-                        >
-                            {{ __('common.add') }}
-                        </flux:button>
+                            title="{{ __('common.add') }}"
+                        />
                     </div>
                 </div>
             </div>

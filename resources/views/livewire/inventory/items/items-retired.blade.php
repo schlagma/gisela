@@ -1,66 +1,89 @@
-<div class="p-6 sm:px-8 h-full space-y-8">
-    <div class="xl:flex">
+<div class="p-6 sm:px-8 space-y-8">
+    <div class="flex flex-col md:flex-row">
         <div>
-            <flux:heading size="xl">Ausgemusterte Gegenstände</flux:heading>
+            <flux:heading size="xl">{{ __('inventory.inventoryTitle') }}</flux:heading>
         </div>
-        <div class="xl:ml-auto">
-            <flux:button icon="square-arrow-left" wire:navigate href="{{ route('items-index') }}">
-                {{ __('common.back') }}
-            </flux:button>
+        <div class="flex flex-col xl:flex-row mt-4 md:mt-0 md:ml-auto gap-2">
+            @canany(['admin', 'hv'], Auth::user())
+                <flux:button
+                    wire:navigate
+                    href="{{ route('items-add') }}"
+                    variant="primary"
+                    icon="plus"
+                >
+                    {{ __('inventory.addItem') }}
+                </flux:button>
+            @endcanany
         </div>
     </div>
-    <div class="grid sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
-        <flux:field>
-            <flux:label>{{ __('inventory.inventoryNumber') }}</flux:label>
-            <flux:input icon="search" wire:model.live="itemID" clearable />
-        </flux:field>
-        <div>
-            <flux:input icon="search" label="{{ __('inventory.title') }}" wire:model.live="title" clearable />
+
+    <flux:navbar class="border-b border-zinc-200 dark:border-zinc-700 mb-6 -mt-4 overflow-x-auto">
+        <flux:navbar.item wire:navigate href="{{ route('items-index') }}" icon="box">{{ __('inventory.items') }}</flux:navbar.item>
+        <flux:navbar.item wire:navigate href="{{ route('items-retired') }}" icon="trash-2">{{ __('inventory.retiredItems') }}</flux:navbar.item>
+    </flux:navbar>
+
+    <div class="border border-zinc-200 dark:border-zinc-700 rounded-lg overflow-hidden" x-data="{ expanded: false }">
+        <button class="bg-zinc-100 dark:bg-zinc-800 px-4 py-3 font-semibold flex w-full cursor-pointer" @click="expanded = !expanded">
+            <flux:icon name="funnel" class="mr-3 text-zinc-500 dark:text-white/80" />
+            <span>{{ __('inventory.filterResults') }}</span>
+            <flux:icon name="chevron-down" class="ml-auto text-zinc-500 dark:text-white/80" x-show="!expanded" />
+            <flux:icon name="chevron-up" class="ml-auto text-zinc-500 dark:text-white/80" x-show="expanded" />
+        </button>
+    
+        <div class="grid sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6 px-4 pt-3 pb-4 border-t border-zinc-200 dark:border-zinc-700" x-show="expanded" x-collapse>
+            <flux:field>
+                <flux:label>{{ __('inventory.inventoryNumber') }}</flux:label>
+                <flux:input type="number" icon="search" wire:model.live="itemID" clearable />
+            </flux:field>
+            <div>
+                <flux:input icon="search" label="{{ __('inventory.title') }}" wire:model.live="title" clearable />
+            </div>
+            <div>
+                <flux:input icon="search" label="{{ __('inventory.description') }}" wire:model.live="description" clearable />
+            </div>
+            <flux:field>
+                <flux:label>{{ __('inventory.borrowable') }}</flux:select>
+                <flux:select
+                    variant="listbox"
+                    wire:model.change="borrowable"
+                    icon="hand-helping"
+                >
+                    <flux:select.option value="">{{ __('inventory.yesAndNo') }}</flux:select.option>
+                    <flux:select.option value="yes">{{ __('common.yes') }}</flux:select.option>
+                    <flux:select.option value="no">{{ __('common.no') }}</flux:select.option>
+                </flux:select>
+            </flux:field>
+            <flux:field class="sm:col-span-2">
+                <flux:label>{{ __('inventory.categories') }}</flux:label>
+                <flux:pillbox
+                    searchable
+                    multiple
+                    wire:model.live="category"
+                    placeholder="{{ __('inventory.filterByCategory') }}"
+                >
+                    @foreach($categories as $item)
+                        <flux:pillbox.option value="{{ $item->id }}">{{ $item->title }}</flux:pillbox.option>
+                    @endforeach
+                </flux:pillbox>
+            </flux:field>
+            <flux:field class="sm:col-span-2 lg:col-span-3 xl:col-span-2">
+                <flux:label>{{ __('inventory.groups') }}</flux:label>
+                <flux:pillbox
+                    searchable
+                    multiple
+                    wire:model.live="group"
+                    placeholder="{{ __('inventory.filterByGroup') }}"
+                >
+                    @foreach($groups as $item)
+                        <flux:pillbox.option value="{{ $item->id }}">{{ $item->title }}</flux:pillbox.option>
+                    @endforeach
+                </flux:pillbox>
+            </flux:field>
         </div>
-        <div>
-            <flux:input icon="search" label="{{ __('inventory.description') }}" wire:model.live="description" clearable />
-        </div>
-        <flux:field>
-            <flux:label>{{ __('inventory.borrowable') }}</flux:select>
-            <flux:select
-                variant="listbox"
-                wire:model.change="borrowable"
-                icon="hand-helping"
-            >
-                <flux:select.option value="">egal</flux:select.option>
-                <flux:select.option value="yes">{{ __('common.yes') }}</flux:select.option>
-                <flux:select.option value="no">{{ __('common.no') }}</flux:select.option>
-            </flux:select>
-        </flux:field>
-        <flux:field class="sm:col-span-2">
-            <flux:label>{{ __('inventory.categories') }}</flux:label>
-            <flux:pillbox
-                searchable
-                multiple
-                wire:model.live="category"
-                placeholder="{{ __('inventory.filterByCategory') }}"
-            >
-                @foreach($categories as $item)
-                    <flux:pillbox.option value="{{ $item->id }}">{{ $item->title }}</flux:pillbox.option>
-                @endforeach
-            </flux:pillbox>
-        </flux:field>
-        <flux:field class="sm:col-span-2 lg:col-span-3 xl:col-span-2">
-            <flux:label>{{ __('inventory.groups') }}</flux:label>
-            <flux:pillbox
-                searchable
-                multiple
-                wire:model.live="group"
-                placeholder="{{ __('inventory.filterByGroup') }}"
-            >
-                @foreach($groups as $item)
-                    <flux:pillbox.option value="{{ $item->id }}">{{ $item->title }}</flux:pillbox.option>
-                @endforeach
-            </flux:pillbox>
-        </flux:field>
     </div>
+
     <div>
-        @if (count($items) > 0)
+        @if(count($items) > 0)
             <flux:table>
                 <flux:table.columns>
                         <flux:table.column>{{ __('inventory.inventoryNumberShort') }}</flux:table.column>
@@ -69,13 +92,16 @@
                         <flux:table.column>{{ __('inventory.place') }}</flux:table.column>
                         <flux:table.column>{{ __('inventory.group') }}</flux:table.column>
                         <flux:table.column>{{ __('inventory.borrowable') }}</flux:table.column>
+                        <flux:table.column>
+                            <span class="sr-only">{{ __('common.options') }}</span>
+                        </flux:table.column>
                 </flux:table.column>
                 <flux:table.rows>
-                    @foreach ($items as $item)
+                    @foreach($items as $item)
                         <flux:table.row>
                             <flux:table.cell>{{ $item->id }}</flux:table.cell>
                             <flux:table.cell>
-                                <flux:link href="{{ route('items-view', ['id' => $item->id]) }}">{{ $item->title }}</flux:link>
+                                <flux:link wire:navigate href="{{ route('items-view', ['id' => $item->id]) }}">{{ $item->title }}</flux:link>
                             </flux:table.cell>
                             <flux:table.cell>{{ $item->category }}</flux:table.cell>
                             <flux:table.cell>{{ $item->place }}</flux:table.cell>
@@ -108,13 +134,6 @@
                                             >
                                                 {{ __('common.edit') }}
                                             </flux:menu.item>
-                                            <flux:menu.item
-                                                variant="danger"
-                                                wire:click="retireItem({{ $item->id }})"
-                                                icon="trash-2"
-                                            >
-                                                {{ __('inventory.retire') }}
-                                            </flux:menu.item>
                                         @endcanany
                                     </flux:menu>
                                 </flux:dropdown>
@@ -123,13 +142,11 @@
                     @endforeach
                 </flux:table.rows>
             </flux:table>
+            <div class="pagination">
+                <flux:pagination :paginator="$items" />
+            </div>
         @else
-            <flux:card class="py-4">
-                <flux:text class="text-base">{{ __('inventory.noSearchResults') }}</flux:text>
-            </flux:card>
+            <flux:callout variant="warning" icon="exclamation-circle" heading="{{ __('inventory.noSearchResults') }}" />
         @endif
-    </div>
-    <div>
-        @if(count($items) > 0){{ $items->links() }}@endif
     </div>
 </div>

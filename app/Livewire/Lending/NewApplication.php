@@ -3,13 +3,16 @@
 namespace App\Livewire\Lending;
 
 use App\Models\Group;
+use App\Models\InventoryImage;
 use App\Models\Item;
+use App\Models\LendingEditHistory;
 use App\Models\LendingItem;
 use App\Models\LendingRequest;
 use Flux\Flux;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Facades\Storage;
 use Livewire\Attributes\Session;
 use Livewire\Attributes\Validate;
 use Livewire\Component;
@@ -81,11 +84,11 @@ class NewApplication extends Component
                 // Collect all item IDs from the cart
                 $arrayOfIDs = [];
                 foreach ($cart as $cartItem) {
-                    array_push($arrayOfIDs, $cartItem['id']);
+                    $arrayOfIDs[] = $cartItem['id'];
                 }
 
                 // Get items from the database
-                $query = Item::whereIn('items.id', (array) $arrayOfIDs)->orderBy('group');
+                $query = DB::table('items')->whereIn('items.id', (array) $arrayOfIDs)->orderBy('group');
                 $query->join('groups', 'groups.id', '=', 'items.group');
                 $query->join('places', 'places.id', '=', 'items.place');
                 $query->select(
@@ -95,7 +98,6 @@ class NewApplication extends Component
                     'items.place',
                     'groups.title as group_title',
                     'places.title as place_title',
-                    'items.image',
                     'items.number',
                 );
                 $items = $query->get();
@@ -108,14 +110,22 @@ class NewApplication extends Component
                     $searchResultItem = array_slice($searchResult, 0, 1)[0];
                     $item->cart_number = $searchResultItem['number'];
 
+                    // Add a temporary image url if an image is associated with the item
+                    $filename = InventoryImage::select('filename')->where('item_id', $item->id)->first();
+                    if ($filename) {
+                        $item->image_url = Storage::temporaryUrl('item-images/' . $filename->filename . '_200.avif', now()->addMinutes(3005));
+                    } else {
+                        $item->image_url = null;
+                    }
+
                     // Put items into arrays by group
                     $itemsLength = count($this->items);
                     if ($itemsLength == 0) {
-                        array_push($this->items, [$item]);
+                        $this->items[] = [$item];
                     } else if ($this->items[$itemsLength - 1][0]->group == $item->group) {
-                        array_push($this->items[$itemsLength - 1], $item);
+                        $this->items[$itemsLength - 1][] = $item;
                     } else {
-                        array_push($this->items, [$item]);
+                        $this->items[] = [$item];
                     }
                 }
 
@@ -154,7 +164,7 @@ class NewApplication extends Component
 
         return view('livewire.lending.new-application', [
             'selectableItems' => $selectableItems,
-        ]);
+        ])->title(__('lending.lendingRequestTitle'));
     }
 
     public function changeItemNumber($id, $number)
@@ -198,7 +208,7 @@ class NewApplication extends Component
                     });
                     if (empty($searchResult)) {
                         $newCartItem = ['id' => $id, 'number' => 1];
-                        array_push($cart, $newCartItem);
+                        $cart[] = $newCartItem;
                         session()->put('cart', $cart);
                         $this->dispatch('cart-updated');
                     }
@@ -210,9 +220,11 @@ class NewApplication extends Component
 
     public function sendRequest()
     {
+        $this->updateCart();
+
         $this->validate();
 
-        $phoneNumberFormatted = str_replace('-', '', str_replace('/', '', str_replace(' ', '', $this->phoneNumber)));
+        $phoneNumberFormatted = str_replace(['-', '/', ' '], '', $this->phoneNumber);
 
         foreach ($this->items as $subitems) {
             $request = LendingRequest::create([
@@ -238,10 +250,18 @@ class NewApplication extends Component
             foreach ($subitems as $item) {
                 LendingItem::create([
                     'lending' => $request->id,
-                    'item' => $item['id'],
-                    'number' => $item['number'],
+                    'item' => $item->id,
+                    'number' => $item->cart_number,
                 ]);
             }
+
+            LendingEditHistory::create([
+                'lending' => $request->id,
+                'name' => auth()->user()->name,
+                'username' => auth()->user()->username,
+                'action' => 'create',
+                'date' => now(),
+            ]);
 
             $abEmail = Group::select('email')->where('id', $subitems[0]->group)->first();
             foreach ([$abEmail->email, env('EMAIL_HV')] as $recipient) {

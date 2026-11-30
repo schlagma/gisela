@@ -2,10 +2,13 @@
 
 namespace App\Livewire\Inventory\Items;
 
+use App\Models\InventoryAttachment;
+use App\Models\InventoryImage;
 use App\Models\Item;
+use App\Models\ItemEditHistory;
 use App\Models\LendingRequest;
 use Flux\Flux;
-use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Storage;
 use Livewire\Attributes\Locked;
@@ -24,7 +27,7 @@ class ItemsView extends Component
 
     private function loadItem()
     {
-        return Item::where('items.id', $this->id)
+        $item = Item::where('items.id', $this->id)
             ->join('categories', 'categories.id', '=', 'items.category')
             ->join('groups', 'groups.id', '=', 'items.group')
             ->join('places', 'places.id', '=', 'items.place')
@@ -39,6 +42,7 @@ class ItemsView extends Component
                 'groups.title as group',
                 'items.place as place_id',
                 'places.title as place',
+                'places.description as place_description',
                 'places.latitude',
                 'places.longitude',
                 'items.number',
@@ -55,6 +59,11 @@ class ItemsView extends Component
                 'items.parent_item',
                 'items.image',
             )->first();
+
+        $item->description = strip_tags($item->description, '<p><br><ul><ol><li><a><strong><em><u><s><sup><sub>');
+        $item->condition = strip_tags($item->condition, '<p><br><ul><ol><li><a><strong><em><u><s><sup><sub>');
+
+        return $item;
     }
 
     private function loadParentItem($id)
@@ -62,66 +71,44 @@ class ItemsView extends Component
         return Item::select('title')->where('id', $id)->first();
     }
 
-    private function loadLendings()
-    {
-        return LendingRequest::select(
-                'lending_requests.id',
-                'project_name',
-                'number',
-                'pickup',
-                'return',
-            )
-            ->join('lending_items', 'lending_items.lending', '=', 'lending_requests.id')
-            ->where('lending_items.item', $this->id)
-            ->whereIn('lending_requests.status', [3, 4, 5])
-            ->get();
-    }
-
     public function render()
     {
         $item = $this->loadItem();
-        $parentItem = $this->loadParentItem($item->parent_item);
 
         if (is_null($item)) {
             abort(404);
         }
+        
+        $parentItem = $this->loadParentItem($item->parent_item);
 
-        $imageUrl = null;
-        if ($item->image != '') {
-            $imageUrl = Storage::temporaryUrl('item-images/' . json_decode($item->image)[0] . '_600.avif', now()->addMinutes(5));
+        // Get the images associated with the item
+        $images = InventoryImage::where('item_id', $this->id)->get();
+        $pictures = [];
+        // Create a temporary URL for each image and add it to the pictures array
+        foreach ($images as $image) {
+            $pictureUrl = Storage::temporaryUrl('item-images/' . $image->filename . '_600.avif', now()->addMinutes(3005));
+            $pictures[] = [
+                'url' => $pictureUrl,
+                'filename' => $image->filename,
+            ];
         }
 
-        $attachments = DB::table('inventory_attachments')->where('id', $this->id)->get();
+        // Get the attachments associated with the item
+        $attachments = InventoryAttachment::where('item_id', $this->id)->get();
 
-        $lendings = $this->loadLendings();
-        $lendingsForCalendar = [];
-        foreach ($lendings as $lending) {
-            if (Gate::check(['admin', 'ab', 'hv', 'kv'])) {
-                $lendingData = [
-                    'title' => $lending->project_name . ' (' . __('inventory.number') . ': ' . $lending->number . ')',
-                    'start' => $lending->pickup,
-                    'end' => $lending->return,
-                    'url' => config('app.url') . '/lending/' . $lending->id,
-                    'allDay' => true,
-                ];
-            } else {
-                $lendingData = [
-                    'title' => __('lending.lended') . ' (' . __('inventory.number') . ': ' . $lending->number . ')',
-                    'start' => $lending->pickup,
-                    'end' => $lending->return,
-                    'allDay' => true,
-                ];
-            }
-            array_push($lendingsForCalendar, $lendingData);
+        // Get edit history if the user is an admin
+        $history = null;
+        if (Gate::check(['admin'])) {
+            $history = ItemEditHistory::where('item', $this->id)->get();
         }
 
         return view('livewire.inventory.items.items-view', [
             'item' => $item,
             'parentItem' => $parentItem,
-            'imageUrl' => $imageUrl,
+            'pictures' => $pictures,
             'attachments' => $attachments,
-            'lendings' => $lendingsForCalendar,
-        ]);
+            'history' => $history,
+        ])->title($item->title);
     }
 
     public function addToCart($id)
@@ -138,7 +125,7 @@ class ItemsView extends Component
             });
             if (empty($searchResult)) {
                 $newCartItem = ['id' => $id, 'number' => 1];
-                array_push($cart, $newCartItem);
+                $cart[] = $newCartItem;
                 session()->put('cart', $cart);
                 $this->dispatch('cart-updated');
                 Flux::toast(variant: 'success', text: trans('inventory.itemAddedToCart'));
@@ -148,11 +135,27 @@ class ItemsView extends Component
         }
     }
 
-    public function retireItem($id)
+    public function retireItem()
     {
-        $item = Item::where('id', $id)->update([
+        $item = Item::where('id', $this->id)->update([
             'date_of_retirement' => date("Y-m-d"),
         ]);
+
+        if ($item) {
+            Flux::toast(variant: 'success', text: trans('inventory.itemRetired'));
+        } else {
+            Flux::toast(variant: 'danger', text: trans('inventory.itemRetirementFailed'));
+        }
+
+        ItemEditHistory::create([
+            'item' => $this->id,
+            'name' => auth()->user()->name,
+            'username' => auth()->user()->username,
+            'action' => 'retire',
+            'date' => now(),
+        ]);
+
+        $this->modal('retire-item')->close();
     }
 
     public function exportPdf()
@@ -167,6 +170,11 @@ class ItemsView extends Component
 
         return response()->streamDownload(function () use ($pdf) {
             echo $pdf->stream();
-        }, 'item-' . $this->id . '.pdf');;
+        }, strtolower(__('inventory.item')) . '_' . $this->id . '_' . date("Ymd") . date("His") . '.pdf');
+    }
+
+    public function downloadAttachment($filename)
+    {
+        return Storage::download('attachments/' . $filename);
     }
 }

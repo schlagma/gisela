@@ -1,5 +1,5 @@
 <flux:sidebar collapsible="mobile" class="w-[22rem]! p-0! flex flex-col gap-0! h-full grow bg-zinc-100 dark:bg-zinc-800">
-    <flux:sidebar.header class="flex h-[4rem] px-6 shrink-0 items-center bg-zinc-200 dark:bg-zinc-800 border-b border-zinc-300 dark:border-zinc-700 border-r lg:border-r-0 border-r-zinc-300  dark:border-r-zinc-700 z-10">
+    <flux:sidebar.header class="flex h-[4rem] px-6 shrink-0 items-center bg-zinc-100 dark:bg-zinc-800 border-b border-zinc-200 dark:border-zinc-700 border-r lg:border-r-0 border-r-zinc-300  dark:border-r-zinc-700 z-10">
         <a wire:navigate href="{{ route('items-index') }}" class="h-full flex flex-1 items-center justify-start lg:justify-center">
             <span class="text-zinc-800 dark:text-white text-xl font-semibold">{{ config('app.name') }}</span>
         </a>
@@ -52,6 +52,8 @@
 
             @can('editor', Auth::user())
                 <div class="font-semibold leading-6 text-zinc-600 dark:text-zinc-300 mt-6 mb-2">{{ __('inventory.inventoryManagement') }}</div>
+            @endcan
+            @can('hv', Auth::user())
                 <flux:sidebar.item
                     icon="square-pen"
                     wire:navigate
@@ -59,6 +61,8 @@
                 >
                     {{ __('inventory.massActionsTitle') }}
                 </flux:sidebar.item>
+            @endcan
+            @can('editor', Auth::user())
                 <flux:sidebar.item
                     icon="zap"
                     wire:navigate
@@ -73,6 +77,7 @@
                 icon="file-user"
                 wire:navigate
                 href="{{ route('lending-my') }}"
+                :current="request()->is('lending/my*')"
             >
                 {{ __('lending.myLendingsTitle') }}
             </flux:sidebar.item>
@@ -81,6 +86,7 @@
                     icon="files"
                     wire:navigate
                     href="{{ route('lending-all') }}"
+                    :current="request()->is('lending/*') && !request()->is('lending/my*')"
                 >
                     {{ __('lending.lendingRequestsTitle') }}
                 </flux:sidebar.item>

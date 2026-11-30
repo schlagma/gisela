@@ -1,8 +1,8 @@
-<div class="px-8 pt-8 overflow-y-auto h-full">
-    <form wire:submit="save" class="flex flex-col h-full">
+<div class="px-6 pt-6 sm:px-8 overflow-y-auto h-full">
+    <div class="flex flex-col h-full">
         <div class="space-y-12">
             <div class="pb-12">
-                <h1 class="text-2xl font-semibold leading-6 text-gray-900 dark:text-white">{{ __('inventory.addGroup') }}</h1>
+                <flux:heading size="xl">{{ __('inventory.addGroup') }}</flux:heading>
 
                 <div class="mt-8 grid grid-cols-1 gap-x-6 gap-y-4 sm:grid-cols-6">
                     <flux:field class="col-span-full">
@@ -18,11 +18,7 @@
                     <flux:field class="col-span-full">
                         <flux:label>{{ __('inventory.emailAddress') }}</flux:label>
                         <flux:input type="email" wire:model.live="email" />
-                    </flux:field>
-
-                    <flux:field class="col-span-full">
-                        <flux:label>{{ __('inventory.roles') }}</flux:label>
-                        <flux:input wire:model="roles" />
+                        <flux:error name="email" />
                     </flux:field>
                 </div>
             </div>
@@ -32,7 +28,7 @@
             <flux:button icon="ban" wire:navigate href="{{ url()->previous() }}">
                 {{ __('common.cancel') }}
             </flux:button>
-            <flux:button variant="primary" icon="save" type="submit">
+            <flux:button variant="primary" icon="save" wire:click="save">
                 {{ __('common.add') }}
             </flux:button>
         </div>

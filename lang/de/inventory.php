@@ -1,5 +1,4 @@
 <?php
-
 return [
     'acquisitionCost' => 'Anschaffungskosten',
     'acquisitionCostShort' => 'Ansch.-K.',
@@ -93,4 +92,6 @@ return [
     'technicalInspectionIntro' => 'Anstehende technische Prüfungen für Gegenstände',
     'title' => 'Titel',
     'upload' => 'Hochladen',
+    'uploadAttachments' => 'Anhänge hochladen',
+    'uploadPicture' => 'Bild hochladen',
 ];

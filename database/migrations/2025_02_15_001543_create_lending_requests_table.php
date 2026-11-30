@@ -39,7 +39,7 @@ return new class extends Migration
             $table->dateTime('reject_date')->nullable();
             $table->string('reject_name')->nullable();
             $table->longText('reject_reason')->nullable();
-            $table->json('messages')->nullable();
+            $table->timestamps();
         });
     }
 

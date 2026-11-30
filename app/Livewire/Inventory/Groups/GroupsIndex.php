@@ -3,6 +3,8 @@
 namespace App\Livewire\Inventory\Groups;
 
 use App\Models\Group;
+use App\Models\Item;
+use Flux\Flux;
 use Livewire\Attributes\Url;
 use Livewire\Component;
 use Livewire\WithPagination;
@@ -20,7 +22,9 @@ class GroupsIndex extends Component
     #[Url]
     public $description = '';
 
-    public $ready = false;
+    public $groupToDeleteID;
+    public $groupToDeleteTitle = '';
+    public $items = [];
 
     public function render()
     {
@@ -40,15 +44,35 @@ class GroupsIndex extends Component
 
         $groups = $query->paginate(10);
 
-        if (count($groups) > 0) {
-            $this->ready = true;
-        }
-
-        return view('livewire.inventory.groups.groups-index', ['groups' => $groups]);
+        return view('livewire.inventory.groups.groups-index', ['groups' => $groups])->title(__('inventory.groupsTitle'));
     }
 
     public function updating()
     {
         $this->resetPage();
+    }
+
+    public function checkUsage($id)
+    {
+        $this->authorize('hv');
+        
+        $this->items = Item::select('id', 'title')->where('group', $id)->get();
+        $group = Group::select('title')->where('id', $id)->first();
+        $this->groupToDeleteID = $id;
+        $this->groupToDeleteTitle = $group->title;
+        if (count($this->items) === 0) {
+            $this->modal('delete')->show();
+        } else {
+            $this->modal('usage')->show();
+        }
+    }
+
+    public function delete()
+    {
+        $this->authorize('hv');
+        
+        Group::where('id', $this->groupToDeleteID)->delete();
+        Flux::toast(variant: 'success', text: trans('inventory.groupDeleted', ['group' => $this->groupToDeleteTitle]));
+        $this->modal('delete')->close();
     }
 }

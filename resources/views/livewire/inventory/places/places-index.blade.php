@@ -1,9 +1,9 @@
-<div class="p-6 sm:p-8 overflow-y-auto">
-    <div class="sm:flex sm:items-center">
-        <div class="sm:flex-auto">
+<div class="p-6 sm:px-8 overflow-y-auto space-y-8">
+    <div class="flex flex-col md:flex-row">
+        <div>
             <flux:heading size="xl">{{ __('inventory.placesTitle') }}</flux:heading>
         </div>
-        <div class="mt-4 sm:ml-16 sm:mt-0 sm:flex-none">
+        <div class="flex flex-col xl:flex-row mt-4 md:mt-0 md:ml-auto gap-2">
             @canany(['admin', 'hv'], Auth::user())
             <flux:button variant="primary" icon="plus" wire:navigate href="{{ route('places-add') }}">
                 {{ __('inventory.addPlace') }}
@@ -12,9 +12,15 @@
         </div>
     </div>
 
-    @if ($ready)
-    <div class="mt-6 flow-root">
-        <div class="mb-8 grid sm:grid-cols-2 gap-6">
+    <div class="border border-zinc-200 dark:border-zinc-700 rounded-lg overflow-hidden" x-data="{ expanded: false }">
+        <button class="bg-zinc-100 dark:bg-zinc-800 px-4 py-3 font-semibold flex w-full cursor-pointer" @click="expanded = !expanded">
+            <flux:icon name="funnel" class="mr-3 text-zinc-500 dark:text-white/80" />
+            <span>{{ __('inventory.filterResults') }}</span>
+            <flux:icon name="chevron-down" class="ml-auto text-zinc-500 dark:text-white/80" x-show="!expanded" />
+            <flux:icon name="chevron-up" class="ml-auto text-zinc-500 dark:text-white/80" x-show="expanded" />
+        </button>
+        
+        <div class="grid sm:grid-cols-2 gap-6 px-4 pt-3 pb-4 border-t border-zinc-200 dark:border-zinc-700" x-show="expanded" x-collapse>
             <div>
                 <flux:input icon="search" label="{{ __('inventory.title') }}" wire:model.live="title" clearable />
             </div>
@@ -23,12 +29,16 @@
             </div>
         </div>
     </div>
+
     <div>
         @if (count($places) > 0)
             <flux:table>
                 <flux:table.columns>
                     <flux:table.column>{{ __('inventory.title') }}</flux:table.column>
                     <flux:table.column>{{ __('inventory.description') }}</flux:table.column>
+                    <flux:table.column>
+                        <span class="sr-only">{{ __('common.options') }}</span>
+                    </flux:table.column>
                 </flux:table.columns>
                 <flux:table.rows>
                     @foreach($places as $place)
@@ -60,6 +70,14 @@
                                             >
                                                 {{ __('common.edit') }}
                                             </flux:menu.item>
+                                            <flux:menu.item
+                                                variant="danger"
+                                                wire:click="checkUsage({{ $place->id }})"
+                                                icon="trash-2"
+                                                title="{{ __('common.delete') }}"
+                                            >
+                                                {{ __('common.delete') }}
+                                            </flux:menu.item>
                                         </flux:menu>
                                     </flux:dropdown>
                                 @endcan
@@ -68,22 +86,28 @@
                     @endforeach
                 </flux:table.rows>
             </flux:table>
-        @else
-            <div>
-                <p class="text-zinc-800 dark:text-white">Die Suche ergab keine Ergebnisse.</p>
+            <div class="pagination">
+                <flux:pagination :paginator="$places" />
             </div>
+        @else
+            <flux:callout variant="warning" icon="exclamation-circle" heading="{{ __('inventory.noSearchResults') }}" />
         @endif
     </div>
-    <div class="mt-6">
-        {{ $places->links() }}
-    </div>
 
-    @else
-    <div class="flex h-full mt-[5rem]">
-        <div class="flex flex-col m-auto">
-            <div class="mx-auto mb-6 text-zinc-500">@svg('mdi-alert-box', 'size-14')</div>
-            <p class="text-2xl text-center">Keine Orte vorhanden.<br>Über den Button oben kannst du welche anlegen.</p>
+    <x-place-check-usage-modal :items="$items" :placeTitle="$placeToDeleteTitle" />
+
+    <flux:modal name="delete" class="md:w-96">
+        <div class="space-y-6">
+            <flux:heading size="lg" class="modal-header">{{ __('common.delete') }}</flux:heading>
+
+            <div class="overflow-y-auto">
+                <flux:text class="mb-6">{{ __('inventory.deletePlaceDialogQuestion', ['place' => $placeToDeleteTitle]) }}</flux:text>
+            </div>
+
+            <div class="flex">
+                <flux:spacer />
+                <flux:button variant="primary" icon="trash-2" wire:click="delete">{{ __('common.delete') }}</flux:button>
+            </div>
         </div>
-    </div>
-    @endif
+    </flux:modal>
 </div>

@@ -96,15 +96,13 @@
             </flux:field>
 
             <flux:field class="md:col-span-2">
-                <flux:label>{{ __('inventory.project') }}</flux:label>
-                <flux:description>({{ __('common.multipleSeparatedByComma') }})</flux:description>
+                <flux:label badge="{{ __('common.multipleSeparatedByComma') }}">{{ __('inventory.project') }}</flux:label>
                 <flux:input type="text" wire:model="project" />
                 <flux:error name="project" />
             </flux:field>
 
             <flux:field class="md:col-span-2">
-                <flux:label>{{ __('inventory.receipt') }}</flux:label>
-                <flux:description>({{ __('common.multipleSeparatedByComma') }})</flux:description>
+                <flux:label badge="{{ __('common.multipleSeparatedByComma') }}">{{ __('inventory.receipt') }}</flux:label>
                 <flux:input type="text" wire:model="receipt" />
                 <flux:error name="receipt" />
             </flux:field>
@@ -127,8 +125,8 @@
             <flux:field class="sm:col-span-2">
                 <flux:label>{{ __('inventory.borrowable') }}</flux:label>
                 <div class="flex">
-                    <div class="flex-1 items-center border border-r-0 border-zinc-300 rounded-l-md px-3 py-2 text-zinc-500 dark:bg-white/5 dark:border-white/10 dark:text-gray-300">{{ __('inventory.borrowableText') }}</div>
-                    <div class="flex items-center border border-zinc-300 rounded-r-md px-3 py-1 text-zinc-500 dark:bg-white/5 dark:border-white/10 dark:text-gray-300">
+                    <div class="flex-1 items-center border border-r-0 border-zinc-200 rounded-l-md px-3 py-2 text-zinc-500 dark:bg-white/5 dark:border-white/10 dark:text-gray-300 text-sm">{{ __('inventory.borrowableText') }}</div>
+                    <div class="flex items-center border border-zinc-200 rounded-r-md px-3 py-1 text-zinc-500 dark:bg-white/5 dark:border-white/10 dark:text-gray-300">
                         <flux:switch wire:model="borrowable" />
                     </div>
                 </div>
@@ -144,4 +142,18 @@
             {{ __('common.add') }}
         </flux:button>
     </div>
+
+    <flux:modal name="add-another-item" class="md:w-96 lg:w-[35rem]">
+        <div class="space-y-8">
+            <div>
+                <flux:heading size="lg" class="modal-header">{{ __('common.saveAndClose') }}</flux:heading>
+                <flux:text class="mt-2">{{ __('inventory.itemAddedStayOrLeave') }}</flux:text>
+            </div>
+
+            <div class="flex flex-wrap gap-4 justify-end">
+                <flux:button icon="x" wire:click="closeAddAnotherItemModal" class="mt-[.01rem]">{{ __('inventory.stayOnPage') }}</flux:button>
+                <flux:button variant="primary" icon="list" wire:navigate href="{{ route('items-index') }}">{{ __('inventory.inventoryTitle') }}</flux:button>
+            </div>
+        </div>
+    </flux:modal>
 </div>

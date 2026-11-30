@@ -3,6 +3,8 @@
 namespace App\Livewire\Inventory\Groups;
 
 use App\Models\Group;
+use App\Models\GroupRoles;
+use Flux\Flux;
 use Livewire\Attributes\Locked;
 use Livewire\Component;
 
@@ -16,6 +18,8 @@ class GroupsEdit extends Component
     public $email;
     public $roles;
 
+    public string $newRole = "";
+
     public function mount($id)
     {
         $this->id = $id;
@@ -27,23 +31,37 @@ class GroupsEdit extends Component
         $this->title = $group->title;
         $this->description = $group->description;
         $this->email = $group->email;
-        $this->roles = implode(',',json_decode($group->roles));
-        return view('livewire.inventory.groups.groups-edit');
+
+        $this->roles = GroupRoles::select('id', 'role')->where('group', $this->id)->get();
+
+        return view('livewire.inventory.groups.groups-edit')->title(__('inventory.editGroup'));
     }
 
     public function save()
     {
-        $rolesArray = explode(',', $this->roles);
-        for ($i = 0; $i < count($rolesArray); $i++) {
-            $rolesArray[$i] = trim($rolesArray[$i]);
-        }
-
-        $item = Group::where('id', $this->id)->update([
+        Group::where('id', $this->id)->update([
             'title' => $this->title,
             'description' => $this->description,
             'email' => $this->email,
-            'roles' => json_encode($rolesArray),
         ]);
-        $this->redirect('/inventory/groups', navigate: true); 
+
+        Flux::toast(variant: 'success', text: trans('inventory.groupUpdated'));
+    }
+
+    public function addRole()
+    {
+        GroupRoles::create([
+            'group' => $this->id,
+            'role' => trim($this->newRole),
+        ]);
+
+        Flux::toast(variant: 'success', text: trans('inventory.roleAdded'));
+    }
+
+    public function removeRole($id)
+    {
+        GroupRoles::where('id', $id)->delete();
+
+        Flux::toast(variant: 'success', text: trans('inventory.roleRemoved'));
     }
 }

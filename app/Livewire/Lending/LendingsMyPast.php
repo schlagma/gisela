@@ -2,12 +2,35 @@
 
 namespace App\Livewire\Lending;
 
+use App\Models\LendingRequest;
 use Livewire\Component;
 
 class LendingsMyPast extends Component
 {
     public function render()
     {
-        return view('livewire.lending.lendings-my-past');
+        $lendingsPast = LendingRequest::select(
+                'lending_requests.id',
+                'groups.title as group_name',
+                'name',
+                'organization',
+                'project_name',
+                'project_begin',
+                'project_end',
+                'ab_ok_date',
+                'hv_ok_date',
+                'deposit',
+                'deposit_paid_date',
+                'status'
+            )
+            ->join('groups', 'groups.id', '=', 'lending_requests.group_id')
+            ->where('username', auth()->user()->username)
+            ->whereIn('status', ['5', '6', '7'])
+            ->orderBy('project_begin', 'asc')
+            ->paginate(12);
+
+        return view('livewire.lending.lendings-my-past', [
+            'lendingsPast' => $lendingsPast,
+        ])->title(__('lending.myLendingsTitle'));
     }
 }

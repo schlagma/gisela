@@ -32,6 +32,7 @@ return new class extends Migration
             $table->boolean('borrowable');
             $table->json('image');
             $table->integer('parent_item')->nullable();
+            $table->timestamps();
         });
     }
 

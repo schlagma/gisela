@@ -1,34 +1,24 @@
 <?php
 
+use App\Models\OidcSession;
 use App\Models\User;
+use App\Support\OpenIdConnect;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
-use Laravel\Socialite\Facades\Socialite;
-use SocialiteProviders\OpenIDConnect\Provider as OidcProvider;
 
-$oidcProvider = static function (): OidcProvider {
-    $provider = Socialite::driver('openidconnect');
-
-    if (! $provider instanceof OidcProvider) {
-        throw new RuntimeException('The "openidconnect" Socialite driver is not an OpenID Connect provider.');
-    }
-
-    return $provider;
-};
-
-Route::get('/auth/login', function () use ($oidcProvider): RedirectResponse {
+Route::get('/auth/login', function (): RedirectResponse {
     // Store the requested URL in the session
     session()->put('intended_url', url()->previous());
 
     // Redirect to the OpenID Connect provider for authentication
-    return $oidcProvider()->redirect();
+    return OpenIdConnect::provider()->redirect();
 })->name('login');
 
-Route::get('/auth/callback', function () use ($oidcProvider) {
+Route::get('/auth/callback', function () {
     // Get user information from the OpenID Connect provider
-    $oidcUser = $oidcProvider()->user();
+    $oidcUser = OpenIdConnect::provider()->user();
 
     $claims = $oidcUser->getRaw();
 
@@ -48,26 +38,40 @@ Route::get('/auth/callback', function () use ($oidcProvider) {
         'name' => $oidcUser->getName(),
         'email' => $oidcUser->getEmail(),
         'groups' => json_encode($claims['groups'] ?? []),
-        'id_token' => $oidcUser->accessTokenResponseBody['id_token'] ?? null,
     ])->save();
 
     // Log the user in
     Auth::login($user);
     session()->regenerate();
 
+    // The id_token belongs to this login, not to the user: it is sent back
+    // as id_token_hint when this session logs out at the provider
+    session()->put('oidc_id_token', $oidcUser->accessTokenResponseBody['id_token'] ?? null);
+
+    // Remember which session at the provider this login belongs to, so that
+    // the provider can end it through a back-channel logout
+    if (is_string($claims['sid'] ?? null) && $claims['sid'] !== '') {
+        OidcSession::updateOrCreate(
+            ['sid' => $claims['sid']],
+            ['session_id' => session()->getId(), 'user_id' => $user->id],
+        );
+    }
+
     // Redirect to the requested URL
     return redirect()->intended(session()->pull('intended_url', route('home')));
 });
 
-Route::get('/auth/logout', function (Request $request) use ($oidcProvider): RedirectResponse {
-    $idToken = $request->user()?->id_token;
+Route::get('/auth/logout', function (Request $request): RedirectResponse {
+    $idToken = $request->session()->get('oidc_id_token');
+    $idToken = is_string($idToken) ? $idToken : null;
     $redirectUrl = url()->previous();
 
     // Log out the user from the application
+    OidcSession::where('session_id', $request->session()->getId())->delete();
     Auth::logout();
     $request->session()->invalidate();
     $request->session()->regenerateToken();
 
     // Tell the provider to end its session and redirect to the last page visited in the application
-    return $oidcProvider()->logout($idToken, $redirectUrl);
+    return OpenIdConnect::provider()->logout($idToken, $redirectUrl);
 })->name('logout');

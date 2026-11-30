@@ -24,8 +24,6 @@ class UserFactory extends Factory
             'name' => fake()->name(),
             'email' => fake()->unique()->safeEmail(),
             'groups' => json_encode([]),
-            'id_token' => Str::random(40),
-            'remember_token' => Str::random(10),
         ];
     }
 

@@ -25,7 +25,10 @@ yarn-error.log
 
 /resources/css/theme.css
 
-# Logos and Favicons
+# Instance-specific logos and favicons
 /public/logo.svg
+/public/logo-small.svg
 /public/favicon.ico
+/public/favicon.png
+/public/favicon.svg
 /public/apple-touch-icon.png

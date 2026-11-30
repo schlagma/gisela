@@ -24,7 +24,7 @@ class LendingsMyPast extends Component
                 'status'
             )
             ->join('groups', 'groups.id', '=', 'lending_requests.group_id')
-            ->where('username', auth()->user()->username)
+            ->where('user_id', auth()->id())
             ->whereIn('status', ['5', '6', '7'])
             ->orderBy('project_begin', 'asc')
             ->paginate(12);

@@ -228,7 +228,7 @@ class NewApplication extends Component
 
         foreach ($this->items as $subitems) {
             $request = LendingRequest::create([
-                'username' => auth()->user()->username,
+                'user_id' => auth()->id(),
                 'name' => $this->name,
                 'email' => $this->email,
                 'phone' => $phoneNumberFormatted,
@@ -258,7 +258,7 @@ class NewApplication extends Component
             LendingEditHistory::create([
                 'lending' => $request->id,
                 'name' => auth()->user()->name,
-                'username' => auth()->user()->username,
+                'user_id' => auth()->id(),
                 'action' => 'create',
                 'date' => now(),
             ]);

@@ -45,7 +45,7 @@
                         @if ($lending->status == '6')
                             <rect width="160" height="50" rx="6" ry="6" class="fill-green-300 dark:fill-green-400 stroke-green-500 dark:stroke-green-300 stroke-[1.5] dark:stroke-zinc-400" />
                             <text x="80" y="29" class="fill-zinc-800" text-anchor="middle">{{ __('lending.withdrawn') }}</text>
-                        @elseif ($lending->status == '1' && $lending->username == auth()->user()->username || $lending->status == '2' && $lending->username == auth()->user()->username)
+                        @elseif (in_array($lending->status, ['1', '2']) && (int) $lending->user_id === (int) auth()->id())
                             <rect wire:click="setStatusWithdrawn" width="160" height="50" rx="6" ry="6" class="fill-sky-300 hover:fill-sky-400 stroke-sky-500 dark:stroke-sky-200 stroke-[1.5] cursor-pointer" />
                             <text wire:click="setStatusWithdrawn" x="80" y="29" class="fill-zinc-800 cursor-pointer" text-anchor="middle">{{ __('lending.withdrawn') }}</text>
                         @else
@@ -651,7 +651,7 @@
                             @else
                                 <flux:timeline.item>
                                     <flux:timeline.indicator>
-                                        @if($message['username'] === auth()->user()->username)
+                                        @if((int) $message['user_id'] === (int) auth()->id())
                                             <flux:avatar size="sm" color="sky" circle name="{{ $message['name'] }}" />
                                         @else
                                             <flux:avatar size="sm" circle name="{{ $message['name'] }}" />

@@ -59,7 +59,7 @@ class LendingsView extends Component
             $amessages[] = [
                 'lending' => $aitem->lending,
                 'name' => $aitem->name,
-                'username' => $aitem->username,
+                'user_id' => $aitem->user_id,
                 'date' => $aitem->date,
                 'action' => null,
                 'text' => strip_tags($aitem->text, '<p><br><ul><ol><li><a><strong><em><u><s><sup><sub>'),
@@ -73,7 +73,7 @@ class LendingsView extends Component
                 $hmessages[] = [
                     'lending' => $hitem->lending,
                     'name' => $hitem->name,
-                    'username' => $hitem->username,
+                    'user_id' => $hitem->user_id,
                     'date' => $hitem->date,
                     'action' => $hitem->action,
                     'text' => null,
@@ -90,11 +90,11 @@ class LendingsView extends Component
     public function render()
     {
         // Get the group ID from the lending request
-        $groupAndUsername = LendingRequest::select('group_id', 'username')->where('id', $this->id)->first();
-        if (is_null($groupAndUsername)) {
+        $groupAndUser = LendingRequest::select('group_id', 'user_id')->where('id', $this->id)->first();
+        if (is_null($groupAndUser)) {
             abort(404);
         }
-        $groupId = $groupAndUsername->group_id;
+        $groupId = $groupAndUser->group_id;
 
         // Get the group roles for the current user
         $idpGroups = GroupRoles::select('role')->where('group', $groupId)->get();
@@ -113,7 +113,7 @@ class LendingsView extends Component
             in_array(config('app.groups.hv'), json_decode(auth()->user()->groups)) ||
             in_array(config('app.groups.kv'), json_decode(auth()->user()->groups)) ||
             count($intersection) > 0 ||
-            $groupAndUsername->username === auth()->user()->username
+            (int) $groupAndUser->user_id === (int) auth()->id()
         ) {
             $lending = LendingRequest::where('id', $this->id)->first();
             $lending->project_description = strip_tags($lending->project_description, '<p><br><ul><ol><li><a><strong><em><u><s><sup><sub>');
@@ -173,6 +173,7 @@ class LendingsView extends Component
                 'status' => 3,
                 'ab_ok_date' => now(),
                 'ab_name' => auth()->user()->name,
+                'ab_user_id' => auth()->id(),
             ]);
             Mail::to($this->lending->email)->send(new LendingReady($this->id, $this->lending->project_name));
         } else {
@@ -180,13 +181,14 @@ class LendingsView extends Component
                 'status' => 2,
                 'ab_ok_date' => now(),
                 'ab_name' => auth()->user()->name,
+                'ab_user_id' => auth()->id(),
             ]);
         }
 
         LendingEditHistory::create([
             'lending' => $this->id,
             'name' => auth()->user()->name,
-            'username' => auth()->user()->username,
+            'user_id' => auth()->id(),
             'action' => 'change_status',
             'date' => now(),
         ]);
@@ -202,6 +204,7 @@ class LendingsView extends Component
                 'status' => 3,
                 'hv_ok_date' => now(),
                 'hv_name' => auth()->user()->name,
+                'hv_user_id' => auth()->id(),
             ]);
             Mail::to($this->lending->email)->send(new LendingReady($this->id, $this->lending->project_name));
         } else {
@@ -209,13 +212,14 @@ class LendingsView extends Component
                 'status' => 2,
                 'hv_ok_date' => now(),
                 'hv_name' => auth()->user()->name,
+                'hv_user_id' => auth()->id(),
             ]);
         }
 
         LendingEditHistory::create([
             'lending' => $this->id,
             'name' => auth()->user()->name,
-            'username' => auth()->user()->username,
+            'user_id' => auth()->id(),
             'action' => 'change_status',
             'date' => now(),
         ]);
@@ -229,6 +233,7 @@ class LendingsView extends Component
         LendingRequest::where('id', $this->id)->update([
             'deposit_paid_date' => now(),
             'deposit_paid_name' => auth()->user()->name,
+            'deposit_paid_user_id' => auth()->id(),
         ]);
 
         // Refresh the page
@@ -244,7 +249,7 @@ class LendingsView extends Component
         LendingEditHistory::create([
             'lending' => $this->id,
             'name' => auth()->user()->name,
-            'username' => auth()->user()->username,
+            'user_id' => auth()->id(),
             'action' => 'change_status',
             'date' => now(),
         ]);
@@ -259,13 +264,13 @@ class LendingsView extends Component
             'status' => 4,
             'issued_date' => now(),
             'issued_name' => auth()->user()->name,
-            'issued_username' => auth()->user()->username,
+            'issued_user_id' => auth()->id(),
         ]);
 
         LendingEditHistory::create([
             'lending' => $this->id,
             'name' => auth()->user()->name,
-            'username' => auth()->user()->username,
+            'user_id' => auth()->id(),
             'action' => 'change_status',
             'date' => now(),
         ]);
@@ -280,13 +285,13 @@ class LendingsView extends Component
             'status' => 5,
             'returned_date' => now(),
             'returned_name' => auth()->user()->name,
-            'returned_username' => auth()->user()->username,
+            'returned_user_id' => auth()->id(),
         ]);
 
         LendingEditHistory::create([
             'lending' => $this->id,
             'name' => auth()->user()->name,
-            'username' => auth()->user()->username,
+            'user_id' => auth()->id(),
             'action' => 'change_status',
             'date' => now(),
         ]);
@@ -307,7 +312,7 @@ class LendingsView extends Component
         LendingEditHistory::create([
             'lending' => $this->id,
             'name' => auth()->user()->name,
-            'username' => auth()->user()->username,
+            'user_id' => auth()->id(),
             'action' => 'change_status',
             'date' => now(),
         ]);
@@ -342,7 +347,7 @@ class LendingsView extends Component
         LendingEditHistory::create([
             'lending' => $this->id,
             'name' => auth()->user()->name,
-            'username' => auth()->user()->username,
+            'user_id' => auth()->id(),
             'action' => 'set_deposit',
             'date' => now(),
         ]);
@@ -361,7 +366,7 @@ class LendingsView extends Component
             LendingMessage::create([
                 'lending' => $this->id,
                 'name' => auth()->user()->name,
-                'username' => auth()->user()->username,
+                'user_id' => auth()->id(),
                 'date' => now(),
                 'text' => $this->newMessageText,
             ]);
@@ -402,7 +407,7 @@ class LendingsView extends Component
         LendingEditHistory::create([
             'lending' => $this->id,
             'name' => auth()->user()->name,
-            'username' => auth()->user()->username,
+            'user_id' => auth()->id(),
             'action' => 'delete',
             'date' => now(),
         ]);

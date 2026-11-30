@@ -163,7 +163,7 @@ class ItemsIndex extends Component
         ItemEditHistory::create([
             'item' => $item->id,
             'name' => auth()->user()->name,
-            'username' => auth()->user()->username,
+            'user_id' => auth()->id(),
             'action' => 'retire',
             'date' => now(),
         ]);

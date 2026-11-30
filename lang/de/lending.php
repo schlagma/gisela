@@ -74,6 +74,6 @@ return [
     'sendMessage' => 'Nachricht senden',
     'takenBack' => 'Zurückgenommen',
     'toTheIndex' => 'Zur Übersicht',
-    'username' => 'Anmeldename',
+    'user' => 'Benutzerkonto',
     'withdrawn' => 'Zurückgezogen',
 ];

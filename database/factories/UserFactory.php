@@ -2,11 +2,12 @@
 
 namespace Database\Factories;
 
+use App\Models\User;
 use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Support\Str;
 
 /**
- * @extends \Illuminate\Database\Eloquent\Factories\Factory<\App\Models\User>
+ * @extends Factory<User>
  */
 class UserFactory extends Factory
 {
@@ -18,20 +19,18 @@ class UserFactory extends Factory
     public function definition(): array
     {
         return [
+            'sub' => (string) Str::uuid(),
             'username' => fake()->unique()->userName(),
             'name' => fake()->name(),
             'email' => fake()->unique()->safeEmail(),
             'groups' => json_encode([]),
-            'keycloak_id' => (string) Str::uuid(),
-            'keycloak_token' => Str::random(40),
-            'keycloak_refresh_token' => Str::random(40),
             'id_token' => Str::random(40),
             'remember_token' => Str::random(10),
         ];
     }
 
     /**
-     * Assign the user to the given Keycloak groups.
+     * Assign the user to the given groups of the OpenID Connect provider.
      *
      * @param  list<string>  $groups
      */

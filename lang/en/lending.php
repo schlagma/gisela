@@ -79,6 +79,6 @@ return [
     'statusChanged' => 'Status changed',
     'submitted' => 'Submitted',
     'takenBack' => 'Taken back',
-    'username' => 'Username',
+    'user' => 'User account',
     'withdrawn' => 'Withdrawn',
 ];

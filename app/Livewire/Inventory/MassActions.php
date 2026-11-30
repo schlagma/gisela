@@ -73,7 +73,7 @@ class MassActions extends Component
             ItemEditHistory::create([
                 'item' => $item,
                 'name' => auth()->user()->name,
-                'username' => auth()->user()->username,
+                'user_id' => auth()->id(),
                 'action' => 'update',
                 'date' => now(),
             ]);

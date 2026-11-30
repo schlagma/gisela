@@ -18,13 +18,11 @@ class User extends Authenticatable
      * @var list<string>
      */
     protected $fillable = [
+        'sub',
         'username',
         'name',
         'email',
         'groups',
-        'keycloak_id',
-        'keycloak_token',
-        'keycloak_refresh_token',
         'id_token',
     ];
 
@@ -35,6 +33,7 @@ class User extends Authenticatable
      */
     protected $hidden = [
         'remember_token',
+        'id_token',
     ];
 
     /**

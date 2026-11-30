@@ -29,20 +29,20 @@ class LendingsEditItems extends Component
     public function render()
     {
         // Get the group ID from the lending request
-        $groupUsernameStatus = LendingRequest::select('group_id', 'username', 'status')->where('id', $this->id)->first();
+        $groupUserStatus = LendingRequest::select('group_id', 'user_id', 'status')->where('id', $this->id)->first();
         
         // Send Not Found error if lending does not exist
-        if (is_null($groupUsernameStatus)) {
+        if (is_null($groupUserStatus)) {
             abort(404);
         }
 
         // Send Forbidden error if lending is not new, in process or ready
-        if ($groupUsernameStatus->status > 3) {
+        if ($groupUserStatus->status > 3) {
             abort(403);
         }
 
         // Extract the group ID
-        $groupId = $groupUsernameStatus->group_id;
+        $groupId = $groupUserStatus->group_id;
 
         // Get the group roles for the current user
         $idpGroups = GroupRoles::select('role')->where('group', $groupId)->get();
@@ -130,7 +130,7 @@ class LendingsEditItems extends Component
         LendingEditHistory::create([
             'lending' => $this->id,
             'name' => auth()->user()->name,
-            'username' => auth()->user()->username,
+            'user_id' => auth()->id(),
             'action' => 'update',
             'date' => now(),
         ]);
@@ -149,7 +149,7 @@ class LendingsEditItems extends Component
         LendingEditHistory::create([
             'lending' => $this->id,
             'name' => auth()->user()->name,
-            'username' => auth()->user()->username,
+            'user_id' => auth()->id(),
             'action' => 'update',
             'date' => now(),
         ]);
@@ -162,7 +162,7 @@ class LendingsEditItems extends Component
         LendingEditHistory::create([
             'lending' => $this->id,
             'name' => auth()->user()->name,
-            'username' => auth()->user()->username,
+            'user_id' => auth()->id(),
             'action' => 'update',
             'date' => now(),
         ]);

@@ -150,7 +150,7 @@ class ItemsView extends Component
         ItemEditHistory::create([
             'item' => $this->id,
             'name' => auth()->user()->name,
-            'username' => auth()->user()->username,
+            'user_id' => auth()->id(),
             'action' => 'retire',
             'date' => now(),
         ]);

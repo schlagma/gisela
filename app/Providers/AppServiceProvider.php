@@ -4,7 +4,6 @@ namespace App\Providers;
 
 use App\Models\GroupRoles;
 use App\Models\User;
-use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\ServiceProvider;
 
@@ -23,10 +22,6 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
-        Event::listen(function (\SocialiteProviders\Manager\SocialiteWasCalled $event) {
-            $event->extendSocialite('keycloak', \SocialiteProviders\Keycloak\Provider::class);
-        });
-
         Gate::define('admin', function (User $user) {
             if (in_array(env('GROUP_ADMIN', 'admin'), json_decode($user->groups))) {
                 return true;

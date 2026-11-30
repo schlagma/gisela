@@ -32,7 +32,7 @@
         "livewire/flux-pro": "^2.14",
         "livewire/livewire": "^4.0",
         "livewire/volt": "^1.7",
-        "socialiteproviders/keycloak": "^5.3"
+        "socialiteproviders/openidconnect": "^1.0"
     },
     "require-dev": {
         "ext-pdo_sqlite": "*",

@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class LendingMessage extends Model
 {
@@ -11,8 +12,16 @@ class LendingMessage extends Model
     protected $fillable = [
         'lending',
         'name',
-        'username',
+        'user_id',
         'date',
         'text',
     ];
+
+    /**
+     * The user this record belongs to.
+     */
+    public function user(): BelongsTo
+    {
+        return $this->belongsTo(User::class);
+    }
 }

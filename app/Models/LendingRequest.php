@@ -3,13 +3,14 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class LendingRequest extends Model
 {
     protected $table = 'lending_requests';
 
     protected $fillable = [
-        'username',
+        'user_id',
         'name',
         'email',
         'phone',
@@ -29,13 +30,24 @@ class LendingRequest extends Model
         'deposit',
         'deposit_paid_date',
         'deposit_paid_name',
+        'deposit_paid_user_id',
         'ab_ok_date',
         'ab_name',
+        'ab_user_id',
         'hv_ok_date',
         'hv_name',
+        'hv_user_id',
         'reject_date',
         'reject_name',
         'reject_reason',
         'messages',
     ];
+
+    /**
+     * The user this record belongs to.
+     */
+    public function user(): BelongsTo
+    {
+        return $this->belongsTo(User::class);
+    }
 }

@@ -139,7 +139,7 @@ class ItemsEdit extends Component
         ItemEditHistory::create([
             'item' => $this->id,
             'name' => auth()->user()->name,
-            'username' => auth()->user()->username,
+            'user_id' => auth()->id(),
             'action' => 'add_image',
             'date' => now(),
         ]);
@@ -161,7 +161,7 @@ class ItemsEdit extends Component
         ItemEditHistory::create([
             'item' => $this->id,
             'name' => auth()->user()->name,
-            'username' => auth()->user()->username,
+            'user_id' => auth()->id(),
             'action' => 'remove_image',
             'date' => now(),
         ]);
@@ -194,7 +194,7 @@ class ItemsEdit extends Component
         ItemEditHistory::create([
             'item' => $this->id,
             'name' => auth()->user()->name,
-            'username' => auth()->user()->username,
+            'user_id' => auth()->id(),
             'action' => 'add_attachment',
             'date' => now(),
         ]);
@@ -220,7 +220,7 @@ class ItemsEdit extends Component
         ItemEditHistory::create([
             'item' => $this->id,
             'name' => auth()->user()->name,
-            'username' => auth()->user()->username,
+            'user_id' => auth()->id(),
             'action' => 'update_attachment',
             'date' => now(),
         ]);
@@ -272,7 +272,7 @@ class ItemsEdit extends Component
         ItemEditHistory::create([
             'item' => $this->id,
             'name' => auth()->user()->name,
-            'username' => auth()->user()->username,
+            'user_id' => auth()->id(),
             'action' => 'update',
             'date' => now(),
         ]);
@@ -295,7 +295,7 @@ class ItemsEdit extends Component
         ItemEditHistory::create([
             'item' => $this->id,
             'name' => auth()->user()->name,
-            'username' => auth()->user()->username,
+            'user_id' => auth()->id(),
             'action' => 'remove_attachment',
             'date' => now(),
         ]);

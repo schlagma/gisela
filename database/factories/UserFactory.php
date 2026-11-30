@@ -36,7 +36,7 @@ class UserFactory extends Factory
      */
     public function withGroups(array $groups): static
     {
-        return $this->state(fn (array $attributes) => [
+        return $this->state(fn (array $attributes): array => [
             'groups' => json_encode($groups),
         ]);
     }

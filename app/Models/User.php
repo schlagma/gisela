@@ -4,39 +4,29 @@ namespace App\Models;
 
 // use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Database\Factories\UserFactory;
+use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use InvalidArgumentException;
 
+#[Fillable([
+    'sub',
+    'username',
+    'name',
+    'email',
+    'groups',
+    'id_token',
+])]
+#[Hidden([
+    'remember_token',
+    'id_token',
+])]
 class User extends Authenticatable
 {
     /** @use HasFactory<UserFactory> */
     use HasFactory, Notifiable;
-
-    /**
-     * The attributes that are mass assignable.
-     *
-     * @var list<string>
-     */
-    protected $fillable = [
-        'sub',
-        'username',
-        'name',
-        'email',
-        'groups',
-        'id_token',
-    ];
-
-    /**
-     * The attributes that should be hidden for serialization.
-     *
-     * @var list<string>
-     */
-    protected $hidden = [
-        'remember_token',
-        'id_token',
-    ];
 
     /**
      * Get the attributes that should be cast.
@@ -124,11 +114,9 @@ class User extends Authenticatable
      */
     public function lendingOfficerGroupIds(): array
     {
-        return $this->lendingOfficerGroupIds ??= GroupRoles::whereIn('role', $this->groups())
-            ->pluck('group')
-            ->map(fn ($id) => (int) $id)
-            ->unique()
-            ->values()
-            ->all();
+        return $this->lendingOfficerGroupIds ??= array_values(array_unique(array_map(
+            intval(...),
+            GroupRoles::whereIn('role', $this->groups())->pluck('group')->all(),
+        )));
     }
 }

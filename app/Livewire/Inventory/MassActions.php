@@ -7,25 +7,36 @@ use App\Models\Group;
 use App\Models\Item;
 use App\Models\ItemEditHistory;
 use App\Models\Place;
-use Livewire\Component;
+use Illuminate\Contracts\View\View;
 use Livewire\Attributes\Validate;
+use Livewire\Component;
 
 class MassActions extends Component
 {
+    /** @var array<int, string> */
     #[Validate('required')]
-    public $items;
+    public $items = [];
 
+    /** @var string|null */
     #[Validate('required')]
     public $action = '';
 
     public int $category;
+
     public int $place;
+
     public int $group;
+
+    /** @var string|null */
     public $inspection;
+
+    /** @var bool|null */
     public $borrowability;
+
+    /** @var string|null */
     public $retirement;
 
-    public function render()
+    public function render(): View
     {
         $this->authorize('items.mass-actions');
 
@@ -33,6 +44,7 @@ class MassActions extends Component
         $categories = Category::orderBy('title')->get();
         $groups = Group::orderBy('title')->get();
         $places = Place::orderBy('title')->get();
+
         return view('livewire.inventory.mass-actions', [
             'allItems' => $allItems,
             'categories' => $categories,
@@ -41,12 +53,12 @@ class MassActions extends Component
         ])->title(__('inventory.massActionsTitle'));
     }
 
-    public function save()
+    public function save(): void
     {
         $this->authorize('items.mass-actions');
 
         $this->validate();
-        
+
         if ($this->action == 'category') {
             $item = Item::whereIn('id', $this->items)->update([
                 'category' => $this->category,
@@ -76,7 +88,7 @@ class MassActions extends Component
         foreach ($this->items as $item) {
             ItemEditHistory::create([
                 'item' => $item,
-                'name' => auth()->user()->name,
+                'name' => auth()->user()?->name,
                 'user_id' => auth()->id(),
                 'action' => 'update',
                 'date' => now(),

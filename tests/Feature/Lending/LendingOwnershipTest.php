@@ -8,6 +8,9 @@ use App\Models\User;
 use Illuminate\Auth\Access\AuthorizationException;
 use Livewire\Livewire;
 
+/**
+ * @param  array<string, mixed>  $attributes
+ */
 function createLending(User $owner, array $attributes = []): LendingRequest
 {
     $group = Group::firstOrCreate(['title' => 'Group'], ['email' => 'group@example.org']);
@@ -29,7 +32,7 @@ function createLending(User $owner, array $attributes = []): LendingRequest
     ]);
 }
 
-test('my applications only lists lending requests of the current user', function () {
+test('my applications only lists lending requests of the current user', function (): void {
     $me = User::factory()->create();
     $other = User::factory()->create();
     createLending($me);
@@ -41,7 +44,7 @@ test('my applications only lists lending requests of the current user', function
         ->assertDontSee('Project of '.$other->username);
 });
 
-test('admins can assign a lending request to another user', function () {
+test('admins can assign a lending request to another user', function (): void {
     $admin = User::factory()->withGroups([config('app.groups.admin')])->create();
     $owner = User::factory()->create();
     $newOwner = User::factory()->create();
@@ -52,10 +55,10 @@ test('admins can assign a lending request to another user', function () {
         ->set('userId', $newOwner->id)
         ->call('save');
 
-    expect($lending->fresh()->user_id)->toBe($newOwner->id);
+    expect($lending->refresh()->user_id)->toBe($newOwner->id);
 });
 
-test('other lending officers cannot assign a lending request to another user', function () {
+test('other lending officers cannot assign a lending request to another user', function (): void {
     $officer = User::factory()->withGroups([config('app.groups.hv')])->create();
     $owner = User::factory()->create();
     $newOwner = User::factory()->create();
@@ -66,10 +69,10 @@ test('other lending officers cannot assign a lending request to another user', f
         ->set('userId', $newOwner->id)
         ->call('save');
 
-    expect($lending->fresh()->user_id)->toBe($owner->id);
+    expect($lending->refresh()->user_id)->toBe($owner->id);
 });
 
-test('users without a lending role cannot edit a lending request', function () {
+test('users without a lending role cannot edit a lending request', function (): void {
     $owner = User::factory()->create();
     $lending = createLending($owner);
 

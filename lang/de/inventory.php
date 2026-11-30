@@ -1,4 +1,5 @@
 <?php
+
 return [
     'acquisitionCost' => 'Anschaffungskosten',
     'acquisitionCostShort' => 'Ansch.-K.',

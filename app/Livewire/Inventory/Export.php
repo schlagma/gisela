@@ -5,63 +5,98 @@ namespace App\Livewire\Inventory;
 use App\Models\Category;
 use App\Models\Group;
 use App\Models\Place;
+use Barryvdh\DomPDF\Facade\Pdf;
+use Illuminate\Contracts\View\View;
 use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Response;
 use Livewire\Component;
-use Barryvdh\DomPDF\Facade\Pdf;
+use RuntimeException;
+use Symfony\Component\HttpFoundation\BinaryFileResponse;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class Export extends Component
 {
     public bool $dateOfReceiptActive = false;
-    public ?string $dateOfReceipt;
+
+    public ?string $dateOfReceipt = null;
+
     public string $dateOfReceiptRelation = '>=';
 
     public bool $dateOfRetirementActive = false;
-    public ?string $dateOfRetirement;
+
+    public ?string $dateOfRetirement = null;
+
     public string $dateOfRetirementRelation = '>';
 
     public bool $notRetiredActive = true;
+
     public string $notRetired = 'true';
 
     public bool $acquisitionCostActive = false;
+
     public float $acquisitionCost = 410.0;
+
     public string $acquisitionCostRelation = '>=';
 
     public bool $categoryActive = false;
+
+    /** @var array<int, string> */
     public array $category = [];
 
     public bool $groupActive = false;
+
+    /** @var array<int, string> */
     public array $group = [];
 
     public bool $placeActive = false;
+
+    /** @var array<int, string> */
     public array $place = [];
 
     public bool $borrowableActive = false;
+
     public string $borrowable = 'yes';
 
     public bool $columnInventoryNumberActive = true;
+
     public bool $columnTitleActive = true;
+
     public bool $columnDescriptionActive = true;
+
     public bool $columnConditionActive = false;
+
     public bool $columnNumberActive = true;
+
     public bool $columnPartOfActive = false;
+
     public bool $columnGroupActive = true;
+
     public bool $columnCategoryActive = false;
+
     public bool $columnPlaceActive = true;
+
     public bool $columnDateOfReceiptActive = false;
+
     public bool $columnDateOfRetirementActive = false;
+
     public bool $columnAcquisitionCostActive = false;
+
     public bool $columnProjectActive = false;
+
     public bool $columnReceiptActive = false;
+
     public bool $columnSupplierActive = false;
+
     public bool $columnDateOfAccountingActive = false;
+
     public bool $columnGuaranteeUntilActive = false;
+
     public bool $columnNextTechnicalInspectionActive = false;
+
     public bool $columnBorrowableActive = false;
 
-    public function render()
+    public function render(): View
     {
         $this->authorize('items.export');
 
@@ -79,12 +114,12 @@ class Export extends Component
         ])->title(__('inventory.exportDataTitle'));
     }
 
-    public function export($type)
+    public function export(string $type): BinaryFileResponse|StreamedResponse|null
     {
         $this->authorize('items.export');
 
         $query = DB::table('items')->orderBy('items.id');
-        
+
         // Apply filters
         if ($this->dateOfReceiptActive) {
             $query->where('date_of_receipt', $this->dateOfReceiptRelation, $this->dateOfReceipt);
@@ -93,9 +128,9 @@ class Export extends Component
             $query->where('date_of_retirement', $this->dateOfRetirementRelation, $this->dateOfRetirement);
         }
         if ($this->notRetiredActive) {
-            if ($this->notRetired = 'true') {
+            if ($this->notRetired === 'true') {
                 $query->whereNull('date_of_retirement');
-            } elseif ($this->notRetired = 'false') {
+            } elseif ($this->notRetired === 'false') {
                 $query->whereNotNull('date_of_retirement');
             }
         }
@@ -103,7 +138,7 @@ class Export extends Component
             $query->where('acquisition_cost', $this->acquisitionCostRelation, $this->acquisitionCost);
         }
         if ($this->categoryActive && count($this->category) > 0) {
-            $query->where(function (Builder $categoryQuery) {
+            $query->where(function (Builder $categoryQuery): void {
                 foreach ($this->category as $key => $category) {
                     if ($key === 0) {
                         $categoryQuery->where('category', $category);
@@ -114,7 +149,7 @@ class Export extends Component
             });
         }
         if ($this->groupActive && count($this->group) > 0) {
-            $query->where(function (Builder $groupQuery) {
+            $query->where(function (Builder $groupQuery): void {
                 foreach ($this->group as $key => $group) {
                     if ($key === 0) {
                         $groupQuery->where('group', $group);
@@ -125,20 +160,20 @@ class Export extends Component
             });
         }
         if ($this->placeActive && count($this->place) > 0) {
-            $query->where(function (Builder $placeQuery) {
+            $query->where(function (Builder $placeQuery): void {
                 foreach ($this->place as $key => $place) {
                     if ($key === 0) {
-                        $placeQuery->where('group', $place);
+                        $placeQuery->where('place', $place);
                     } else {
-                        $placeQuery->orWhere('group', $place);
+                        $placeQuery->orWhere('place', $place);
                     }
                 }
             });
         }
         if ($this->borrowableActive) {
-            if ($this->borrowable == 'yes') {
+            if ($this->borrowable === 'yes') {
                 $query->where('borrowable', true);
-            } elseif ($this->borrowable == 'no') {
+            } elseif ($this->borrowable === 'no') {
                 $query->where('borrowable', false);
             }
         }
@@ -203,16 +238,16 @@ class Export extends Component
         $items = $query->get();
 
         $filename = '';
-        if ($type == 'csv') {
-            $filename = strtolower(__('inventory.inventory')) . '_' . date("Ymd") . date("His") . '.csv';
+        if ($type === 'csv') {
+            $filename = strtolower(__('inventory.inventory')).'_'.date('Ymd').date('His').'.csv';
             $file = fopen($filename, 'w+');
-        }
-
-        if ($type == 'csv') {
+            if ($file === false) {
+                throw new RuntimeException('Could not open export file '.$filename.' for writing.');
+            }
             // Write the header row based on the selected columns
             $headers = [];
             if ($this->columnInventoryNumberActive) {
-                $headers[] =  __('inventory.inventoryNumberShort');
+                $headers[] = __('inventory.inventoryNumberShort');
             }
             if ($this->columnTitleActive) {
                 $headers[] = __('inventory.title');
@@ -268,8 +303,7 @@ class Export extends Component
             if ($this->columnBorrowableActive) {
                 $headers[] = __('inventory.borrowable');
             }
-            fputcsv($file, $headers);
-
+            fputcsv($file, $headers, escape: '\\');
             foreach ($items as $row) {
                 $itemRow = [];
                 if ($this->columnInventoryNumberActive) {
@@ -308,7 +342,7 @@ class Export extends Component
                 if ($this->columnAcquisitionCostActive) {
                     $acquisitionCost = '';
                     if ($row->acquisition_cost != '') {
-                        $acquisitionCost = $row->acquisition_cost . ' €';
+                        $acquisitionCost = $row->acquisition_cost.' €';
                     }
                     $itemRow[] = $acquisitionCost;
                 }
@@ -333,17 +367,19 @@ class Export extends Component
                 if ($this->columnBorrowableActive) {
                     $itemRow[] = $row->borrowable ? __('inventory.yes') : __('inventory.no');
                 }
-                fputcsv($file, $itemRow);
+                fputcsv($file, $itemRow, escape: '\\');
             }
             fclose($file);
-            //$headers = ['Content-Type' => 'text/csv'];
-            //return response()->download($filename, $filename, $headers);
+
+            // $headers = ['Content-Type' => 'text/csv'];
+            // return response()->download($filename, $filename, $headers);
             return Response::download(public_path($filename))->deleteFileAfterSend(true);
-        } elseif ($type == 'pdf') {
+        }
+
+        if ($type === 'pdf') {
             $categories = Category::select('id', 'title')->orderBy('title')->get();
             $groups = Group::select('id', 'title')->orderBy('title')->get();
             $places = Place::select('id', 'title')->orderBy('title')->get();
-
             $current_category = [];
             if ($this->columnCategoryActive) {
                 foreach ($this->category as $id) {
@@ -355,7 +391,6 @@ class Export extends Component
                 }
             }
             $current_category_string = implode(', ', $current_category);
-
             $current_group = [];
             if ($this->columnGroupActive) {
                 foreach ($this->group as $id) {
@@ -367,7 +402,6 @@ class Export extends Component
                 }
             }
             $current_group_string = implode(', ', $current_group);
-
             $current_place = [];
             if ($this->columnPlaceActive) {
                 foreach ($this->place as $id) {
@@ -379,7 +413,6 @@ class Export extends Component
                 }
             }
             $current_place_string = implode(', ', $current_place);
-
             $pdf = Pdf::loadView('pdfs.export', [
                 'columnInventoryNumberActive' => $this->columnInventoryNumberActive,
                 'columnTitleActive' => $this->columnTitleActive,
@@ -407,14 +440,16 @@ class Export extends Component
                 'placeActive' => $this->placeActive,
                 'place' => $this->place,
                 'items' => $items,
-                'current_category' => $current_category_string ?? '',
-                'current_group' => $current_group_string ?? '',
-                'current_place' => $current_place_string ?? '',
+                'current_category' => $current_category_string,
+                'current_group' => $current_group_string,
+                'current_place' => $current_place_string,
             ])->setPaper('a4', 'landscape');
 
-            return response()->streamDownload(function () use ($pdf) {
+            return response()->streamDownload(function () use ($pdf): void {
                 echo $pdf->stream();
-            }, strtolower(__('inventory.inventory')) . '_' . date("Ymd") . date("His") . '.pdf');
+            }, strtolower(__('inventory.inventory')).'_'.date('Ymd').date('His').'.pdf');
         }
+
+        return null;
     }
 }

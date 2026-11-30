@@ -2,22 +2,13 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Model;
 
-class GroupRoles extends Model
-{
-    /**
-     * The table associated with the model.
-     *
-     * @var string
-     */
-    protected $table = 'group_roles';
-
-    /**
-     * @var array
-     */
-    protected $fillable = [
-        'group',
-        'role',
-    ];
-}
+#[Fillable([
+    'group',
+    'role',
+])]
+#[Table(name: 'group_roles')]
+class GroupRoles extends Model {}

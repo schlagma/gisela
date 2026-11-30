@@ -5,30 +5,59 @@ namespace App\Livewire\Lending;
 use App\Models\LendingEditHistory;
 use App\Models\LendingRequest;
 use App\Models\User;
+use Illuminate\Contracts\View\View;
 use Illuminate\Support\Facades\Gate;
-use Illuminate\Support\Facades\Request;
+use Livewire\Attributes\Locked;
 use Livewire\Component;
 
 class LendingsEdit extends Component
 {
-    public $id;
+    #[Locked]
+    public int $id;
 
+    /** @var string|null */
     public $projectName;
+
+    /** @var string|null */
     public $projectBegin;
+
+    /** @var string|null */
     public $projectEnd;
+
+    /** @var string|null */
     public $projectDescription;
+
+    /** @var string|null */
     public $organization;
+
+    /** @var string|null */
     public $name;
+
+    /** @var int|string|null */
     public $userId;
+
+    /** @var string|null */
     public $address;
+
+    /** @var string|null */
     public $email;
+
+    /** @var string|null */
     public $phoneNumber;
+
+    /** @var string|null */
     public $pickup;
+
+    /** @var string|null */
     public $return;
+
+    /** @var string|null */
     public $notes;
+
+    /** @var array<mixed> */
     public $editHistory = [];
 
-    public function mount($id)
+    public function mount(int $id): void
     {
         $this->id = $id;
 
@@ -47,12 +76,9 @@ class LendingsEdit extends Component
         $this->pickup = $lending->pickup;
         $this->return = $lending->return;
         $this->notes = $lending->notes;
-        if ($lending->edit_history) {
-            $this->editHistory = json_decode($lending->edit_history);
-        }
     }
 
-    public function render()
+    public function render(): View
     {
         return view('livewire.lending.lendings-edit', [
             'lending' => LendingRequest::findOrFail($this->id),
@@ -71,7 +97,15 @@ class LendingsEdit extends Component
         return $lending;
     }
 
-    public function save()
+    /**
+     * Return the authenticated user; all routes of this component require authentication.
+     */
+    private function currentUser(): User
+    {
+        return auth()->user() ?? abort(401);
+    }
+
+    public function save(): void
     {
         $lending = $this->authorizeAccess();
 
@@ -99,12 +133,12 @@ class LendingsEdit extends Component
 
         LendingEditHistory::create([
             'lending' => $this->id,
-            'name' => auth()->user()->name,
+            'name' => $this->currentUser()->name,
             'user_id' => auth()->id(),
             'action' => 'update',
             'date' => now(),
         ]);
 
-        redirect()->route('lending-view', ['id' => $this->id]);
+        to_route('lending-view', ['id' => $this->id]);
     }
 }

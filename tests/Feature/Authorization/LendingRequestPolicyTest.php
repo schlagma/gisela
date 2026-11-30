@@ -8,7 +8,7 @@ use App\Models\User;
 use Illuminate\Auth\Access\AuthorizationException;
 use Livewire\Livewire;
 
-beforeEach(function () {
+beforeEach(function (): void {
     $this->group = Group::create(['title' => 'Technik', 'email' => 'technik@example.org']);
     $this->otherGroup = Group::create(['title' => 'Kultur', 'email' => 'kultur@example.org']);
     GroupRoles::create(['group' => $this->group->id, 'role' => 'ab-technik']);
@@ -32,6 +32,9 @@ beforeEach(function () {
     ]);
 });
 
+/**
+ * @param  list<string>  $groups
+ */
 function userWithGroups(array $groups): User
 {
     return User::factory()->withGroups($groups)->create();
@@ -53,7 +56,7 @@ dataset('lending actions', [
     'delete' => ['delete', ['admin'], ['hv', 'kv', 'officer', 'applicant']],
 ]);
 
-test('lending actions are allowed for the configured roles only', function (string $action, array $allowed, array $denied) {
+test('lending actions are allowed for the configured roles only', function (string $action, array $allowed, array $denied): void {
     $users = [
         'admin' => userWithGroups(['admin']),
         'hv' => userWithGroups(['hv']),
@@ -72,13 +75,13 @@ test('lending actions are allowed for the configured roles only', function (stri
     }
 })->with('lending actions');
 
-test('a lending request cannot be withdrawn once it is ready', function () {
+test('a lending request cannot be withdrawn once it is ready', function (): void {
     $this->lending->update(['status' => '3']);
 
     expect($this->applicant->can('withdraw', $this->lending))->toBeFalse();
 });
 
-test('items cannot be changed once the lending is issued', function () {
+test('items cannot be changed once the lending is issued', function (): void {
     $officer = userWithGroups(['ab-technik']);
     expect($officer->can('updateItems', $this->lending))->toBeTrue();
 
@@ -86,7 +89,7 @@ test('items cannot be changed once the lending is issued', function () {
     expect($officer->can('updateItems', $this->lending->fresh()))->toBeFalse();
 });
 
-test('the applicant cannot approve their own lending request', function () {
+test('the applicant cannot approve their own lending request', function (): void {
     $this->withoutExceptionHandling();
 
     expect(fn () => Livewire::actingAs($this->applicant)
@@ -94,20 +97,20 @@ test('the applicant cannot approve their own lending request', function () {
         ->call('setHvOk'))
         ->toThrow(AuthorizationException::class);
 
-    expect($this->lending->fresh()->hv_ok_date)->toBeNull();
+    expect($this->lending->refresh()->hv_ok_date)->toBeNull();
 });
 
-test('the managed lending list only contains lending requests the user may update', function () {
+test('the managed lending list only contains lending requests the user may update', function (): void {
     expect(LendingRequest::managedBy(userWithGroups(['hv']))->count())->toBe(1)
         ->and(LendingRequest::managedBy(userWithGroups(['ab-technik']))->count())->toBe(1)
         ->and(LendingRequest::managedBy(userWithGroups(['ab-kultur']))->count())->toBe(0)
         ->and(LendingRequest::managedBy(userWithGroups([]))->count())->toBe(0);
 });
 
-test('every action used by a policy is configured', function () {
+test('every action used by a policy is configured', function (): void {
     foreach (['view', 'update', 'update-items', 'assign-user', 'approve-as-lending-officer', 'approve-as-budget-officer', 'reject', 'set-deposit', 'confirm-deposit-paid', 'issue', 'take-back', 'withdraw', 'export-pdf', 'view-history', 'delete'] as $action) {
         expect(config("permissions.lendings.{$action}"))->toBeArray();
     }
 
-    expect(fn () => userWithGroups([])->hasPermission('lendings.unknown'))->toThrow(InvalidArgumentException::class);
+    expect(fn (): bool => userWithGroups([])->hasPermission('lendings.unknown'))->toThrow(InvalidArgumentException::class);
 });

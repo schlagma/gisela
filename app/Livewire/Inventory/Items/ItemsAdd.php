@@ -7,11 +7,7 @@ use App\Models\Group;
 use App\Models\Item;
 use App\Models\ItemEditHistory;
 use App\Models\Place;
-use Illuminate\Support\Str;
-use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Storage;
-use Intervention\Image\Laravel\Facades\Image;
-use Livewire\Attributes\Session;
+use Illuminate\Contracts\View\View;
 use Livewire\Attributes\Validate;
 use Livewire\Component;
 use Livewire\WithFileUploads;
@@ -20,36 +16,65 @@ class ItemsAdd extends Component
 {
     use WithFileUploads;
 
+    /** @var string|null */
     #[Validate('required')]
-    public $title = null;
+    public $title;
 
-    public $description = null;
-    public $condition = null;
+    /** @var string|null */
+    public $description;
+
+    /** @var string|null */
+    public $condition;
+
+    /** @var int|string|null */
     public $group;
-    public $category;
-    public $place;
-    public $dateOfReceipt = null;
-    public $dateOfRetirement = null;
 
+    /** @var int|string|null */
+    public $category;
+
+    /** @var int|string|null */
+    public $place;
+
+    /** @var string|null */
+    public $dateOfReceipt;
+
+    /** @var string|null */
+    public $dateOfRetirement;
+
+    /** @var int|string|null */
     #[Validate('numeric')]
     public $number = 1;
 
-    public $partOf = null;
-    public $supplier = null;
-    public $guaranteeUntil = null;
+    /** @var int|string|null */
+    public $partOf;
+
+    /** @var string|null */
+    public $supplier;
+
+    /** @var string|null */
+    public $guaranteeUntil;
+
+    /** @var float|string|null */
     public $acquisitionCost = 0.0;
-    
-    //#[Validate('regex:/[0-8](,[0-8])*/')]
-    public $project = null;
 
-    //#[Validate('regex:/[0-8](,[0-8])*/')]
-    public $receipt = null;
+    /** @var string|null */
+    // #[Validate('regex:/[0-8](,[0-8])*/')]
+    public $project;
 
-    public $dateOfAccounting = null;
+    /** @var string|null */
+    // #[Validate('regex:/[0-8](,[0-8])*/')]
+    public $receipt;
+
+    /** @var string|null */
+    public $dateOfAccounting;
+
+    /** @var bool|string|null */
     public $borrowable = false;
-    public $nextInspection = null;
 
-    public function render()
+    /** @var string|null */
+    public $nextInspection;
+
+    public function render(): View
     {
         $this->authorize('create', Item::class);
 
@@ -66,14 +91,14 @@ class ItemsAdd extends Component
         ])->title(__('inventory.addItem'));
     }
 
-    public function save()
+    public function save(): void
     {
         $this->authorize('create', Item::class);
 
         $this->validate();
 
         $projectArray = [];
-        if ($this->project != null && $this->project != '') {
+        if ($this->project !== null && $this->project !== '') {
             $projectArray = explode(',', $this->project);
             for ($i = 0; $i < count($projectArray); $i++) {
                 $projectArray[$i] = trim($projectArray[$i]);
@@ -81,7 +106,7 @@ class ItemsAdd extends Component
         }
 
         $receiptArray = [];
-        if ($this->receipt != null && $this->receipt != '') {
+        if ($this->receipt !== null && $this->receipt !== '') {
             $receiptArray = explode(',', $this->receipt);
             for ($i = 0; $i < count($receiptArray); $i++) {
                 $receiptArray[$i] = trim($receiptArray[$i]);
@@ -111,7 +136,7 @@ class ItemsAdd extends Component
 
         ItemEditHistory::create([
             'item' => $item->id,
-            'name' => auth()->user()->name,
+            'name' => auth()->user()?->name,
             'user_id' => auth()->id(),
             'action' => 'create',
             'date' => now(),
@@ -120,7 +145,7 @@ class ItemsAdd extends Component
         $this->modal('add-another-item')->show();
     }
 
-    public function closeAddAnotherItemModal()
+    public function closeAddAnotherItemModal(): void
     {
         $this->modal('add-another-item')->close();
     }

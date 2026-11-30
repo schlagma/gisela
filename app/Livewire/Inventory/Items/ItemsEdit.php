@@ -10,62 +10,102 @@ use App\Models\Item;
 use App\Models\ItemEditHistory;
 use App\Models\Place;
 use Flux\Flux;
-use Illuminate\Support\Str;
+use Illuminate\Contracts\View\View;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
-use Intervention\Image\Laravel\Facades\Image;
+use Illuminate\Support\Str;
 use Livewire\Attributes\Locked;
-use Livewire\Component;
-use Livewire\WithFileUploads;
 use Livewire\Attributes\Validate;
- 
+use Livewire\Component;
+use Livewire\Features\SupportFileUploads\TemporaryUploadedFile;
+use Livewire\WithFileUploads;
+use RuntimeException;
+use Symfony\Component\HttpFoundation\StreamedResponse;
+
 class ItemsEdit extends Component
 {
     use WithFileUploads;
 
     #[Locked]
-    public $id;
+    public int $id;
 
+    /** @var string|null */
     #[Validate('required')]
-    public $title = "";
+    public $title = '';
 
-    public $description = "";
-    public $condition = "";
+    /** @var string|null */
+    public $description = '';
+
+    /** @var string|null */
+    public $condition = '';
+
+    /** @var int|string|null */
     public $group = 1;
-    public $category = 1;
-    public $place = 1;
-    public $dateOfReceipt = "";
-    public $dateOfRetirement = "";
 
+    /** @var int|string|null */
+    public $category = 1;
+
+    /** @var int|string|null */
+    public $place = 1;
+
+    /** @var string|null */
+    public $dateOfReceipt = '';
+
+    /** @var string|null */
+    public $dateOfRetirement = '';
+
+    /** @var int|string|null */
     #[Validate('numeric')]
     public $number = 1;
 
-    public $partOf = "";
-    public $supplier = "";
-    public $guaranteeUntil = "";
-    public $acquisitionCost = 0.0;
-    public $project = [];
-    public $receipt = [];
-    public $dateOfAccounting = "";
-    public $borrowable = false;
-    public $nextInspection = "";
+    /** @var int|string|null */
+    public $partOf = '';
 
+    /** @var string|null */
+    public $supplier = '';
+
+    /** @var string|null */
+    public $guaranteeUntil = '';
+
+    /** @var float|string|null */
+    public $acquisitionCost = 0.0;
+
+    /** @var string|null */
+    public $project = '';
+
+    /** @var string|null */
+    public $receipt = '';
+
+    /** @var string|null */
+    public $dateOfAccounting = '';
+
+    /** @var bool|string|null */
+    public $borrowable = false;
+
+    /** @var string|null */
+    public $nextInspection = '';
+
+    /** @var array<int, array{url: string, filename: string}> */
     public array $pictures = [];
+
+    /** @var Collection<int, \stdClass>|null */
     public $attachments;
 
+    /** @var array<int, TemporaryUploadedFile> */
     #[Validate(['attachmentsInput.*' => 'mimetypes:application/pdf'])]
     public $attachmentsInput = [];
 
-    public function mount($id)
+    public function mount(int $id): void
     {
         $this->id = $id;
 
         $this->authorize('update', Item::findOrFail($id));
     }
 
-    public function render()
+    public function render(): View
     {
-        $item = Item::where('id', $this->id)->first();
+        $item = Item::findOrFail($this->id);
         $items = Item::select('id', 'title')->orderBy('title')->get();
         $categories = Category::orderBy('title')->get();
         $groups = Group::orderBy('title')->get();
@@ -84,8 +124,8 @@ class ItemsEdit extends Component
         $this->supplier = $item->supplier;
         $this->guaranteeUntil = $item->guarantee_until;
         $this->acquisitionCost = $item->acquisition_cost;
-        $this->project = implode(',',json_decode($item->project));
-        $this->receipt = implode(',',json_decode($item->receipt));
+        $this->project = implode(',', json_decode($item->project));
+        $this->receipt = implode(',', json_decode($item->receipt));
         $this->dateOfAccounting = $item->date_of_accounting;
         $this->borrowable = $item->borrowable;
         $this->nextInspection = $item->next_technical_inspection;
@@ -93,7 +133,7 @@ class ItemsEdit extends Component
         $images = InventoryImage::where('item_id', $this->id)->get();
         $this->pictures = [];
         foreach ($images as $image) {
-            $pictureUrl = Storage::temporaryUrl('item-images/' . $image->filename . '_200.avif', now()->addMinutes(3005));
+            $pictureUrl = Storage::temporaryUrl('item-images/'.$image->filename.'_200.avif', now()->addMinutes(3005));
             $this->pictures[] = [
                 'url' => $pictureUrl,
                 'filename' => $image->filename,
@@ -101,7 +141,7 @@ class ItemsEdit extends Component
         }
 
         $this->attachments = DB::table('inventory_attachments')->select('id', 'title', 'filename')->where('item_id', $this->id)->get();
-        
+
         return view('livewire.inventory.items.items-edit', [
             'item' => $item,
             'items' => $items,
@@ -111,26 +151,29 @@ class ItemsEdit extends Component
         ])->title(__('inventory.editItem'));
     }
 
-    public function uploadImage($imageString)
+    public function uploadImage(string $imageString): void
     {
         $this->authorize('update', Item::findOrFail($this->id));
 
         $imgID = Str::uuid();
         $img = imagecreatefromstring(base64_decode(str_replace('data:image/jpeg;base64,', '', $imageString)));
+        if ($img === false) {
+            throw new RuntimeException('Could not decode the uploaded image.');
+        }
         $sizes = [200, 400, 600, 1000];
 
         foreach ($sizes as $size) {
-            $imgFileName = $imgID . '_' . $size . '.avif';
+            $imgFileName = $imgID.'_'.$size.'.avif';
             $width = imagesx($img);
             $height = imagesy($img);
             $thumb = imagecreatetruecolor($size, $size);
             imagecopyresized($thumb, $img, 0, 0, 0, 0, $size, $size, $width, $height);
 
             ob_start();
-            imageavif($thumb, NULL);
+            imageavif($thumb);
             $imgResult = ob_get_clean();
 
-            Storage::put('item-images/' . $imgFileName, $imgResult);
+            Storage::put('item-images/'.$imgFileName, $imgResult);
         }
 
         InventoryImage::create([
@@ -140,7 +183,7 @@ class ItemsEdit extends Component
 
         ItemEditHistory::create([
             'item' => $this->id,
-            'name' => auth()->user()->name,
+            'name' => auth()->user()?->name,
             'user_id' => auth()->id(),
             'action' => 'add_image',
             'date' => now(),
@@ -149,20 +192,23 @@ class ItemsEdit extends Component
         Flux::toast(variant: 'success', text: trans('inventory.imageUploaded'));
     }
 
-    public function deleteImage($filename)
+    public function deleteImage(string $filename): void
     {
         $this->authorize('update', Item::findOrFail($this->id));
 
+        // Only images of this item, using the stored filename for the files
+        $image = InventoryImage::where('item_id', $this->id)->where('filename', $filename)->firstOrFail();
+
         $sizes = [200, 400, 600, 1000];
         foreach ($sizes as $size) {
-            Storage::delete('item-images/' . $filename . '_' . $size . '.avif');
+            Storage::delete('item-images/'.$image->filename.'_'.$size.'.avif');
         }
 
-        InventoryImage::where('filename', $filename)->delete();
+        $image->delete();
 
         ItemEditHistory::create([
             'item' => $this->id,
-            'name' => auth()->user()->name,
+            'name' => auth()->user()?->name,
             'user_id' => auth()->id(),
             'action' => 'remove_image',
             'date' => now(),
@@ -171,7 +217,7 @@ class ItemsEdit extends Component
         Flux::toast(variant: 'success', text: trans('inventory.imageDeleted'));
     }
 
-    public function removeAttachmentFromInput($index)
+    public function removeAttachmentFromInput(int $index): void
     {
         $attachment = $this->attachmentsInput[$index];
         $attachment->delete();
@@ -179,12 +225,12 @@ class ItemsEdit extends Component
         $this->attachmentsInput = array_values($this->attachmentsInput);
     }
 
-    public function uploadAttachments()
+    public function uploadAttachments(): void
     {
         $this->authorize('update', Item::findOrFail($this->id));
 
         foreach ($this->attachmentsInput as $file) {
-            $filename = Str::uuid() . '.pdf';
+            $filename = Str::uuid().'.pdf';
             $file->storeAs('attachments', $filename);
             InventoryAttachment::create([
                 'item_id' => $this->id,
@@ -195,33 +241,34 @@ class ItemsEdit extends Component
 
         ItemEditHistory::create([
             'item' => $this->id,
-            'name' => auth()->user()->name,
+            'name' => auth()->user()?->name,
             'user_id' => auth()->id(),
             'action' => 'add_attachment',
             'date' => now(),
         ]);
 
         $this->attachmentsInput = [];
-        
+
         Flux::toast(variant: 'success', text: trans('inventory.attachmentsAdded'));
     }
 
-    public function updateAttachmentTitle($key)
+    public function updateAttachmentTitle(int $key): void
     {
         $this->authorize('update', Item::findOrFail($this->id));
 
-        InventoryAttachment::updateOrCreate(
-            [
-                'id' => $this->attachments[$key]->id
-            ],
-            [
-                'title' => $this->attachments[$key]->title,
-            ]
-        );
+        $attachment = $this->attachments?->get($key);
+        if ($attachment === null) {
+            abort(404);
+        }
+
+        // The list comes from the browser: only update an existing attachment of this item
+        InventoryAttachment::where('item_id', $this->id)
+            ->findOrFail((int) $attachment->id)
+            ->update(['title' => $attachment->title]);
 
         ItemEditHistory::create([
             'item' => $this->id,
-            'name' => auth()->user()->name,
+            'name' => auth()->user()?->name,
             'user_id' => auth()->id(),
             'action' => 'update_attachment',
             'date' => now(),
@@ -230,12 +277,12 @@ class ItemsEdit extends Component
         Flux::toast(variant: 'success', text: trans('inventory.attachmentTitleUpdated'));
     }
 
-    public function save()
+    public function save(): void
     {
         $this->authorize('update', Item::findOrFail($this->id));
 
         $projectArray = [];
-        if ($this->project != null && $this->project != '') {
+        if ($this->project !== null && $this->project !== '') {
             $projectArray = explode(',', $this->project);
             for ($i = 0; $i < count($projectArray); $i++) {
                 $projectArray[$i] = trim($projectArray[$i]);
@@ -243,14 +290,14 @@ class ItemsEdit extends Component
         }
 
         $receiptArray = [];
-        if ($this->receipt != null && $this->receipt != '') {
+        if ($this->receipt !== null && $this->receipt !== '') {
             $receiptArray = explode(',', $this->receipt);
             for ($i = 0; $i < count($receiptArray); $i++) {
                 $receiptArray[$i] = trim($receiptArray[$i]);
             }
         }
 
-        $item = Item::where('id', $this->id)->update([
+        Item::where('id', $this->id)->update([
             'title' => $this->title,
             'description' => $this->description,
             'condition' => $this->condition,
@@ -262,7 +309,7 @@ class ItemsEdit extends Component
             'number' => $this->number,
             'parent_item' => $this->partOf,
             'supplier' => $this->supplier,
-            'guarantee_until' => $this->guaranteeUntil,
+            'guarantee_until' => ($this->guaranteeUntil !== '') ? $this->guaranteeUntil : null,
             'acquisition_cost' => $this->acquisitionCost,
             'project' => json_encode($projectArray),
             'receipt' => json_encode($receiptArray),
@@ -273,7 +320,7 @@ class ItemsEdit extends Component
 
         ItemEditHistory::create([
             'item' => $this->id,
-            'name' => auth()->user()->name,
+            'name' => auth()->user()?->name,
             'user_id' => auth()->id(),
             'action' => 'update',
             'date' => now(),
@@ -282,21 +329,22 @@ class ItemsEdit extends Component
         Flux::toast(variant: 'success', text: trans('inventory.itemUpdated'));
     }
 
-    public function downloadAttachment($filename)
+    public function downloadAttachment(string $filename): StreamedResponse
     {
-        return Storage::download('attachments/' . $filename);
+        return Storage::download('attachments/'.$this->attachment($filename)->filename);
     }
 
-    public function deleteAttachment($filename)
+    public function deleteAttachment(string $filename): void
     {
         $this->authorize('update', Item::findOrFail($this->id));
-        
-        $deletedDB = InventoryAttachment::where('filename', $filename)->delete();
-        $deletedStorage = Storage::delete('attachments/' . $filename);
+
+        $attachment = $this->attachment($filename);
+        $deletedStorage = Storage::delete('attachments/'.$attachment->filename);
+        $deletedDB = $attachment->delete();
 
         ItemEditHistory::create([
             'item' => $this->id,
-            'name' => auth()->user()->name,
+            'name' => auth()->user()?->name,
             'user_id' => auth()->id(),
             'action' => 'remove_attachment',
             'date' => now(),
@@ -307,5 +355,13 @@ class ItemsEdit extends Component
         } else {
             Flux::toast(variant: 'danger', text: trans('inventory.attachmentDeletionFailed'));
         }
+    }
+
+    /**
+     * The attachment of this item with the given filename.
+     */
+    private function attachment(string $filename): InventoryAttachment
+    {
+        return InventoryAttachment::where('item_id', $this->id)->where('filename', $filename)->firstOrFail();
     }
 }

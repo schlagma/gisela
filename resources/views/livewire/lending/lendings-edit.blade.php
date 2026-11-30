@@ -56,7 +56,7 @@
 
         <flux:field>
             <flux:label>{{ __('lending.phoneNumber') }}</flux:label>
-            <flux:input wire:model="phone" placeholder="+49 1234 56789" />
+            <flux:input wire:model="phoneNumber" placeholder="+49 1234 56789" />
         </flux:field>
 
         <flux:field>

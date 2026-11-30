@@ -12,11 +12,11 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::table('users', function (Blueprint $table) {
+        Schema::table('users', function (Blueprint $table): void {
             $table->renameColumn('keycloak_id', 'sub');
         });
 
-        Schema::table('users', function (Blueprint $table) {
+        Schema::table('users', function (Blueprint $table): void {
             $table->string('sub')->nullable()->change();
             $table->longText('id_token')->nullable()->change();
             $table->dropColumn(['keycloak_token', 'keycloak_refresh_token']);
@@ -25,7 +25,7 @@ return new class extends Migration
         // Existing users get their "sub" assigned on their next login
         DB::table('users')->update(['sub' => null]);
 
-        Schema::table('users', function (Blueprint $table) {
+        Schema::table('users', function (Blueprint $table): void {
             $table->unique('sub');
         });
     }
@@ -35,20 +35,20 @@ return new class extends Migration
      */
     public function down(): void
     {
-        Schema::table('users', function (Blueprint $table) {
+        Schema::table('users', function (Blueprint $table): void {
             $table->dropUnique(['sub']);
         });
 
         DB::table('users')->whereNull('sub')->update(['sub' => '']);
 
-        Schema::table('users', function (Blueprint $table) {
+        Schema::table('users', function (Blueprint $table): void {
             $table->string('sub')->nullable(false)->change();
             $table->longText('id_token')->nullable(false)->change();
             $table->longText('keycloak_token')->nullable();
             $table->longText('keycloak_refresh_token')->nullable();
         });
 
-        Schema::table('users', function (Blueprint $table) {
+        Schema::table('users', function (Blueprint $table): void {
             $table->renameColumn('sub', 'keycloak_id');
         });
     }

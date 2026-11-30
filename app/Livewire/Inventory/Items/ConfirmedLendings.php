@@ -4,6 +4,7 @@ namespace App\Livewire\Inventory\Items;
 
 use App\Models\Item;
 use App\Models\LendingRequest;
+use Illuminate\Contracts\View\View;
 use Illuminate\Support\Facades\Gate;
 use Livewire\Attributes\Locked;
 use Livewire\Component;
@@ -11,17 +12,17 @@ use Livewire\Component;
 class ConfirmedLendings extends Component
 {
     #[Locked]
-    public $id;
+    public int $id;
 
-    public function mount($id)
+    public function mount(int $id): void
     {
         $this->id = $id;
     }
 
-    public function render()
+    public function render(): View
     {
         $item = Item::findOrFail($this->id);
-        if (is_null($item->group) || $item->date_of_retirement) {
+        if ($item->date_of_retirement) {
             abort(404);
         }
 
@@ -30,12 +31,12 @@ class ConfirmedLendings extends Component
 
         // Get all lendings for this item
         $lendings = LendingRequest::select(
-                'lending_requests.id',
-                'project_name',
-                'number',
-                'pickup',
-                'return',
-            )
+            'lending_requests.id',
+            'project_name',
+            'number',
+            'pickup',
+            'return',
+        )
             ->join('lending_items', 'lending_items.lending', '=', 'lending_requests.id')
             ->where('lending_items.item', $this->id)
             ->whereIn('lending_requests.status', [3, 4, 5])
@@ -45,15 +46,15 @@ class ConfirmedLendings extends Component
         foreach ($lendings as $lending) {
             if ($canViewLendings) {
                 $lendingData = [
-                    'title' => $lending->project_name . ' (' . __('inventory.number') . ': ' . $lending->number . ')',
+                    'title' => $lending->project_name.' ('.__('inventory.number').': '.$lending->getAttribute('number').')',
                     'start' => $lending->pickup,
                     'end' => $lending->return,
-                    'url' => config('app.url') . '/lending/' . $lending->id,
+                    'url' => config('app.url').'/lending/'.$lending->id,
                     'allDay' => true,
                 ];
             } else {
                 $lendingData = [
-                    'title' => __('lending.lended') . ' (' . __('inventory.number') . ': ' . $lending->number . ')',
+                    'title' => __('lending.lended').' ('.__('inventory.number').': '.$lending->getAttribute('number').')',
                     'start' => $lending->pickup,
                     'end' => $lending->return,
                     'allDay' => true,

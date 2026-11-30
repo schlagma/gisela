@@ -3,35 +3,38 @@
 namespace App\Livewire\Inventory\Places;
 
 use Flux\Flux;
+use Illuminate\Contracts\View\View;
 use Illuminate\Support\Facades\DB;
 use Livewire\Component;
-use MatanYadaev\EloquentSpatial\Objects\Point;
 
 class PlacesAdd extends Component
 {
     public string $title;
+
     public string $description;
+
     public float $latitude;
+
     public float $longitude;
 
-    public function mount()
+    public function mount(): void
     {
         $this->latitude = config('app.map.default_latitude');
         $this->longitude = config('app.map.default_longitude');
     }
 
-    public function render()
+    public function render(): View
     {
         $this->authorize('places.create');
 
         return view('livewire.inventory.places.places-add')->title(__('inventory.addPlace'));
     }
 
-    public function save()
+    public function save(): void
     {
         $this->authorize('places.create');
 
-        $item = DB::table('places')->updateOrInsert([
+        DB::table('places')->updateOrInsert([
             'title' => $this->title,
             'description' => $this->description,
             'latitude' => $this->latitude,

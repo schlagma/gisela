@@ -11,7 +11,7 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::create('inventory_images', function (Blueprint $table) {
+        Schema::create('inventory_images', function (Blueprint $table): void {
             $table->id();
             $table->integer('item_id');
             $table->string('filename');

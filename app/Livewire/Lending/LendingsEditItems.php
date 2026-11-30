@@ -7,6 +7,9 @@ use App\Models\Item;
 use App\Models\LendingEditHistory;
 use App\Models\LendingItem;
 use App\Models\LendingRequest;
+use App\Models\User;
+use Illuminate\Contracts\View\View;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Livewire\Attributes\Locked;
@@ -15,10 +18,12 @@ use Livewire\Component;
 class LendingsEditItems extends Component
 {
     #[Locked]
-    public $id;
+    public int $id;
 
+    /** @var Collection<int, \stdClass>|null */
     public $items;
 
+    /** @var array<int, string>|null */
     public $selectedItems;
 
     /**
@@ -29,18 +34,25 @@ class LendingsEditItems extends Component
         return LendingRequest::findOrFail($this->id);
     }
 
-    public function mount($id)
+    /**
+     * Return the authenticated user; all routes of this component require authentication.
+     */
+    private function currentUser(): User
+    {
+        return auth()->user() ?? abort(401);
+    }
+
+    public function mount(int $id): void
     {
         $this->id = $id;
     }
 
-    public function render()
+    public function render(): View
     {
         $lending = $this->lendingRequest();
         $this->authorize('updateItems', $lending);
         $groupId = $lending->group_id;
 
-        $this->lending = $lending;
         $this->items = DB::table('lending_items')
             ->where('lending', $this->id)
             ->join('items', 'items.id', '=', 'lending_items.item')
@@ -60,18 +72,11 @@ class LendingsEditItems extends Component
         foreach ($this->items as $item) {
             $filename = InventoryImage::select('filename')->where('item_id', $item->id)->first();
             if ($filename) {
-                $pictureUrl = Storage::temporaryUrl('item-images/' . $filename->filename . '_200.avif', now()->addMinutes(3005));
+                $pictureUrl = Storage::temporaryUrl('item-images/'.$filename->filename.'_200.avif', now()->addMinutes(3005));
                 $pictures[] = $pictureUrl;
             } else {
                 $pictures[] = null;
             }
-        }
-
-        $this->rejectReason = $this->lending->reject_reason;
-        $this->deposit = $this->lending->deposit;
-        if ($this->lending->edit_history) {
-            $historyArray = json_decode($lending->edit_history, true);
-            $this->lastEdited = end($historyArray);
         }
 
         $itemIDs = [];
@@ -92,12 +97,12 @@ class LendingsEditItems extends Component
         ])->title(__('lending.editItems'));
     }
 
-    public function save()
+    public function save(): void
     {
         $lending = $this->lendingRequest();
         $this->authorize('updateItems', $lending);
 
-        foreach ($this->items as $item) {
+        foreach ($this->items ?? [] as $item) {
             LendingItem::where('lending', $this->id)
                 ->where('item', $item->id)
                 ->update([
@@ -107,14 +112,14 @@ class LendingsEditItems extends Component
 
         LendingEditHistory::create([
             'lending' => $this->id,
-            'name' => auth()->user()->name,
+            'name' => $this->currentUser()->name,
             'user_id' => auth()->id(),
             'action' => 'update',
             'date' => now(),
         ]);
     }
 
-    public function addItems()
+    public function addItems(): void
     {
         $lending = $this->lendingRequest();
         $this->authorize('updateItems', $lending);
@@ -134,14 +139,14 @@ class LendingsEditItems extends Component
 
         LendingEditHistory::create([
             'lending' => $this->id,
-            'name' => auth()->user()->name,
+            'name' => $this->currentUser()->name,
             'user_id' => auth()->id(),
             'action' => 'update',
             'date' => now(),
         ]);
     }
 
-    public function removeItem($id)
+    public function removeItem(int|string $id): void
     {
         $this->authorize('updateItems', $this->lendingRequest());
 
@@ -149,7 +154,7 @@ class LendingsEditItems extends Component
 
         LendingEditHistory::create([
             'lending' => $this->id,
-            'name' => auth()->user()->name,
+            'name' => $this->currentUser()->name,
             'user_id' => auth()->id(),
             'action' => 'update',
             'date' => now(),

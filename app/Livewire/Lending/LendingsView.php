@@ -9,42 +9,59 @@ use App\Models\LendingEditHistory;
 use App\Models\LendingItem;
 use App\Models\LendingMessage;
 use App\Models\LendingRequest;
+use App\Models\User;
+use Barryvdh\DomPDF\Facade\Pdf;
 use Flux\Flux;
+use Illuminate\Contracts\View\View;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Mail;
-use Illuminate\Support\Facades\Request;
 use Illuminate\Support\Facades\Storage;
 use Livewire\Attributes\Locked;
 use Livewire\Component;
-use Barryvdh\DomPDF\Facade\Pdf;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class LendingsView extends Component
 {
     #[Locked]
-    public $id;
+    public int $id;
 
     #[Locked]
-    public $lending;
+    public ?LendingRequest $lending = null;
 
+    /** @var Collection<int, \stdClass>|null */
     #[Locked]
-    public $items;
+    public ?Collection $items = null;
 
+    /** @var string|null */
     public $rejectReason;
 
+    /** @var string|float|null */
     public $deposit;
 
+    /** @var array<string, mixed>|null */
     public $lastEdited;
 
-    public $messages;
+    /** @var list<array{lending: int, name: string, user_id: int|null, date: string, action: string|null, text: string|null}> */
+    public $messages = [];
 
+    /** @var \Illuminate\Database\Eloquent\Collection<int, LendingEditHistory>|null */
     public $history;
 
+    /** @var string|null */
     public $newMessageText;
 
-    public function mount($id)
+    public function mount(int $id): void
     {
         $this->id = $id;
+    }
+
+    /**
+     * Return the authenticated user; all routes of this component require authentication.
+     */
+    private function currentUser(): User
+    {
+        return auth()->user() ?? abort(401);
     }
 
     /**
@@ -55,7 +72,7 @@ class LendingsView extends Component
         return LendingRequest::findOrFail($this->id);
     }
 
-    public function getMessages()
+    public function getMessages(): void
     {
         $allMessages = LendingMessage::where('lending', $this->id)->orderBy('date')->get();
         $amessages = [];
@@ -86,19 +103,19 @@ class LendingsView extends Component
         }
 
         $messages = array_merge($amessages, $hmessages);
-        usort($messages, fn($a, $b) => strcmp($a['date'], $b['date']));
+        usort($messages, fn (array $a, array $b): int => strcmp($a['date'], $b['date']));
         $this->messages = $messages;
         $this->history = $history;
     }
-    
-    public function render()
+
+    public function render(): View
     {
         $lending = $this->lendingRequest();
         $this->authorize('view', $lending);
 
         $lending->project_description = strip_tags($lending->project_description, '<p><br><ul><ol><li><a><strong><em><u><s><sup><sub>');
-        $lending->notes = strip_tags($lending->notes, '<p><br><ul><ol><li><a><strong><em><u><s><sup><sub>');
-        $lending->reject_reason = strip_tags($lending->reject_reason, '<p><br><ul><ol><li><a><strong><em><u><s><sup><sub>');
+        $lending->notes = strip_tags($lending->notes ?? '', '<p><br><ul><ol><li><a><strong><em><u><s><sup><sub>');
+        $lending->reject_reason = strip_tags($lending->reject_reason ?? '', '<p><br><ul><ol><li><a><strong><em><u><s><sup><sub>');
         $this->lending = $lending;
 
         $this->items = DB::table('lending_items')
@@ -120,19 +137,15 @@ class LendingsView extends Component
         foreach ($this->items as $item) {
             $filename = InventoryImage::select('filename')->where('item_id', $item->id)->first();
             if ($filename) {
-                $pictureUrl = Storage::temporaryUrl('item-images/' . $filename->filename . '_200.avif', now()->addMinutes(3005));
+                $pictureUrl = Storage::temporaryUrl('item-images/'.$filename->filename.'_200.avif', now()->addMinutes(3005));
                 $pictures[] = $pictureUrl;
             } else {
                 $pictures[] = null;
             }
         }
 
-        $this->rejectReason = $this->lending->reject_reason;
-        $this->deposit = $this->lending->deposit;
-        if ($this->lending->edit_history) {
-            $historyArray = json_decode($lending->edit_history, true);
-            $this->lastEdited = end($historyArray);
-        }
+        $this->rejectReason = $lending->reject_reason;
+        $this->deposit = $lending->deposit;
 
         $this->getMessages();
 
@@ -141,30 +154,31 @@ class LendingsView extends Component
         ])->title($lending->project_name);
     }
 
-    public function setAbOk()
+    public function setAbOk(): void
     {
-        $this->authorize('approveAsLendingOfficer', $this->lendingRequest());
+        $lending = $this->lendingRequest();
+        $this->authorize('approveAsLendingOfficer', $lending);
 
-        if ($this->lending->hv_ok_date) {
+        if ($lending->hv_ok_date) {
             LendingRequest::where('id', $this->id)->update([
                 'status' => 3,
                 'ab_ok_date' => now(),
-                'ab_name' => auth()->user()->name,
+                'ab_name' => $this->currentUser()->name,
                 'ab_user_id' => auth()->id(),
             ]);
-            Mail::to($this->lending->email)->send(new LendingReady($this->id, $this->lending->project_name));
+            Mail::to($lending->email)->send(new LendingReady($this->id, $lending->project_name));
         } else {
             LendingRequest::where('id', $this->id)->update([
                 'status' => 2,
                 'ab_ok_date' => now(),
-                'ab_name' => auth()->user()->name,
+                'ab_name' => $this->currentUser()->name,
                 'ab_user_id' => auth()->id(),
             ]);
         }
 
         LendingEditHistory::create([
             'lending' => $this->id,
-            'name' => auth()->user()->name,
+            'name' => $this->currentUser()->name,
             'user_id' => auth()->id(),
             'action' => 'change_status',
             'date' => now(),
@@ -174,30 +188,31 @@ class LendingsView extends Component
         back();
     }
 
-    public function setHvOk()
+    public function setHvOk(): void
     {
-        $this->authorize('approveAsBudgetOfficer', $this->lendingRequest());
+        $lending = $this->lendingRequest();
+        $this->authorize('approveAsBudgetOfficer', $lending);
 
-        if ($this->lending->ab_ok_date) {
+        if ($lending->ab_ok_date) {
             LendingRequest::where('id', $this->id)->update([
                 'status' => 3,
                 'hv_ok_date' => now(),
-                'hv_name' => auth()->user()->name,
+                'hv_name' => $this->currentUser()->name,
                 'hv_user_id' => auth()->id(),
             ]);
-            Mail::to($this->lending->email)->send(new LendingReady($this->id, $this->lending->project_name));
+            Mail::to($lending->email)->send(new LendingReady($this->id, $lending->project_name));
         } else {
             LendingRequest::where('id', $this->id)->update([
                 'status' => 2,
                 'hv_ok_date' => now(),
-                'hv_name' => auth()->user()->name,
+                'hv_name' => $this->currentUser()->name,
                 'hv_user_id' => auth()->id(),
             ]);
         }
 
         LendingEditHistory::create([
             'lending' => $this->id,
-            'name' => auth()->user()->name,
+            'name' => $this->currentUser()->name,
             'user_id' => auth()->id(),
             'action' => 'change_status',
             'date' => now(),
@@ -207,13 +222,13 @@ class LendingsView extends Component
         back();
     }
 
-    public function setDepositPaid()
+    public function setDepositPaid(): void
     {
         $this->authorize('confirmDepositPaid', $this->lendingRequest());
 
         LendingRequest::where('id', $this->id)->update([
             'deposit_paid_date' => now(),
-            'deposit_paid_name' => auth()->user()->name,
+            'deposit_paid_name' => $this->currentUser()->name,
             'deposit_paid_user_id' => auth()->id(),
         ]);
 
@@ -221,7 +236,7 @@ class LendingsView extends Component
         back();
     }
 
-    public function setStatusWithdrawn()
+    public function setStatusWithdrawn(): void
     {
         $this->authorize('withdraw', $this->lendingRequest());
 
@@ -231,7 +246,7 @@ class LendingsView extends Component
 
         LendingEditHistory::create([
             'lending' => $this->id,
-            'name' => auth()->user()->name,
+            'name' => $this->currentUser()->name,
             'user_id' => auth()->id(),
             'action' => 'change_status',
             'date' => now(),
@@ -241,20 +256,20 @@ class LendingsView extends Component
         back();
     }
 
-    public function setStatusBorrowed()
+    public function setStatusBorrowed(): void
     {
         $this->authorize('issue', $this->lendingRequest());
 
         LendingRequest::where('id', $this->id)->update([
             'status' => 4,
             'issued_date' => now(),
-            'issued_name' => auth()->user()->name,
+            'issued_name' => $this->currentUser()->name,
             'issued_user_id' => auth()->id(),
         ]);
 
         LendingEditHistory::create([
             'lending' => $this->id,
-            'name' => auth()->user()->name,
+            'name' => $this->currentUser()->name,
             'user_id' => auth()->id(),
             'action' => 'change_status',
             'date' => now(),
@@ -264,20 +279,20 @@ class LendingsView extends Component
         back();
     }
 
-    public function setStatusReturned()
+    public function setStatusReturned(): void
     {
         $this->authorize('takeBack', $this->lendingRequest());
 
         LendingRequest::where('id', $this->id)->update([
             'status' => 5,
             'returned_date' => now(),
-            'returned_name' => auth()->user()->name,
+            'returned_name' => $this->currentUser()->name,
             'returned_user_id' => auth()->id(),
         ]);
 
         LendingEditHistory::create([
             'lending' => $this->id,
-            'name' => auth()->user()->name,
+            'name' => $this->currentUser()->name,
             'user_id' => auth()->id(),
             'action' => 'change_status',
             'date' => now(),
@@ -287,20 +302,20 @@ class LendingsView extends Component
         back();
     }
 
-    public function setStatusRejected()
+    public function setStatusRejected(): void
     {
         $this->authorize('reject', $this->lendingRequest());
 
         LendingRequest::where('id', $this->id)->update([
             'status' => 7,
             'reject_date' => now(),
-            'reject_name' => auth()->user()->name,
+            'reject_name' => $this->currentUser()->name,
             'reject_reason' => $this->rejectReason,
         ]);
 
         LendingEditHistory::create([
             'lending' => $this->id,
-            'name' => auth()->user()->name,
+            'name' => $this->currentUser()->name,
             'user_id' => auth()->id(),
             'action' => 'change_status',
             'date' => now(),
@@ -310,7 +325,7 @@ class LendingsView extends Component
         back();
     }
 
-    public function setRejectReason()
+    public function setRejectReason(): void
     {
         $this->authorize('reject', $this->lendingRequest());
 
@@ -328,18 +343,18 @@ class LendingsView extends Component
         back();
     }
 
-    public function setDeposit()
+    public function setDeposit(): void
     {
         $this->authorize('setDeposit', $this->lendingRequest());
 
         // Update the deposit in the database
         LendingRequest::where('id', $this->id)->update([
-            'deposit' => str_replace(',', '.', $this->deposit),
+            'deposit' => str_replace(',', '.', (string) $this->deposit),
         ]);
 
         LendingEditHistory::create([
             'lending' => $this->id,
-            'name' => auth()->user()->name,
+            'name' => $this->currentUser()->name,
             'user_id' => auth()->id(),
             'action' => 'set_deposit',
             'date' => now(),
@@ -351,27 +366,29 @@ class LendingsView extends Component
 
     /**
      * Add a new message to the lending request.
-     */ 
-    public function sendMessage()
+     */
+    public function sendMessage(): void
     {
-        $this->authorize('view', $this->lendingRequest());
+        $lending = $this->lendingRequest();
+        $this->authorize('view', $lending);
 
         // Check if the new message text is not empty
-        if (!empty($this->newMessageText)) {   
+        if (! empty($this->newMessageText)) {
             LendingMessage::create([
                 'lending' => $this->id,
-                'name' => auth()->user()->name,
+                'name' => $this->currentUser()->name,
                 'user_id' => auth()->id(),
                 'date' => now(),
                 'text' => $this->newMessageText,
             ]);
-            
+
             // Clear the message input
             $this->newMessageText = '';
 
-            $abEmail = Group::select('email')->where('id', $this->lending->group_id)->first();
-            foreach ([$this->lending->email, $abEmail->email, env('EMAIL_HV'), env('EMAIL_KV')] as $recipient) {
-                Mail::to($recipient)->send(new \App\Mail\LendingMessage($this->id, $this->lending->project_name, []));
+            $abEmail = Group::select('email')->where('id', $lending->group_id)->first()?->email;
+            $recipients = [$lending->email, $abEmail, config('app.emails.hv'), config('app.emails.kv')];
+            foreach (array_filter($recipients) as $recipient) {
+                Mail::to($recipient)->send(new \App\Mail\LendingMessage($this->id, $lending->project_name, []));
             }
 
             // Refresh the page
@@ -379,7 +396,7 @@ class LendingsView extends Component
         }
     }
 
-    public function generatePdf()
+    public function generatePdf(): StreamedResponse
     {
         $this->authorize('exportPdf', $this->lendingRequest());
 
@@ -388,12 +405,12 @@ class LendingsView extends Component
             'items' => $this->items,
         ]);
 
-        return response()->streamDownload(function () use ($pdf) {
+        return response()->streamDownload(function () use ($pdf): void {
             echo $pdf->stream();
-        }, strtolower(__('lending.lending')) . '_' . $this->id . '_' . date("Ymd") . date("His") . '.pdf');
+        }, strtolower(__('lending.lending')).'_'.$this->id.'_'.date('Ymd').date('His').'.pdf');
     }
 
-    public function delete()
+    public function delete(): void
     {
         $this->authorize('delete', $this->lendingRequest());
 
@@ -403,13 +420,13 @@ class LendingsView extends Component
 
         LendingEditHistory::create([
             'lending' => $this->id,
-            'name' => auth()->user()->name,
+            'name' => $this->currentUser()->name,
             'user_id' => auth()->id(),
             'action' => 'delete',
             'date' => now(),
         ]);
-        
+
         Flux::toast(variant: 'success', text: __('lending.lendingRequestDeleted'));
-        $this->redirectRoute('lending-all'); 
+        $this->redirectRoute('lending-all');
     }
 }

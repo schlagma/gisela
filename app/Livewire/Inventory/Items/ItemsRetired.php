@@ -4,8 +4,8 @@ namespace App\Livewire\Inventory\Items;
 
 use App\Models\Category;
 use App\Models\Group;
-use App\Models\Item;
 use App\Models\Place;
+use Illuminate\Contracts\View\View;
 use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Facades\DB;
 use Livewire\Attributes\Url;
@@ -16,36 +16,42 @@ class ItemsRetired extends Component
 {
     use WithPagination;
 
+    /** @var int|string|null */
     #[Url]
     public $itemID = '';
-    
+
+    /** @var string|null */
     #[Url]
     public $title = '';
-    
+
+    /** @var string|null */
     #[Url]
     public $description = '';
 
+    /** @var array<int|string, int|string> */
     #[Url]
     public $category = [];
 
+    /** @var array<int|string, int|string> */
     #[Url]
     public $group = [];
 
+    /** @var string|null */
     #[Url]
     public $borrowable = '';
 
-    public function render()
+    public function render(): View
     {
-        $query = DB::table('items')->where('date_of_retirement', '<=', date("Y-m-d"));
-        
+        $query = DB::table('items')->where('date_of_retirement', '<=', date('Y-m-d'));
+
         if ($this->itemID != '') {
-            $query->whereLike('items.id', '%' . $this->itemID . '%');
+            $query->whereLike('items.id', '%'.$this->itemID.'%');
         }
         if ($this->title != '') {
-            $query->whereLike('items.title', '%' . $this->title . '%');
+            $query->whereLike('items.title', '%'.$this->title.'%');
         }
         if ($this->description != '') {
-            $query->whereLike('items.description', '%' . $this->description . '%');
+            $query->whereLike('items.description', '%'.$this->description.'%');
         }
         if ($this->borrowable == 'yes') {
             $query->where('items.borrowable', true);
@@ -54,7 +60,7 @@ class ItemsRetired extends Component
         }
 
         if (count($this->category) > 0) {
-            $query->where(function (Builder $categoryQuery) {
+            $query->where(function (Builder $categoryQuery): void {
                 foreach ($this->category as $key => $category) {
                     if ($key === 0) {
                         $categoryQuery->where('category', $category);
@@ -65,7 +71,7 @@ class ItemsRetired extends Component
             });
         }
         if (count($this->group) > 0) {
-            $query->where(function (Builder $groupQuery) {
+            $query->where(function (Builder $groupQuery): void {
                 foreach ($this->group as $key => $group) {
                     if ($key === 0) {
                         $groupQuery->where('group', $group);
@@ -75,7 +81,7 @@ class ItemsRetired extends Component
                 }
             });
         }
-        
+
         $query->join('categories', 'categories.id', '=', 'items.category');
         $query->join('groups', 'groups.id', '=', 'items.group');
         $query->join('places', 'places.id', '=', 'items.place');
@@ -101,7 +107,7 @@ class ItemsRetired extends Component
         ])->title(__('inventory.inventoryTitle'));
     }
 
-    public function updating()
+    public function updating(): void
     {
         $this->resetPage();
     }

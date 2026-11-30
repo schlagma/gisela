@@ -1,22 +1,35 @@
 <?php
 
 use App\Models\User;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
 use Laravel\Socialite\Facades\Socialite;
+use SocialiteProviders\OpenIDConnect\Provider as OidcProvider;
 
-Route::get('/auth/login', function () {
+$oidcProvider = static function (): OidcProvider {
+    $provider = Socialite::driver('openidconnect');
+
+    if (! $provider instanceof OidcProvider) {
+        throw new RuntimeException('The "openidconnect" Socialite driver is not an OpenID Connect provider.');
+    }
+
+    return $provider;
+};
+
+Route::get('/auth/login', function () use ($oidcProvider): RedirectResponse {
     // Store the requested URL in the session
     session()->put('intended_url', url()->previous());
 
     // Redirect to the OpenID Connect provider for authentication
-    return Socialite::driver('openidconnect')->redirect();
+    return $oidcProvider()->redirect();
 })->name('login');
 
-Route::get('/auth/callback', function () {
+Route::get('/auth/callback', function () use ($oidcProvider) {
     // Get user information from the OpenID Connect provider
-    $oidcUser = Socialite::driver('openidconnect')->user();
+    $oidcUser = $oidcProvider()->user();
+
     $claims = $oidcUser->getRaw();
 
     // The "sub" claim is the stable identifier of the user at the provider
@@ -46,7 +59,7 @@ Route::get('/auth/callback', function () {
     return redirect()->intended(session()->pull('intended_url', route('home')));
 });
 
-Route::get('/auth/logout', function (Request $request) {
+Route::get('/auth/logout', function (Request $request) use ($oidcProvider): RedirectResponse {
     $idToken = $request->user()?->id_token;
     $redirectUrl = url()->previous();
 
@@ -56,5 +69,5 @@ Route::get('/auth/logout', function (Request $request) {
     $request->session()->regenerateToken();
 
     // Tell the provider to end its session and redirect to the last page visited in the application
-    return Socialite::driver('openidconnect')->logout($idToken, $redirectUrl);
+    return $oidcProvider()->logout($idToken, $redirectUrl);
 })->name('logout');

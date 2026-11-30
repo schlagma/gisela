@@ -24,7 +24,7 @@ use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Support\Facades\DB;
 use Livewire\Livewire;
 
-beforeEach(function () {
+beforeEach(function (): void {
     $category = Category::create(['title' => 'Category']);
     $place = Place::create(['title' => 'Place']);
     $group = Group::create(['title' => 'Group', 'email' => 'group@example.org']);
@@ -65,7 +65,7 @@ dataset('protected components', [
     'past lending requests' => [LendingsPast::class, null],
 ]);
 
-test('users without permission are rejected', function (string $component, ?string $record) {
+test('users without permission are rejected', function (string $component, ?string $record): void {
     $this->withoutExceptionHandling();
 
     $params = $record ? ['id' => $this->ids[$record]] : [];
@@ -74,7 +74,7 @@ test('users without permission are rejected', function (string $component, ?stri
         ->toThrow(AuthorizationException::class);
 })->with('protected components');
 
-test('admins are allowed', function (string $component, ?string $record) {
+test('admins are allowed', function (string $component, ?string $record): void {
     $params = $record ? ['id' => $this->ids[$record]] : [];
 
     Livewire::actingAs(User::factory()->withGroups(['admin'])->create())
@@ -95,11 +95,12 @@ dataset('protected actions', [
     'save category' => [CategoriesEdit::class, 'category', 'save', 'categories', []],
 ]);
 
-test('actions are rejected when the permission was lost after loading the page', function (string $component, ?string $record, string $action, string $table, array $input) {
+test('actions are rejected when the permission was lost after loading the page', function (string $component, ?string $record, string $action, string $table, array $input): void {
     $user = User::factory()->withGroups(['hv'])->create();
     $params = $record ? ['id' => $this->ids[$record]] : [];
 
-    $page = Livewire::actingAs($user)->test($component, $params)->assertOk();
+    $page = Livewire::actingAs($user)->test($component, $params);
+    $page->assertOk();
     foreach ($input as $property => $value) {
         $page->set($property, $this->ids[$value] ?? $value);
     }

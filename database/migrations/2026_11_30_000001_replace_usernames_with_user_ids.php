@@ -11,7 +11,7 @@ return new class extends Migration
      * Columns referencing a user by username, with the column holding the
      * display name stored alongside, and the new user ID column.
      *
-     * @var list<array{table: string, username: string, name: string, userId: string}>
+     * @var list<array{table: literal-string, username: literal-string, name: literal-string, userId: literal-string}>
      */
     private array $columns = [
         ['table' => 'lending_requests', 'username' => 'username', 'name' => 'name', 'userId' => 'user_id'],
@@ -31,12 +31,12 @@ return new class extends Migration
     public function up(): void
     {
         // Users from the OpenID Connect provider do not necessarily have an email address
-        Schema::table('users', function (Blueprint $table) {
+        Schema::table('users', function (Blueprint $table): void {
             $table->string('email')->nullable()->change();
         });
 
         foreach ($this->columns as $column) {
-            Schema::table($column['table'], function (Blueprint $table) use ($column) {
+            Schema::table($column['table'], function (Blueprint $table) use ($column): void {
                 $table->foreignId($column['userId'])->nullable()->constrained('users')->nullOnDelete();
             });
         }
@@ -50,7 +50,7 @@ return new class extends Migration
         }
 
         foreach ($this->columns as $column) {
-            Schema::table($column['table'], function (Blueprint $table) use ($column) {
+            Schema::table($column['table'], function (Blueprint $table) use ($column): void {
                 $table->dropColumn($column['username']);
             });
         }
@@ -64,7 +64,7 @@ return new class extends Migration
         foreach ($this->columns as $column) {
             $required = $column['table'] !== 'lending_requests' || $column['username'] === 'username';
 
-            Schema::table($column['table'], function (Blueprint $table) use ($column) {
+            Schema::table($column['table'], function (Blueprint $table) use ($column): void {
                 $table->string($column['username'])->nullable();
             });
 
@@ -75,12 +75,12 @@ return new class extends Migration
             if ($required) {
                 DB::table($column['table'])->whereNull($column['username'])->update([$column['username'] => '']);
 
-                Schema::table($column['table'], function (Blueprint $table) use ($column) {
+                Schema::table($column['table'], function (Blueprint $table) use ($column): void {
                     $table->string($column['username'])->nullable(false)->change();
                 });
             }
 
-            Schema::table($column['table'], function (Blueprint $table) use ($column) {
+            Schema::table($column['table'], function (Blueprint $table) use ($column): void {
                 $table->dropConstrainedForeignId($column['userId']);
             });
         }

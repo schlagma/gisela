@@ -1,7 +1,6 @@
 <?php
 
 use Illuminate\Database\Migrations\Migration;
-use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
@@ -11,7 +10,7 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::table('users', function($table) {
+        Schema::table('users', function ($table): void {
             $table->string('keycloak_id');
             $table->longText('keycloak_token');
             $table->longText('keycloak_refresh_token');
@@ -25,7 +24,7 @@ return new class extends Migration
      */
     public function down(): void
     {
-        Schema::table('users', function($table) {
+        Schema::table('users', function ($table): void {
             $table->dropColumn('keycloak_id');
             $table->dropColumn('keycloak_token');
             $table->dropColumn('keycloak_refresh_token');

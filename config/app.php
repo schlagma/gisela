@@ -103,7 +103,7 @@ return [
 
     'previous_keys' => [
         ...array_filter(
-            explode(',', env('APP_PREVIOUS_KEYS', ''))
+            explode(',', (string) env('APP_PREVIOUS_KEYS', ''))
         ),
     ],
 
@@ -156,5 +156,12 @@ return [
         'hv' => env('GROUP_HV', 'hv'),
         'ab' => env('GROUP_AB', 'ab'),
         'kv' => env('GROUP_KV', 'kv'),
+    ],
+
+    /* Email addresses notified about lending requests */
+
+    'emails' => [
+        'hv' => env('EMAIL_HV'),
+        'kv' => env('EMAIL_KV'),
     ],
 ];

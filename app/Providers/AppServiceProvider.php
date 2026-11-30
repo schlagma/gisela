@@ -25,7 +25,7 @@ class AppServiceProvider extends ServiceProvider
         foreach (config('permissions') as $subject => $actions) {
             foreach (array_keys($actions) as $action) {
                 $permission = $subject.'.'.$action;
-                Gate::define($permission, fn (User $user) => $user->hasPermission($permission));
+                Gate::define($permission, fn (User $user): bool => $user->hasPermission($permission));
             }
         }
     }

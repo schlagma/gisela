@@ -4,7 +4,6 @@ namespace App\Livewire\Lending;
 
 use App\Mail\LendingReady;
 use App\Models\Group;
-use App\Models\GroupRoles;
 use App\Models\InventoryImage;
 use App\Models\LendingEditHistory;
 use App\Models\LendingItem;
@@ -43,12 +42,17 @@ class LendingsView extends Component
 
     public $newMessageText;
 
-    #[Locked]
-    public bool $isLendingOfficer = false;
-
     public function mount($id)
     {
         $this->id = $id;
+    }
+
+    /**
+     * Load the lending request from the database, so authorization never relies on client state.
+     */
+    private function lendingRequest(): LendingRequest
+    {
+        return LendingRequest::findOrFail($this->id);
     }
 
     public function getMessages()
@@ -89,75 +93,46 @@ class LendingsView extends Component
     
     public function render()
     {
-        // Get the group ID from the lending request
-        $groupAndUser = LendingRequest::select('group_id', 'user_id')->where('id', $this->id)->first();
-        if (is_null($groupAndUser)) {
-            abort(404);
-        }
-        $groupId = $groupAndUser->group_id;
+        $lending = $this->lendingRequest();
+        $this->authorize('view', $lending);
 
-        // Get the group roles for the current user
-        $idpGroups = GroupRoles::select('role')->where('group', $groupId)->get();
-        $idpGroupRoles = [];
-        foreach ($idpGroups as $group) {
-            $idpGroupRoles[] = $group->role;
-        }
+        $lending->project_description = strip_tags($lending->project_description, '<p><br><ul><ol><li><a><strong><em><u><s><sup><sub>');
+        $lending->notes = strip_tags($lending->notes, '<p><br><ul><ol><li><a><strong><em><u><s><sup><sub>');
+        $lending->reject_reason = strip_tags($lending->reject_reason, '<p><br><ul><ol><li><a><strong><em><u><s><sup><sub>');
+        $this->lending = $lending;
 
-        // Check if the user belongs to one of the roles that allow access for lending officers
-        $intersection = array_intersect($idpGroupRoles, json_decode(auth()->user()->groups));
+        $this->items = DB::table('lending_items')
+            ->where('lending', $this->id)
+            ->join('items', 'items.id', '=', 'lending_items.item')
+            ->join('places', 'places.id', '=', 'items.place')
+            ->select(
+                'items.id',
+                'items.title',
+                'items.image',
+                'items.number as max_number',
+                'places.id as place_id',
+                'places.title as place_title',
+                'lending_items.number',
+            )
+            ->get();
 
-        // Check if the user is an admin or belongs to specific groups that allow access
-        // Return Forbidden error if not
-        if (
-            in_array(config('app.groups.admin'), json_decode(auth()->user()->groups)) ||
-            in_array(config('app.groups.hv'), json_decode(auth()->user()->groups)) ||
-            in_array(config('app.groups.kv'), json_decode(auth()->user()->groups)) ||
-            count($intersection) > 0 ||
-            (int) $groupAndUser->user_id === (int) auth()->id()
-        ) {
-            $lending = LendingRequest::where('id', $this->id)->first();
-            $lending->project_description = strip_tags($lending->project_description, '<p><br><ul><ol><li><a><strong><em><u><s><sup><sub>');
-            $lending->notes = strip_tags($lending->notes, '<p><br><ul><ol><li><a><strong><em><u><s><sup><sub>');
-            $lending->reject_reason = strip_tags($lending->reject_reason, '<p><br><ul><ol><li><a><strong><em><u><s><sup><sub>');
-            $this->lending = $lending;
-
-            $this->items = DB::table('lending_items')
-                ->where('lending', $this->id)
-                ->join('items', 'items.id', '=', 'lending_items.item')
-                ->join('places', 'places.id', '=', 'items.place')
-                ->select(
-                    'items.id',
-                    'items.title',
-                    'items.image',
-                    'items.number as max_number',
-                    'places.id as place_id',
-                    'places.title as place_title',
-                    'lending_items.number',
-                )
-                ->get();
-
-            $pictures = [];
-            foreach ($this->items as $item) {
-                $filename = InventoryImage::select('filename')->where('item_id', $item->id)->first();
-                if ($filename) {
-                    $pictureUrl = Storage::temporaryUrl('item-images/' . $filename->filename . '_200.avif', now()->addMinutes(3005));
-                    $pictures[] = $pictureUrl;
-                } else {
-                    $pictures[] = null;
-                }
+        $pictures = [];
+        foreach ($this->items as $item) {
+            $filename = InventoryImage::select('filename')->where('item_id', $item->id)->first();
+            if ($filename) {
+                $pictureUrl = Storage::temporaryUrl('item-images/' . $filename->filename . '_200.avif', now()->addMinutes(3005));
+                $pictures[] = $pictureUrl;
+            } else {
+                $pictures[] = null;
             }
-
-            $this->rejectReason = $this->lending->reject_reason;
-            $this->deposit = $this->lending->deposit;
-            if ($this->lending->edit_history) {
-                $historyArray = json_decode($lending->edit_history, true);
-                $this->lastEdited = end($historyArray);
-            }
-        } else {
-            abort(403);
         }
 
-        $this->isLendingOfficer = count($intersection) > 0 ? true : false;
+        $this->rejectReason = $this->lending->reject_reason;
+        $this->deposit = $this->lending->deposit;
+        if ($this->lending->edit_history) {
+            $historyArray = json_decode($lending->edit_history, true);
+            $this->lastEdited = end($historyArray);
+        }
 
         $this->getMessages();
 
@@ -168,6 +143,8 @@ class LendingsView extends Component
 
     public function setAbOk()
     {
+        $this->authorize('approveAsLendingOfficer', $this->lendingRequest());
+
         if ($this->lending->hv_ok_date) {
             LendingRequest::where('id', $this->id)->update([
                 'status' => 3,
@@ -199,6 +176,8 @@ class LendingsView extends Component
 
     public function setHvOk()
     {
+        $this->authorize('approveAsBudgetOfficer', $this->lendingRequest());
+
         if ($this->lending->ab_ok_date) {
             LendingRequest::where('id', $this->id)->update([
                 'status' => 3,
@@ -230,6 +209,8 @@ class LendingsView extends Component
 
     public function setDepositPaid()
     {
+        $this->authorize('confirmDepositPaid', $this->lendingRequest());
+
         LendingRequest::where('id', $this->id)->update([
             'deposit_paid_date' => now(),
             'deposit_paid_name' => auth()->user()->name,
@@ -242,6 +223,8 @@ class LendingsView extends Component
 
     public function setStatusWithdrawn()
     {
+        $this->authorize('withdraw', $this->lendingRequest());
+
         LendingRequest::where('id', $this->id)->update([
             'status' => 6,
         ]);
@@ -260,6 +243,8 @@ class LendingsView extends Component
 
     public function setStatusBorrowed()
     {
+        $this->authorize('issue', $this->lendingRequest());
+
         LendingRequest::where('id', $this->id)->update([
             'status' => 4,
             'issued_date' => now(),
@@ -281,6 +266,8 @@ class LendingsView extends Component
 
     public function setStatusReturned()
     {
+        $this->authorize('takeBack', $this->lendingRequest());
+
         LendingRequest::where('id', $this->id)->update([
             'status' => 5,
             'returned_date' => now(),
@@ -302,6 +289,8 @@ class LendingsView extends Component
 
     public function setStatusRejected()
     {
+        $this->authorize('reject', $this->lendingRequest());
+
         LendingRequest::where('id', $this->id)->update([
             'status' => 7,
             'reject_date' => now(),
@@ -323,6 +312,8 @@ class LendingsView extends Component
 
     public function setRejectReason()
     {
+        $this->authorize('reject', $this->lendingRequest());
+
         // Validate the reject reason input
         $this->validate([
             'rejectReason' => 'required|string|min:1',
@@ -339,6 +330,8 @@ class LendingsView extends Component
 
     public function setDeposit()
     {
+        $this->authorize('setDeposit', $this->lendingRequest());
+
         // Update the deposit in the database
         LendingRequest::where('id', $this->id)->update([
             'deposit' => str_replace(',', '.', $this->deposit),
@@ -361,6 +354,8 @@ class LendingsView extends Component
      */ 
     public function sendMessage()
     {
+        $this->authorize('view', $this->lendingRequest());
+
         // Check if the new message text is not empty
         if (!empty($this->newMessageText)) {   
             LendingMessage::create([
@@ -386,6 +381,8 @@ class LendingsView extends Component
 
     public function generatePdf()
     {
+        $this->authorize('exportPdf', $this->lendingRequest());
+
         $pdf = Pdf::loadView('pdfs.lending', [
             'lending' => $this->lending,
             'items' => $this->items,
@@ -398,7 +395,7 @@ class LendingsView extends Component
 
     public function delete()
     {
-        $this->authorize('admin');
+        $this->authorize('delete', $this->lendingRequest());
 
         LendingItem::where('lending', $this->id)->delete();
         LendingEditHistory::where('lending', $this->id)->delete();

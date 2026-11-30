@@ -96,14 +96,18 @@ class ItemsView extends Component
         // Get the attachments associated with the item
         $attachments = InventoryAttachment::where('item_id', $this->id)->get();
 
-        // Get edit history if the user is an admin
+        // The item as stored, for authorization (the loaded item contains joined titles)
+        $record = Item::findOrFail($this->id);
+
+        // Get edit history if the user may view it
         $history = null;
-        if (Gate::check(['admin'])) {
+        if (Gate::allows('viewHistory', $record)) {
             $history = ItemEditHistory::where('item', $this->id)->get();
         }
 
         return view('livewire.inventory.items.items-view', [
             'item' => $item,
+            'record' => $record,
             'parentItem' => $parentItem,
             'pictures' => $pictures,
             'attachments' => $attachments,
@@ -137,6 +141,8 @@ class ItemsView extends Component
 
     public function retireItem()
     {
+        $this->authorize('retire', Item::findOrFail($this->id));
+
         $item = Item::where('id', $this->id)->update([
             'date_of_retirement' => date("Y-m-d"),
         ]);
@@ -165,6 +171,7 @@ class ItemsView extends Component
 
         $pdf = Pdf::loadView('pdfs.item', [
             'item' => $item,
+            'record' => $record,
             'parentItem' => $parentItem,
         ]);
 

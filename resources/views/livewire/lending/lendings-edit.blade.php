@@ -37,7 +37,7 @@
         
         <flux:field>
             <flux:label for="userId">{{ __('lending.user') }}</flux:label>
-            <flux:select variant="listbox" searchable wire:model="userId" :disabled="Gate::denies('admin')">
+            <flux:select variant="listbox" searchable wire:model="userId" :disabled="Gate::denies('assignUser', $lending)">
                 @foreach ($users as $user)
                     <flux:select.option value="{{ $user->id }}">{{ $user->name }} ({{ $user->username }})</flux:select.option>
                 @endforeach

@@ -17,8 +17,8 @@ class LendingsPast extends Component
 
     public function render()
     {
-        $userGroups = json_decode(auth()->user()->groups);
-        
+        $this->authorize('lendings.view-managed');
+
         $lendingsQuery = LendingRequest::select(
                 'lending_requests.id',
                 'groups.title as group_name',
@@ -30,8 +30,7 @@ class LendingsPast extends Component
                 'status'
             )
             ->join('groups', 'groups.id', '=', 'lending_requests.group_id')
-            ->join('group_roles', 'group_roles.group', '=', 'groups.id')
-            ->whereIn('group_roles.role', $userGroups)
+            ->managedBy(auth()->user())
             ->orderBy('project_begin');
 
         if ($this->title != '') {
@@ -72,7 +71,7 @@ class LendingsPast extends Component
             $lendingsQuery->whereIn('status', ['5', '6', '7']);
         }
 
-        $lendings = $lendingsQuery->distinct()->paginate(12);
+        $lendings = $lendingsQuery->paginate(12);
 
         $groups = Group::select('id', 'title')->orderBy('title')->get();
 

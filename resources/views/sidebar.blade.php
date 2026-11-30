@@ -40,7 +40,7 @@
             >
                 {{ __('inventory.groupsTitle') }}
             </flux:sidebar.item>
-            @can('editor', Auth::user())
+            @can('items.export')
                 <flux:sidebar.item
                     icon="download"
                     wire:navigate
@@ -50,10 +50,10 @@
                 </flux:sidebar.item>
             @endcan
 
-            @can('editor', Auth::user())
+            @canany(['items.mass-actions', 'items.technical-inspection'])
                 <div class="font-semibold leading-6 text-zinc-600 dark:text-zinc-300 mt-6 mb-2">{{ __('inventory.inventoryManagement') }}</div>
-            @endcan
-            @can('hv', Auth::user())
+            @endcanany
+            @can('items.mass-actions')
                 <flux:sidebar.item
                     icon="square-pen"
                     wire:navigate
@@ -62,7 +62,7 @@
                     {{ __('inventory.massActionsTitle') }}
                 </flux:sidebar.item>
             @endcan
-            @can('editor', Auth::user())
+            @can('items.technical-inspection')
                 <flux:sidebar.item
                     icon="zap"
                     wire:navigate
@@ -81,7 +81,7 @@
             >
                 {{ __('lending.myLendingsTitle') }}
             </flux:sidebar.item>
-            @can('editor', Auth::user())
+            @can('lendings.view-managed')
                 <flux:sidebar.item
                     icon="files"
                     wire:navigate
@@ -92,7 +92,7 @@
                 </flux:sidebar.item>
             @endcan
 
-            @can('admin', Auth::user())
+            @can('legal.update')
                 <div class="font-semibold leading-6 text-zinc-600 dark:text-zinc-300 mt-6 mb-2">{{ __('legal.legal') }}</div>
                 <flux:sidebar.item
                     icon="file-pen"

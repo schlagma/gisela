@@ -24,6 +24,10 @@
         <env name="CACHE_STORE" value="array"/>
         <env name="DB_CONNECTION" force="true" value="sqlite"/>
         <env name="DB_DATABASE" force="true" value=":memory:"/>
+        <env name="GROUP_ADMIN" value="admin" force="true"/>
+        <env name="GROUP_HV" value="hv" force="true"/>
+        <env name="GROUP_KV" value="kv" force="true"/>
+        <env name="GROUP_AB" value="ab" force="true"/>
         <env name="MAIL_MAILER" value="array"/>
         <env name="PULSE_ENABLED" value="false"/>
         <env name="QUEUE_CONNECTION" value="sync"/>

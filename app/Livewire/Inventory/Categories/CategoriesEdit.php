@@ -17,6 +17,8 @@ class CategoriesEdit extends Component
 
     public function mount($id)
     {
+        $this->authorize('categories.update');
+
         $this->id = $id;
     }
 
@@ -30,6 +32,8 @@ class CategoriesEdit extends Component
 
     public function save()
     {
+        $this->authorize('categories.update');
+
         $item = Category::where('id', $this->id)->update([
             'title' => $this->title,
             'description' => $this->description,

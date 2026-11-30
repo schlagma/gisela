@@ -22,6 +22,8 @@ class GroupsEdit extends Component
 
     public function mount($id)
     {
+        $this->authorize('groups.update');
+
         $this->id = $id;
     }
 
@@ -39,6 +41,8 @@ class GroupsEdit extends Component
 
     public function save()
     {
+        $this->authorize('groups.update');
+
         Group::where('id', $this->id)->update([
             'title' => $this->title,
             'description' => $this->description,
@@ -50,6 +54,8 @@ class GroupsEdit extends Component
 
     public function addRole()
     {
+        $this->authorize('groups.update');
+
         GroupRoles::create([
             'group' => $this->id,
             'role' => trim($this->newRole),
@@ -60,6 +66,8 @@ class GroupsEdit extends Component
 
     public function removeRole($id)
     {
+        $this->authorize('groups.update');
+
         GroupRoles::where('id', $id)->delete();
 
         Flux::toast(variant: 'success', text: trans('inventory.roleRemoved'));

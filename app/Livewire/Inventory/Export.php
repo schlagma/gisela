@@ -63,6 +63,8 @@ class Export extends Component
 
     public function render()
     {
+        $this->authorize('items.export');
+
         $categories = Category::orderBy('title', 'asc')->get();
         $groups = Group::orderBy('title', 'asc')->get();
         $places = Place::orderBy('title', 'asc')->get();
@@ -79,6 +81,8 @@ class Export extends Component
 
     public function export($type)
     {
+        $this->authorize('items.export');
+
         $query = DB::table('items')->orderBy('items.id');
         
         // Apply filters

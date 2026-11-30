@@ -5,8 +5,8 @@ use App\Livewire\Lending\MyApplications;
 use App\Models\Group;
 use App\Models\LendingRequest;
 use App\Models\User;
+use Illuminate\Auth\Access\AuthorizationException;
 use Livewire\Livewire;
-use Symfony\Component\HttpKernel\Exception\HttpException;
 
 function createLending(User $owner, array $attributes = []): LendingRequest
 {
@@ -76,5 +76,5 @@ test('users without a lending role cannot edit a lending request', function () {
     $this->withoutExceptionHandling();
 
     expect(fn () => Livewire::actingAs($owner)->test(LendingsEdit::class, ['id' => $lending->id]))
-        ->toThrow(HttpException::class);
+        ->toThrow(AuthorizationException::class);
 });

@@ -45,7 +45,7 @@
                         >
                             {{ __('inventory.inventoryTitle') }}
                         </flux:button>
-                        @canany(['ab', 'hv', 'kv'], Auth::user())
+                        @can('lendings.view-managed')
                             <flux:button
                                 variant="primary"
                                 icon="files"
@@ -54,7 +54,7 @@
                             >
                                 {{ __('lending.lendingRequestsTitle') }}
                             </flux:button>
-                        @endcanany
+                        @endcan
                     </div>
                 </div>
             </main>

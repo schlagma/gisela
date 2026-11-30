@@ -6,6 +6,7 @@ use App\Models\Group;
 use App\Models\GroupRoles;
 use App\Models\Item;
 use Flux\Flux;
+use Livewire\Attributes\Locked;
 use Livewire\Component;
 
 class GroupsView extends Component
@@ -39,7 +40,7 @@ class GroupsView extends Component
 
     public function checkUsage()
     {
-        $this->authorize('hv');
+        $this->authorize('groups.delete');
         
         $this->items = Item::select('id', 'title')->where('group', $this->id)->get();
         $group = Group::select('title')->where('id', $this->id)->first();
@@ -52,7 +53,7 @@ class GroupsView extends Component
 
     public function delete()
     {
-        $this->authorize('hv');
+        $this->authorize('groups.delete');
         
         Group::where('id', $this->id)->delete();
         Flux::toast(variant: 'success', text: trans('inventory.groupDeleted', ['group' => $this->group->title]));

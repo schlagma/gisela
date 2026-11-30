@@ -148,15 +148,20 @@ class ItemsIndex extends Component
 
     public function prepareRetireItem($id)
     {
+        $item = Item::findOrFail($id);
+        $this->authorize('retire', $item);
+
         $this->itemToRetireID = $id;
-        $item = Item::select('title')->where('id', $id)->first();
         $this->itemToRetireTitle = $item->title;
         $this->modal('retire')->show();
     }
 
     public function retireItem()
     {
-        $item = Item::where('id', $this->itemToRetireID)->update([
+        $item = Item::findOrFail($this->itemToRetireID);
+        $this->authorize('retire', $item);
+
+        $item->update([
             'date_of_retirement' => date("Y-m-d"),
         ]);
 

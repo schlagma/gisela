@@ -49,7 +49,7 @@ class CategoriesIndex extends Component
 
     public function checkUsage($id)
     {
-        $this->authorize('hv');
+        $this->authorize('categories.delete');
 
         $this->items = Item::select('id', 'title')->where('category', $id)->get();
         $category = Category::select('title')->where('id', $id)->first();
@@ -64,7 +64,7 @@ class CategoriesIndex extends Component
 
     public function delete()
     {
-        $this->authorize('hv');
+        $this->authorize('categories.delete');
         
         Category::where('id', $this->categoryToDeleteID)->delete();
         Flux::toast(variant: 'success', text: trans('inventory.categoryDeleted', ['category' => $this->categoryToDeleteTitle]));

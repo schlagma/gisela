@@ -51,6 +51,8 @@ class ItemsAdd extends Component
 
     public function render()
     {
+        $this->authorize('create', Item::class);
+
         $items = Item::select('id', 'title')->orderBy('title')->get();
         $categories = Category::orderBy('title')->get();
         $groups = Group::orderBy('title')->get();
@@ -66,6 +68,8 @@ class ItemsAdd extends Component
 
     public function save()
     {
+        $this->authorize('create', Item::class);
+
         $this->validate();
 
         $projectArray = [];

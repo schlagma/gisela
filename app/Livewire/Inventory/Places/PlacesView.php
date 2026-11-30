@@ -6,6 +6,7 @@ use App\Models\Item;
 use App\Models\Place;
 use Flux\Flux;
 use Illuminate\Http\Request;
+use Livewire\Attributes\Locked;
 use Livewire\Component;
 
 class PlacesView extends Component
@@ -35,7 +36,7 @@ class PlacesView extends Component
 
     public function checkUsage()
     {
-        $this->authorize('hv');
+        $this->authorize('places.delete');
         
         $this->items = Item::select('id', 'title')->where('place', $this->id)->get();
         $place = Place::select('title')->where('id', $this->id)->first();
@@ -48,7 +49,7 @@ class PlacesView extends Component
 
     public function delete()
     {
-        $this->authorize('hv');
+        $this->authorize('places.delete');
         
         Place::where('id', $this->id)->delete();
         Flux::toast(variant: 'success', text: trans('inventory.placeDeleted', ['place' => $this->place->title]));

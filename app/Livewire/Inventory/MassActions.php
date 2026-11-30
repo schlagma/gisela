@@ -27,6 +27,8 @@ class MassActions extends Component
 
     public function render()
     {
+        $this->authorize('items.mass-actions');
+
         $allItems = Item::select('id', 'title')->orderBy('title')->get();
         $categories = Category::orderBy('title')->get();
         $groups = Group::orderBy('title')->get();
@@ -41,6 +43,8 @@ class MassActions extends Component
 
     public function save()
     {
+        $this->authorize('items.mass-actions');
+
         $this->validate();
         
         if ($this->action == 'category') {

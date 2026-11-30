@@ -22,6 +22,8 @@ class Edit extends Component
 
     public function render()
     {
+        $this->authorize('legal.update');
+
         $imprint = LegalText::where('type', 'imprint')->first();
         if($imprint) {
             $this->imprintText_de = $imprint->text_de;
@@ -48,6 +50,8 @@ class Edit extends Component
 
     public function save()
     {
+        $this->authorize('legal.update');
+
         LegalText::updateOrCreate(
             ['type' => 'imprint'],
             [

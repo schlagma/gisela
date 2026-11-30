@@ -22,11 +22,15 @@ class PlacesAdd extends Component
 
     public function render()
     {
+        $this->authorize('places.create');
+
         return view('livewire.inventory.places.places-add')->title(__('inventory.addPlace'));
     }
 
     public function save()
     {
+        $this->authorize('places.create');
+
         $item = DB::table('places')->updateOrInsert([
             'title' => $this->title,
             'description' => $this->description,

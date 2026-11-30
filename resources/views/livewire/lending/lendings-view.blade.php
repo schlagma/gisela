@@ -2,21 +2,19 @@
     <div class="sm:flex">
         <flux:heading size="xl">{{ $lending->project_name }}</flux:heading>
         <div class="ml-auto mt-4 sm:mt-0 flex flex-wrap gap-2">
-            @can('admin', Auth::user())
+            @can('exportPdf', $lending)
                 <flux:button icon="file-text" wire:click="generatePdf">PDF</flux:button>
+            @endcan
+            @can('viewHistory', $lending)
                 <flux:modal.trigger name="history">
                     <flux:button icon="history">{{ __('common.history') }}</flux:button>
                 </flux:modal.trigger>
+            @endcan
+            @can('delete', $lending)
                 <flux:modal.trigger name="delete">
                     <flux:button icon="trash-2">{{ __('common.delete') }}</flux:button>
                 </flux:modal.trigger>
-            @elsecan('hv', Auth::user())
-                <flux:button icon="file-text" wire:click="generatePdf">PDF</flux:button>
-            @else
-                @if($isLendingOfficer)
-                    <flux:button icon="file-text" wire:click="generatePdf">PDF</flux:button>
-                @endif
-            @endcanany
+            @endcan
         </div>
     </div>
 
@@ -45,7 +43,7 @@
                         @if ($lending->status == '6')
                             <rect width="160" height="50" rx="6" ry="6" class="fill-green-300 dark:fill-green-400 stroke-green-500 dark:stroke-green-300 stroke-[1.5] dark:stroke-zinc-400" />
                             <text x="80" y="29" class="fill-zinc-800" text-anchor="middle">{{ __('lending.withdrawn') }}</text>
-                        @elseif (in_array($lending->status, ['1', '2']) && (int) $lending->user_id === (int) auth()->id())
+                        @elseif (auth()->user()->can('withdraw', $lending))
                             <rect wire:click="setStatusWithdrawn" width="160" height="50" rx="6" ry="6" class="fill-sky-300 hover:fill-sky-400 stroke-sky-500 dark:stroke-sky-200 stroke-[1.5] cursor-pointer" />
                             <text wire:click="setStatusWithdrawn" x="80" y="29" class="fill-zinc-800 cursor-pointer" text-anchor="middle">{{ __('lending.withdrawn') }}</text>
                         @else
@@ -86,18 +84,13 @@
                                 <rect id="ab-ok" width="120" height="30" rx="6" ry="6" class="fill-green-300 dark:fill-green-400 stroke-green-500 dark:stroke-green-300 stroke-[1.5]" />
                                 <text x="60" y="21" class="fill-zinc-800" text-anchor="middle">{{ __('lending.lendingOfficerOk') }}</text>
                             @elseif ($lending->status == '1' || $lending->status == '2' && !$lending->ab_ok_date)
-                                @can('admin', Auth::user())
+                                @can('approveAsLendingOfficer', $lending)
                                     <rect wire:click="setAbOk" id="ab-ok" width="120" height="30" rx="6" ry="6" class="fill-sky-300 hover:fill-sky-400 stroke-sky-500 dark:stroke-sky-200 stroke-[1.5] cursor-pointer" />
                                     <text wire:click="setAbOk" x="60" y="21" class="fill-zinc-800 cursor-pointer" text-anchor="middle">{{ __('lending.lendingOfficerOk') }}</text>
                                 @else
-                                    @if($isLendingOfficer)
-                                        <rect wire:click="setAbOk" id="ab-ok" width="120" height="30" rx="6" ry="6" class="fill-sky-300 hover:fill-sky-400 stroke-sky-500 dark:stroke-sky-200 stroke-[1.5] cursor-pointer" />
-                                        <text wire:click="setAbOk" x="60" y="21" class="fill-zinc-800 cursor-pointer" text-anchor="middle">{{ __('lending.lendingOfficerOk') }}</text>
-                                    @else
-                                        <rect id="ab-ok" width="120" height="30" rx="6" ry="6" class="fill-zinc-200 dark:fill-zinc-700 stroke-[1.5] stroke-zinc-600 dark:stroke-zinc-400" />
-                                        <text x="60" y="21" class="fill-zinc-800 dark:fill-white" text-anchor="middle">{{ __('lending.lendingOfficerOk') }}</text>
-                                    @endif
-                                @endcanany
+                                    <rect id="ab-ok" width="120" height="30" rx="6" ry="6" class="fill-zinc-200 dark:fill-zinc-700 stroke-[1.5] stroke-zinc-600 dark:stroke-zinc-400" />
+                                    <text x="60" y="21" class="fill-zinc-800 dark:fill-white" text-anchor="middle">{{ __('lending.lendingOfficerOk') }}</text>
+                                @endcan
                             @else
                                 <rect id="ab-ok" width="120" height="30" rx="6" ry="6" class="fill-zinc-200 dark:fill-zinc-700 stroke-[1.5] stroke-zinc-600 dark:stroke-zinc-400" />
                                 <text x="60" y="21" class="fill-zinc-800 dark:fill-white" text-anchor="middle">{{ __('lending.lendingOfficerOk') }}</text>
@@ -109,13 +102,13 @@
                                 <rect id="hv-ok" width="120" height="30" rx="6" ry="6" class="fill-green-300 dark:fill-green-400 stroke-green-500 dark:stroke-green-300 stroke-[1.5]" />
                                 <text x="60" y="21" class="fill-zinc-800" text-anchor="middle">{{ __('lending.budgetOfficerOk') }}</text>
                             @elseif ($lending->status == '1' || $lending->status == '2' && !$lending->hv_ok_date)
-                                @canany(['admin', 'hv'], Auth::user())
+                                @can('approveAsBudgetOfficer', $lending)
                                     <rect wire:click="setHvOk" id="hv-ok" width="120" height="30" rx="6" ry="6" class="fill-sky-300 hover:fill-sky-400 stroke-sky-500 dark:stroke-sky-200 stroke-[1.5] cursor-pointer" />
                                     <text wire:click="setHvOk" x="60" y="21" class="fill-zinc-800 cursor-pointer" text-anchor="middle">{{ __('lending.budgetOfficerOk') }}</text>
                                 @else
                                     <rect id="hv-ok" width="120" height="30" rx="6" ry="6" class="fill-zinc-200 dark:fill-zinc-700 stroke-[1.5] stroke-zinc-600 dark:stroke-zinc-400" />
                                     <text x="60" y="21" class="fill-zinc-800 dark:fill-white" text-anchor="middle">{{ __('lending.budgetOfficerOk') }}</text>
-                                @endcanany
+                                @endcan
                             @else
                                 <rect id="hv-ok" width="120" height="30" rx="6" ry="6" class="fill-zinc-200 dark:fill-zinc-700 stroke-[1.5] stroke-zinc-600 dark:stroke-zinc-400" />
                                 <text x="60" y="21" class="fill-zinc-800 dark:fill-white" text-anchor="middle">{{ __('lending.budgetOfficerOk') }}</text>
@@ -127,18 +120,13 @@
                             <rect id="rejected" width="160" height="50" rx="6" ry="6" class="fill-green-300 dark:fill-green-400 stroke-green-500 dark:stroke-green-300 stroke-[1.5]" />
                             <text x="80" y="29" class="fill-zinc-800" text-anchor="middle">{{ __('lending.rejected') }}</text>
                         @elseif ($lending->status == '1' || $lending->status == '2' || $lending->status == '3')
-                            @canany(['admin', 'hv'], Auth::user())
+                            @can('reject', $lending)
                                 <rect wire:click="setStatusRejected" id="rejected" width="160" height="50" rx="6" ry="6" class="fill-sky-300 hover:fill-sky-400 stroke-sky-500 dark:stroke-sky-200 stroke-[1.5] cursor-pointer" />
                                 <text wire:click="setStatusRejected" x="80" y="29" class="fill-zinc-800 cursor-pointer" text-anchor="middle">{{ __('lending.rejected') }}</text>
                             @else
-                                @if($isLendingOfficer)
-                                    <rect wire:click="setStatusRejected" id="rejected" width="160" height="50" rx="6" ry="6" class="fill-sky-300 hover:fill-sky-400 stroke-sky-500 dark:stroke-sky-200 stroke-[1.5] cursor-pointer" />
-                                    <text wire:click="setStatusRejected" x="80" y="29" class="fill-zinc-800 cursor-pointer" text-anchor="middle">{{ __('lending.rejected') }}</text>
-                                @else
-                                    <rect id="rejected" width="160" height="50" rx="6" ry="6" class="fill-zinc-200 dark:fill-zinc-700 stroke-[1.5] stroke-zinc-600 dark:stroke-zinc-400" />
-                                    <text x="80" y="29" class="fill-zinc-800 dark:fill-white" text-anchor="middle">{{ __('lending.rejected') }}</text>
-                                @endif
-                            @endcanany
+                                <rect id="rejected" width="160" height="50" rx="6" ry="6" class="fill-zinc-200 dark:fill-zinc-700 stroke-[1.5] stroke-zinc-600 dark:stroke-zinc-400" />
+                                <text x="80" y="29" class="fill-zinc-800 dark:fill-white" text-anchor="middle">{{ __('lending.rejected') }}</text>
+                            @endcan
                         @else
                             <rect id="rejected" width="160" height="50" rx="6" ry="6" class="fill-zinc-200 dark:fill-zinc-700 stroke-[1.5] stroke-zinc-600 dark:stroke-zinc-400" />
                             <text x="80" y="29" class="fill-zinc-800 dark:fill-white" text-anchor="middle">{{ __('lending.rejected') }}</text>
@@ -164,7 +152,7 @@
                             <rect id="borrowed" width="160" height="50" rx="6" ry="6" class="fill-green-300 dark:fill-green-400 stroke-green-500 dark:stroke-green-300 stroke-[1.5]" />
                             <text x="80" y="29" class="fill-zinc-800" text-anchor="middle">{{ __('lending.borrowed') }}</text>
                         @elseif ($lending->status == '3')
-                            @can('admin', Auth::user())
+                            @can('issue', $lending)
                                 @if($lending->deposit == 0 || $lending->deposit > 0 && $lending->deposit_paid_date)
                                     <rect wire:click="setStatusBorrowed" id="borrowed" width="160" height="50" rx="6" ry="6" class="fill-sky-300 hover:fill-sky-400 stroke-sky-500 dark:stroke-sky-200 stroke-[1.5] cursor-pointer" />
                                     <text wire:click="setStatusBorrowed" x="80" y="29" class="fill-zinc-800 cursor-pointer" text-anchor="middle">{{ __('lending.borrowed') }}</text>
@@ -173,18 +161,8 @@
                                     <text x="80" y="29" class="fill-zinc-800 dark:fill-white" text-anchor="middle">{{ __('lending.borrowed') }}</text>
                                 @endif
                             @else
-                                @if($isLendingOfficer)
-                                    @if($lending->deposit == 0 || $lending->deposit > 0 && $lending->deposit_paid_date)
-                                        <rect wire:click="setStatusBorrowed" id="borrowed" width="160" height="50" rx="6" ry="6" class="fill-sky-300 hover:fill-sky-400 stroke-sky-500 dark:stroke-sky-200 stroke-[1.5] cursor-pointer" />
-                                        <text wire:click="setStatusBorrowed" x="80" y="29" class="fill-zinc-800 cursor-pointer" text-anchor="middle">{{ __('lending.borrowed') }}</text>
-                                    @else
-                                        <rect id="borrowed" width="160" height="50" rx="6" ry="6" class="fill-zinc-200 dark:fill-zinc-700 stroke-[1.5] stroke-zinc-600 dark:stroke-zinc-400" />
-                                        <text x="80" y="29" class="fill-zinc-800 dark:fill-white" text-anchor="middle">{{ __('lending.borrowed') }}</text>
-                                    @endif
-                                @else
-                                    <rect id="borrowed" width="160" height="50" rx="6" ry="6" class="fill-zinc-200 dark:fill-zinc-700 stroke-[1.5] stroke-zinc-600 dark:stroke-zinc-400" />
-                                    <text x="80" y="29" class="fill-zinc-800 dark:fill-white" text-anchor="middle">{{ __('lending.borrowed') }}</text>
-                                @endif
+                                <rect id="borrowed" width="160" height="50" rx="6" ry="6" class="fill-zinc-200 dark:fill-zinc-700 stroke-[1.5] stroke-zinc-600 dark:stroke-zinc-400" />
+                                <text x="80" y="29" class="fill-zinc-800 dark:fill-white" text-anchor="middle">{{ __('lending.borrowed') }}</text>
                             @endcan
                         @else
                             <rect id="borrowed" width="160" height="50" rx="6" ry="6" class="fill-zinc-200 dark:fill-zinc-700 stroke-[1.5] stroke-zinc-600 dark:stroke-zinc-400" />
@@ -199,17 +177,12 @@
                             <rect id="returned" width="160" height="50" rx="6" ry="6" class="fill-green-300 dark:fill-green-400 stroke-green-500 dark:stroke-green-300 stroke-[1.5]" />
                             <text x="80" y="29" class="fill-zinc-800" text-anchor="middle">{{ __('lending.returned') }}</text>
                         @elseif ($lending->status == '4')
-                            @canany('admin', Auth::user())
+                            @can('takeBack', $lending)
                                 <rect wire:click="setStatusReturned" id="returned" width="160" height="50" rx="6" ry="6" class="fill-sky-300 hover:fill-sky-400 stroke-sky-500 dark:stroke-sky-200 stroke-[1.5] cursor-pointer" />
                                 <text wire:click="setStatusReturned" x="80" y="29" class="fill-zinc-800 cursor-pointer" text-anchor="middle">{{ __('lending.returned') }}</text>
                             @else
-                                @if($isLendingOfficer)
-                                    <rect wire:click="setStatusReturned" id="returned" width="160" height="50" rx="6" ry="6" class="fill-sky-300 hover:fill-sky-400 stroke-sky-500 dark:stroke-sky-200 stroke-[1.5] cursor-pointer" />
-                                    <text wire:click="setStatusReturned" x="80" y="29" class="fill-zinc-800 cursor-pointer" text-anchor="middle">{{ __('lending.returned') }}</text>
-                                @else
-                                    <rect id="returned" width="160" height="50" rx="6" ry="6" class="fill-zinc-200 dark:fill-zinc-700 stroke-[1.5] stroke-zinc-600 dark:stroke-zinc-400" />
-                                    <text x="80" y="29" class="fill-zinc-800 dark:fill-white" text-anchor="middle">{{ __('lending.returned') }}</text>
-                                @endif
+                                <rect id="returned" width="160" height="50" rx="6" ry="6" class="fill-zinc-200 dark:fill-zinc-700 stroke-[1.5] stroke-zinc-600 dark:stroke-zinc-400" />
+                                <text x="80" y="29" class="fill-zinc-800 dark:fill-white" text-anchor="middle">{{ __('lending.returned') }}</text>
                             @endcan
                         @else
                             <rect id="returned" width="160" height="50" rx="6" ry="6" class="fill-zinc-200 dark:fill-zinc-700 stroke-[1.5] stroke-zinc-600 dark:stroke-zinc-400" />
@@ -244,11 +217,11 @@
                         <span>{{ $lending->ab_name }} ({{ \Carbon\Carbon::parse($lending->ab_ok_date)->format('Y-m-d H:i') }})</span>
                         @else
                             @if($lending->status < 6)
-                                @if($isLendingOfficer)
+                                @can('approveAsLendingOfficer', $lending)
                                     <flux:button variant="primary" wire:click="setAbOk" class="mt-2">{{ __('lending.lendingOfficerOk') }}</flux:button>
                                 @else
                                     <span>{{ __('lending.pending') }}</span>
-                                @endif
+                                @endcan
                             @endif
                         @endif
                     </div>
@@ -258,7 +231,7 @@
                         <span>{{ $lending->hv_name }} ({{ \Carbon\Carbon::parse($lending->hv_ok_date)->format('Y-m-d H:i') }})</span>
                         @else
                             @if($lending->status < 6)
-                                @can('hv', Auth::user())
+                                @can('approveAsBudgetOfficer', $lending)
                                     <flux:button variant="primary" wire:click="setHvOk" class="mt-2">{{ __('lending.factuallyChecked') }}</flux:button>
                                 @else
                                     <span>{{ __('lending.pending') }}</span>
@@ -269,7 +242,7 @@
                 </div>
                 @endif
                 @if($lending->status < 4 || $lending->status == 7)
-                    @canany(['admin', 'hv'], Auth::user())
+                    @can('reject', $lending)
                         @if($lending->status != 7)
                             <hr class="my-4 border-zinc-200 dark:border-zinc-600" />
                         @endif
@@ -280,7 +253,7 @@
                             @if($lending->status == '7')
                             <span>{{ $lending->reject_name }} ({{ \Carbon\Carbon::parse($lending->reject_date)->format('Y-m-d H:i') }})</span>
                             @else
-                                @canany(['admin', 'hv'], Auth::user())
+                                @can('reject', $lending)
                                     <flux:composer wire:model="rejectReason" rows="3" label="{{ __('lending.sendMessage') }}" label:sr-only class="mt-2">
                                         <x-slot name="input">
                                             <flux:editor variant="borderless" toolbar="bold italic underline | bullet ordered | subscript superscript | link" />
@@ -295,7 +268,7 @@
                                             </flux:button>
                                         </x-slot>
                                     </flux:composer>
-                                @endcanany
+                                @endcan
                             @endif
                         </div>
                         @if ($lending->reject_reason)
@@ -305,57 +278,7 @@
                         </div>
                         @endif
                     </div>
-                    @else
-                        @if($isLendingOfficer)
-                            @if($lending->status != 7)
-                                <hr class="my-4 border-zinc-200 dark:border-zinc-600" />
-                            @endif
-
-                            <div class="grid gap-6">
-                                <div class="flex flex-col">
-                                    <span class="font-semibold">{{ __('lending.rejection' ) }}</span>
-                                    @if($lending->status == '7')
-                                    <span>{{ $lending->rejrect_name }} ({{ \Carbon\Carbon::parse($lending->reject_date)->format('Y-m-d H:i') }})</span>
-                                    @else
-                                        <flux:composer wire:model="rejectReason" rows="3" label="{{ __('lending.sendMessage') }}" label:sr-only class="mt-2">
-                                            <x-slot name="input">
-                                                <flux:editor variant="borderless" toolbar="bold italic underline | bullet ordered | subscript superscript | link" />
-                                            </x-slot>
-                                            <x-slot name="actionsTrailing">
-                                                <flux:button
-                                                    size="sm"
-                                                    variant="primary"
-                                                    wire:click="setStatusRejected"
-                                                >
-                                                    {{ __('lending.reject') }}
-                                                </flux:button>
-                                            </x-slot>
-                                        </flux:composer>
-                                    @endif
-                                </div>
-                                @if ($lending->reject_reason)
-                                <div class="flex flex-col">
-                                    <span class="font-semibold">{{ __('lending.reasonForRejection') }}</span>
-                                    <span class="space-y-2">{!! $lending->reject_reason !!}</span>
-                                </div>
-                                @endif
-                            </div>
-                        @elseif($lending->status == 7 && $lending->reject_date)
-                            @if($lending->status != 7)
-                                <hr class="my-4 border-zinc-200 dark:border-zinc-600" />
-                            @endif
-                        <div class="grid md:grid-cols-2 lg:grid-cols-[1fr_2fr] gap-6">
-                            <div class="flex flex-col">
-                                <span class="font-semibold">{{ __('lending.rejection' ) }}</span>
-                                <span>{{ $lending->reject_name }} ({{ \Carbon\Carbon::parse($lending->reject_date)->format('Y-m-d H:i') }})</span>
-                            </div>
-                            <div class="flex flex-col">
-                                <span class="font-semibold">{{ __('lending.reasonForRejection') }}</span>
-                                <span class="space-y-2">{!! $lending->reject_reason !!}</span>
-                            </div>
-                        </div>
-                        @endif
-                    @endcanany
+                    @endcan
                 @endif
             </div>
         </fieldset>
@@ -368,7 +291,7 @@
                     <div class="flex flex-col">
                         <span class="font-semibold">{{ __('lending.depositAmount') }}</span>
                         @if ($lending->status < 3 && !$lending->deposit_paid_date)
-                            @canany(['admin', 'hv'], Auth::user())
+                            @can('setDeposit', $lending)
                                 <flux:input.group>
                                     <flux:input
                                         wire:model="deposit"
@@ -401,11 +324,11 @@
                         @if ($lending->deposit_paid_date && $lending->deposit > 0)
                         <span>{{ $lending->deposit_paid_name }} ({{ \Carbon\Carbon::parse($lending->deposit_paid_date)->format('Y-m-d H:i') }})</span>
                         @elseif ($lending->deposit > 0)
-                            @can('kv', Auth::user())
+                            @can('confirmDepositPaid', $lending)
                             <flux:button variant="primary" wire:click="setDepositPaid" class="mt-2">{{ __('lending.paid') }}</flux:button>
                             @else
                             <span>{{ __('lending.pending') }}</span>
-                            @endif
+                            @endcan
                         @endif
                     </div>
                     @endif
@@ -424,11 +347,11 @@
                         @if($lending->issued_date)
                             <span>{{ $lending->issued_name }} ({{ \Carbon\Carbon::parse($lending->issued_date)->format('Y-m-d H:i') }})</span>
                         @else
-                            @if($isLendingOfficer)
+                            @can('issue', $lending)
                                 <flux:button variant="primary" wire:click="setStatusBorrowed" class="mt-2">{{ __('lending.issued') }}</flux:button>
                             @else
                                 <span>{{ __('lending.pending') }}</span>
-                            @endif
+                            @endcan
                         @endif
                     </div>
 
@@ -438,11 +361,11 @@
                             @if($lending->returned_date)
                                 <span>{{ $lending->returned_name }} ({{ \Carbon\Carbon::parse($lending->returned_date)->format('Y-m-d H:i') }})</span>
                             @else
-                                @if($isLendingOfficer)
+                                @can('takeBack', $lending)
                                     <flux:button variant="primary" wire:click="setStatusReturned" class="mt-2">{{ __('lending.takenBack') }}</flux:button>
                                 @else
                                     <span>{{ __('lending.pending') }}</span>
-                                @endif
+                                @endcan
                             @endif
                         </div>
                     @endif
@@ -455,7 +378,7 @@
             <legend class="flex">
                 <div class="font-bold">{{ __('lending.details') }}</div>
                 <div class="ml-auto">
-                    @canany(['admin', 'hv'], Auth::user())
+                    @can('update', $lending)
                         <flux:button
                             size="sm"
                             variant="ghost"
@@ -465,19 +388,7 @@
                             title="{{ __('common.edit') }}"
                             class="absolute -my-2 top-1"
                         />
-                    @else
-                        @if($isLendingOfficer)
-                            <flux:button
-                                size="sm"
-                                variant="ghost"
-                                icon="pencil"
-                                wire:navigate
-                                href="{{ route('lending-edit', ['id' => $lending->id]) }}"
-                                title="{{ __('common.edit') }}"
-                                class="absolute -my-2 top-1"
-                            />
-                        @endif
-                    @endcanany
+                    @endcan
                 </div>
             </legend>
             <div class="p-4 grid gap-3 divide-y divide-zinc-200 dark:divide-zinc-700 -mb-3">
@@ -540,7 +451,7 @@
 
                 @if($lending->status < 4)
                     <div class="ml-auto">
-                        @canany(['admin', 'hv'], Auth::user())
+                        @can('updateItems', $lending)
                             <flux:button
                                 size="sm"
                                 variant="ghost"
@@ -550,19 +461,7 @@
                                 title="{{ __('common.edit') }}"
                                 class="absolute -my-2 top-1"
                             />
-                        @else
-                            @if($isLendingOfficer)
-                                <flux:button
-                                    size="sm"
-                                    variant="ghost"
-                                    icon="pencil"
-                                    wire:navigate
-                                    href="{{ route('lending-edit-items', ['id' => $lending->id]) }}"
-                                    title="{{ __('common.edit') }}"
-                                    class="absolute -my-2 top-1"
-                                />
-                            @endif
-                        @endcanany
+                        @endcan
                     </div>
                 @endif
             </legend>
@@ -699,7 +598,7 @@
         <div class="block h-[.1rem]"></div>
     </div>
 
-    @can('admin', Auth::user())
+    @can('viewHistory', $lending)
         <flux:modal name="history" class="md:w-96">
             <div class="space-y-8">
                 <flux:heading size="lg" class="modal-header">{{ __('common.history') }}</flux:heading>

@@ -4,11 +4,11 @@
             <flux:heading size="xl">{{ __('inventory.placesTitle') }}</flux:heading>
         </div>
         <div class="flex flex-col xl:flex-row mt-4 md:mt-0 md:ml-auto gap-2">
-            @canany(['admin', 'hv'], Auth::user())
+            @can('places.create')
             <flux:button variant="primary" icon="plus" wire:navigate href="{{ route('places-add') }}">
                 {{ __('inventory.addPlace') }}
             </flux:button>
-            @endcanany
+            @endcan
         </div>
     </div>
 
@@ -58,7 +58,7 @@
                                 >
                                     {{ __('common.view') }}
                                 </flux:button>
-                                @can('editor', Auth::user())
+                                @canany(['places.update', 'places.delete'])
                                     <flux:dropdown>
                                         <flux:button size="sm" icon="ellipsis-vertical" title="{{ __('common.options')" />
                                         <flux:menu>
@@ -80,7 +80,7 @@
                                             </flux:menu.item>
                                         </flux:menu>
                                     </flux:dropdown>
-                                @endcan
+                                @endcanany
                             </flux:table.cell>
                         </flux:table.row>
                     @endforeach

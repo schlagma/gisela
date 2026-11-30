@@ -19,11 +19,15 @@ class GroupsAdd extends Component
 
     public function render()
     {
+        $this->authorize('groups.create');
+
         return view('livewire.inventory.groups.groups-add')->title(__('inventory.addGroup'));
     }
 
     public function save()
     {
+        $this->authorize('groups.create');
+
         $this->validate();
 
         Group::create([

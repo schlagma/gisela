@@ -154,6 +154,7 @@ return [
     'groups' => [
         'admin' => env('GROUP_ADMIN', 'admin'),
         'hv' => env('GROUP_HV', 'hv'),
+        'ab' => env('GROUP_AB', 'ab'),
         'kv' => env('GROUP_KV', 'kv'),
     ],
 ];

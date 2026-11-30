@@ -5,7 +5,7 @@
                 <flux:heading size="xl">{{ __('inventory.inventoryTitle') }}</flux:heading>
             </div>
             <div class="flex flex-col xl:flex-row mt-4 md:mt-0 md:ml-auto gap-2">
-                @canany(['admin', 'hv'], Auth::user())
+                @can('items.create')
                     <flux:button
                         wire:navigate
                         href="{{ route('items-add') }}"
@@ -14,7 +14,7 @@
                     >
                         {{ __('inventory.addItem') }}
                     </flux:button>
-                @endcanany
+                @endcan
             </div>
         </div>
 
@@ -137,7 +137,7 @@
                                         >
                                             {{ __('common.view') }}
                                         </flux:menu.item>
-                                        @canany(['admin', 'hv'], Auth::user())
+                                        @can('items.update')
                                             <flux:menu.item
                                                 wire:navigate
                                                 href="{{ route('items-edit', ['id' => $item->id]) }}"
@@ -145,6 +145,8 @@
                                             >
                                                 {{ __('common.edit') }}
                                             </flux:menu.item>
+                                        @endcan
+                                        @can('items.retire')
                                             <flux:menu.item
                                                 variant="danger"
                                                 wire:click="prepareRetireItem({{ $item->id }})"
@@ -152,7 +154,7 @@
                                             >
                                                 {{ __('inventory.retire') }}
                                             </flux:menu.item>
-                                        @endcanany
+                                        @endcan
                                     </flux:menu>
                                 </flux:dropdown>
                             </flux:table.cell>

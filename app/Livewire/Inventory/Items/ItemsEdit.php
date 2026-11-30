@@ -59,6 +59,8 @@ class ItemsEdit extends Component
     public function mount($id)
     {
         $this->id = $id;
+
+        $this->authorize('update', Item::findOrFail($id));
     }
 
     public function render()
@@ -111,7 +113,7 @@ class ItemsEdit extends Component
 
     public function uploadImage($imageString)
     {
-        $this->authorize('editor');
+        $this->authorize('update', Item::findOrFail($this->id));
 
         $imgID = Str::uuid();
         $img = imagecreatefromstring(base64_decode(str_replace('data:image/jpeg;base64,', '', $imageString)));
@@ -149,7 +151,7 @@ class ItemsEdit extends Component
 
     public function deleteImage($filename)
     {
-        $this->authorize('editor');
+        $this->authorize('update', Item::findOrFail($this->id));
 
         $sizes = [200, 400, 600, 1000];
         foreach ($sizes as $size) {
@@ -179,7 +181,7 @@ class ItemsEdit extends Component
 
     public function uploadAttachments()
     {
-        $this->authorize('editor');
+        $this->authorize('update', Item::findOrFail($this->id));
 
         foreach ($this->attachmentsInput as $file) {
             $filename = Str::uuid() . '.pdf';
@@ -206,7 +208,7 @@ class ItemsEdit extends Component
 
     public function updateAttachmentTitle($key)
     {
-        $this->authorize('editor');
+        $this->authorize('update', Item::findOrFail($this->id));
 
         InventoryAttachment::updateOrCreate(
             [
@@ -230,7 +232,7 @@ class ItemsEdit extends Component
 
     public function save()
     {
-        $this->authorize('editor');
+        $this->authorize('update', Item::findOrFail($this->id));
 
         $projectArray = [];
         if ($this->project != null && $this->project != '') {
@@ -287,7 +289,7 @@ class ItemsEdit extends Component
 
     public function deleteAttachment($filename)
     {
-        $this->authorize('editor');
+        $this->authorize('update', Item::findOrFail($this->id));
         
         $deletedDB = InventoryAttachment::where('filename', $filename)->delete();
         $deletedStorage = Storage::delete('attachments/' . $filename);

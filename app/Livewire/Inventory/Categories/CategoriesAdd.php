@@ -13,11 +13,15 @@ class CategoriesAdd extends Component
 
     public function render()
     {
+        $this->authorize('categories.create');
+
         return view('livewire.inventory.categories.categories-add')->title(__('inventory.addCategory'));
     }
 
     public function save()
     {
+        $this->authorize('categories.create');
+
         $item = Category::create([
             'title' => $this->title,
             'description' => $this->description,

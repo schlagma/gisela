@@ -19,6 +19,8 @@ class PlacesEdit extends Component
 
     public function mount($id)
     {
+        $this->authorize('places.update');
+
         $this->id = $id;
     }
 
@@ -39,6 +41,8 @@ class PlacesEdit extends Component
 
     public function save()
     {
+        $this->authorize('places.update');
+
         $item = Place::where('id', $this->id)->update([
             'title' => $this->title,
             'description' => $this->description,

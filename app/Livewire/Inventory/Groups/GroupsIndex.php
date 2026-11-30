@@ -54,7 +54,7 @@ class GroupsIndex extends Component
 
     public function checkUsage($id)
     {
-        $this->authorize('hv');
+        $this->authorize('groups.delete');
         
         $this->items = Item::select('id', 'title')->where('group', $id)->get();
         $group = Group::select('title')->where('id', $id)->first();
@@ -69,7 +69,7 @@ class GroupsIndex extends Component
 
     public function delete()
     {
-        $this->authorize('hv');
+        $this->authorize('groups.delete');
         
         Group::where('id', $this->groupToDeleteID)->delete();
         Flux::toast(variant: 'success', text: trans('inventory.groupDeleted', ['group' => $this->groupToDeleteTitle]));

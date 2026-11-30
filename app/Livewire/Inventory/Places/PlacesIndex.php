@@ -62,7 +62,7 @@ class PlacesIndex extends Component
 
     public function checkUsage($id)
     {
-        $this->authorize('hv');
+        $this->authorize('places.delete');
         
         $this->items = Item::select('id', 'title')->where('place', $id)->get();
         $place = Place::select('title')->where('id', $id)->first();
@@ -77,7 +77,7 @@ class PlacesIndex extends Component
 
     public function delete()
     {
-        $this->authorize('hv');
+        $this->authorize('places.delete');
         
         Place::where('id', $this->placeToDeleteID)->delete();
         Flux::toast(variant: 'success', text: trans('inventory.placeDeleted', ['place' => $this->placeToDeleteTitle]));

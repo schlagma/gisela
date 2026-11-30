@@ -2,7 +2,6 @@
 
 namespace App\Livewire\Lending;
 
-use App\Models\GroupRoles;
 use App\Models\LendingEditHistory;
 use App\Models\LendingRequest;
 use App\Models\User;
@@ -56,48 +55,25 @@ class LendingsEdit extends Component
     public function render()
     {
         return view('livewire.lending.lendings-edit', [
+            'lending' => LendingRequest::findOrFail($this->id),
             'users' => User::select('id', 'name', 'username')->orderBy('name')->get(),
         ])->title($this->projectName);
     }
 
     /**
      * Return the lending request if the current user may edit it.
-     * Abort with Not Found or Forbidden otherwise.
      */
     private function authorizeAccess(): LendingRequest
     {
-        $lending = LendingRequest::where('id', $this->id)->first();
-        if (is_null($lending)) {
-            abort(404);
-        }
+        $lending = LendingRequest::findOrFail($this->id);
+        $this->authorize('update', $lending);
 
-        // Get the group roles for the group of the lending request
-        $idpGroups = GroupRoles::select('role')->where('group', $lending->group_id)->get();
-        $idpGroupRoles = [];
-        foreach ($idpGroups as $group) {
-            $idpGroupRoles[] = $group->role;
-        }
-
-        // Check if the user belongs to one of the roles that allow access for lending officers
-        $userGroups = json_decode(auth()->user()->groups);
-        $intersection = array_intersect($idpGroupRoles, $userGroups);
-
-        // Check if the user is an admin or belongs to specific groups that allow access
-        if (
-            in_array(config('app.groups.admin'), $userGroups) ||
-            in_array(config('app.groups.hv'), $userGroups) ||
-            in_array(config('app.groups.kv'), $userGroups) ||
-            count($intersection) > 0
-        ) {
-            return $lending;
-        }
-
-        abort(403);
+        return $lending;
     }
 
     public function save()
     {
-        $this->authorizeAccess();
+        $lending = $this->authorizeAccess();
 
         $data = [
             'project_name' => $this->projectName,
@@ -115,7 +91,7 @@ class LendingsEdit extends Component
         ];
 
         // Only admins may assign the lending request to another user
-        if (Gate::allows('admin')) {
+        if (Gate::allows('assignUser', $lending)) {
             $data['user_id'] = User::findOrFail($this->userId)->id;
         }
 

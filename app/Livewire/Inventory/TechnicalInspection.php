@@ -23,6 +23,8 @@ class TechnicalInspection extends Component
     
     public function render()
     {
+        $this->authorize('items.technical-inspection');
+
         $query = Item::whereNotNull('next_technical_inspection');
 
         if ($this->itemID != '') {

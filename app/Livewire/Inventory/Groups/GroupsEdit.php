@@ -34,15 +34,16 @@ class GroupsEdit extends Component
         $this->authorize('groups.update');
 
         $this->id = $id;
-    }
 
-    public function render(): View
-    {
+        // Load the form once; render() must not overwrite unsaved input
         $group = Group::findOrFail($this->id);
         $this->title = $group->title;
         $this->description = $group->description;
         $this->email = $group->email;
+    }
 
+    public function render(): View
+    {
         $this->roles = GroupRoles::select('id', 'role')->where('group', $this->id)->get();
 
         return view('livewire.inventory.groups.groups-edit')->title(__('inventory.editGroup'));

@@ -9,9 +9,11 @@ use App\Models\LendingItem;
 use App\Models\LendingRequest;
 use App\Models\User;
 use Illuminate\Contracts\View\View;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Facades\Validator;
 use Livewire\Attributes\Locked;
 use Livewire\Component;
 
@@ -45,15 +47,20 @@ class LendingsEditItems extends Component
     public function mount(int $id): void
     {
         $this->id = $id;
+
+        $this->authorize('updateItems', $this->lendingRequest());
+        $this->loadItems();
     }
 
-    public function render(): View
+    /**
+     * Load the items of the lending request. Numbers the user entered but did
+     * not save yet are kept for items that are still part of the lending.
+     */
+    private function loadItems(): void
     {
-        $lending = $this->lendingRequest();
-        $this->authorize('updateItems', $lending);
-        $groupId = $lending->group_id;
+        $unsavedNumbers = collect($this->items ?? [])->pluck('number', 'id');
 
-        $this->items = DB::table('lending_items')
+        $items = DB::table('lending_items')
             ->where('lending', $this->id)
             ->join('items', 'items.id', '=', 'lending_items.item')
             ->join('places', 'places.id', '=', 'items.place')
@@ -68,8 +75,21 @@ class LendingsEditItems extends Component
             )
             ->get();
 
+        foreach ($items as $item) {
+            $item->number = $unsavedNumbers[$item->id] ?? $item->number;
+        }
+
+        $this->items = $items;
+    }
+
+    public function render(): View
+    {
+        $lending = $this->lendingRequest();
+        $this->authorize('updateItems', $lending);
+        $groupId = $lending->group_id;
+
         $pictures = [];
-        foreach ($this->items as $item) {
+        foreach ($this->items ?? [] as $item) {
             $filename = InventoryImage::select('filename')->where('item_id', $item->id)->first();
             if ($filename) {
                 $pictureUrl = Storage::temporaryUrl('item-images/'.$filename->filename.'_200.avif', now()->addMinutes(3005));
@@ -80,7 +100,7 @@ class LendingsEditItems extends Component
         }
 
         $itemIDs = [];
-        foreach ($this->items as $item) {
+        foreach ($this->items ?? [] as $item) {
             $itemIDs[] = $item->id;
         }
 
@@ -101,6 +121,16 @@ class LendingsEditItems extends Component
     {
         $lending = $this->lendingRequest();
         $this->authorize('updateItems', $lending);
+
+        // The numbers come from the browser: validate them against the stock of each item
+        $stock = Item::whereIn('id', LendingItem::where('lending', $this->id)->select('item'))->pluck('number', 'id');
+        $data = [];
+        $rules = [];
+        foreach ($this->items ?? [] as $index => $item) {
+            $data["items.{$index}.number"] = $item->number;
+            $rules["items.{$index}.number"] = ['required', 'integer', 'min:1', 'max:'.($stock[$item->id] ?? 0)];
+        }
+        Validator::make(Arr::undot($data), $rules)->validate();
 
         foreach ($this->items ?? [] as $item) {
             LendingItem::where('lending', $this->id)
@@ -130,12 +160,13 @@ class LendingsEditItems extends Component
             ->pluck('id');
 
         foreach ($itemIds as $item) {
-            LendingItem::updateOrCreate([
-                'lending' => $this->id,
-                'item' => $item,
-                'number' => 1,
-            ]);
+            LendingItem::firstOrCreate(
+                ['lending' => $this->id, 'item' => $item],
+                ['number' => 1],
+            );
         }
+
+        $this->loadItems();
 
         LendingEditHistory::create([
             'lending' => $this->id,
@@ -151,6 +182,8 @@ class LendingsEditItems extends Component
         $this->authorize('updateItems', $this->lendingRequest());
 
         LendingItem::where('lending', $this->id)->where('item', $id)->delete();
+
+        $this->loadItems();
 
         LendingEditHistory::create([
             'lending' => $this->id,

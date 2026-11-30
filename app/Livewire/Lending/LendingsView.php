@@ -54,6 +54,13 @@ class LendingsView extends Component
     public function mount(int $id): void
     {
         $this->id = $id;
+
+        $lending = $this->lendingRequest();
+        $this->authorize('view', $lending);
+
+        // Initialise the inputs once; render() must not overwrite unsaved input
+        $this->rejectReason = strip_tags($lending->reject_reason ?? '', '<p><br><ul><ol><li><a><strong><em><u><s><sup><sub>');
+        $this->deposit = $lending->deposit;
     }
 
     /**
@@ -143,9 +150,6 @@ class LendingsView extends Component
                 $pictures[] = null;
             }
         }
-
-        $this->rejectReason = $lending->reject_reason;
-        $this->deposit = $lending->deposit;
 
         $this->getMessages();
 

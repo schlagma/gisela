@@ -41,34 +41,42 @@ class ItemsEdit extends Component
     public $condition = '';
 
     /** @var int|string|null */
+    #[Validate('required|integer|exists:groups,id')]
     public $group = 1;
 
     /** @var int|string|null */
+    #[Validate('required|integer|exists:categories,id')]
     public $category = 1;
 
     /** @var int|string|null */
+    #[Validate('required|integer|exists:places,id')]
     public $place = 1;
 
     /** @var string|null */
+    #[Validate('nullable|date')]
     public $dateOfReceipt = '';
 
     /** @var string|null */
+    #[Validate('nullable|date')]
     public $dateOfRetirement = '';
 
     /** @var int|string|null */
-    #[Validate('numeric')]
+    #[Validate('required|integer|min:1')]
     public $number = 1;
 
     /** @var int|string|null */
+    #[Validate('nullable|integer|exists:items,id')]
     public $partOf = '';
 
     /** @var string|null */
     public $supplier = '';
 
     /** @var string|null */
+    #[Validate('nullable|date')]
     public $guaranteeUntil = '';
 
     /** @var float|string|null */
+    #[Validate('nullable|numeric|min:0')]
     public $acquisitionCost = 0.0;
 
     /** @var string|null */
@@ -78,12 +86,14 @@ class ItemsEdit extends Component
     public $receipt = '';
 
     /** @var string|null */
+    #[Validate('nullable|date')]
     public $dateOfAccounting = '';
 
     /** @var bool|string|null */
     public $borrowable = false;
 
     /** @var string|null */
+    #[Validate('nullable|date')]
     public $nextInspection = '';
 
     /** @var array<int, array{url: string, filename: string}> */
@@ -100,17 +110,10 @@ class ItemsEdit extends Component
     {
         $this->id = $id;
 
-        $this->authorize('update', Item::findOrFail($id));
-    }
+        $item = Item::findOrFail($id);
+        $this->authorize('update', $item);
 
-    public function render(): View
-    {
-        $item = Item::findOrFail($this->id);
-        $items = Item::select('id', 'title')->orderBy('title')->get();
-        $categories = Category::orderBy('title')->get();
-        $groups = Group::orderBy('title')->get();
-        $places = Place::orderBy('title')->get();
-
+        // Load the form once; render() must not overwrite unsaved input
         $this->title = $item->title;
         $this->description = $item->description;
         $this->condition = $item->condition;
@@ -130,6 +133,25 @@ class ItemsEdit extends Component
         $this->borrowable = $item->borrowable;
         $this->nextInspection = $item->next_technical_inspection;
 
+        $this->loadAttachments();
+    }
+
+    /**
+     * Load the attachments of the item, e.g. after uploading or deleting one.
+     */
+    private function loadAttachments(): void
+    {
+        $this->attachments = DB::table('inventory_attachments')->select('id', 'title', 'filename')->where('item_id', $this->id)->get();
+    }
+
+    public function render(): View
+    {
+        $item = Item::findOrFail($this->id);
+        $items = Item::select('id', 'title')->orderBy('title')->get();
+        $categories = Category::orderBy('title')->get();
+        $groups = Group::orderBy('title')->get();
+        $places = Place::orderBy('title')->get();
+
         $images = InventoryImage::where('item_id', $this->id)->get();
         $this->pictures = [];
         foreach ($images as $image) {
@@ -139,8 +161,6 @@ class ItemsEdit extends Component
                 'filename' => $image->filename,
             ];
         }
-
-        $this->attachments = DB::table('inventory_attachments')->select('id', 'title', 'filename')->where('item_id', $this->id)->get();
 
         return view('livewire.inventory.items.items-edit', [
             'item' => $item,
@@ -248,6 +268,7 @@ class ItemsEdit extends Component
         ]);
 
         $this->attachmentsInput = [];
+        $this->loadAttachments();
 
         Flux::toast(variant: 'success', text: trans('inventory.attachmentsAdded'));
     }
@@ -307,10 +328,10 @@ class ItemsEdit extends Component
             'date_of_receipt' => ($this->dateOfReceipt !== '') ? $this->dateOfReceipt : null,
             'date_of_retirement' => ($this->dateOfRetirement !== '') ? $this->dateOfRetirement : null,
             'number' => $this->number,
-            'parent_item' => $this->partOf,
+            'parent_item' => $this->partOf !== '' ? $this->partOf : null,
             'supplier' => $this->supplier,
             'guarantee_until' => ($this->guaranteeUntil !== '') ? $this->guaranteeUntil : null,
-            'acquisition_cost' => $this->acquisitionCost,
+            'acquisition_cost' => $this->acquisitionCost !== '' ? $this->acquisitionCost : null,
             'project' => json_encode($projectArray),
             'receipt' => json_encode($receiptArray),
             'date_of_accounting' => ($this->dateOfAccounting !== '') ? $this->dateOfAccounting : null,
@@ -341,6 +362,7 @@ class ItemsEdit extends Component
         $attachment = $this->attachment($filename);
         $deletedStorage = Storage::delete('attachments/'.$attachment->filename);
         $deletedDB = $attachment->delete();
+        $this->loadAttachments();
 
         ItemEditHistory::create([
             'item' => $this->id,

@@ -96,6 +96,13 @@ class Export extends Component
 
     public bool $columnBorrowableActive = false;
 
+    public function mount(): void
+    {
+        // Default the date filters once; render() must not overwrite the user's choice
+        $this->dateOfReceipt = date('Y-m-d');
+        $this->dateOfRetirement = date('Y-m-d');
+    }
+
     public function render(): View
     {
         $this->authorize('items.export');
@@ -103,9 +110,6 @@ class Export extends Component
         $categories = Category::orderBy('title', 'asc')->get();
         $groups = Group::orderBy('title', 'asc')->get();
         $places = Place::orderBy('title', 'asc')->get();
-
-        $this->dateOfReceipt = date('Y-m-d');
-        $this->dateOfRetirement = date('Y-m-d');
 
         return view('livewire.inventory.export', [
             'categories' => $categories,

@@ -27,34 +27,42 @@ class ItemsAdd extends Component
     public $condition;
 
     /** @var int|string|null */
+    #[Validate('required|integer|exists:groups,id')]
     public $group;
 
     /** @var int|string|null */
+    #[Validate('required|integer|exists:categories,id')]
     public $category;
 
     /** @var int|string|null */
+    #[Validate('required|integer|exists:places,id')]
     public $place;
 
     /** @var string|null */
+    #[Validate('nullable|date')]
     public $dateOfReceipt;
 
     /** @var string|null */
+    #[Validate('nullable|date')]
     public $dateOfRetirement;
 
     /** @var int|string|null */
-    #[Validate('numeric')]
+    #[Validate('required|integer|min:1')]
     public $number = 1;
 
     /** @var int|string|null */
+    #[Validate('nullable|integer|exists:items,id')]
     public $partOf;
 
     /** @var string|null */
     public $supplier;
 
     /** @var string|null */
+    #[Validate('nullable|date')]
     public $guaranteeUntil;
 
     /** @var float|string|null */
+    #[Validate('nullable|numeric|min:0')]
     public $acquisitionCost = 0.0;
 
     /** @var string|null */
@@ -66,12 +74,14 @@ class ItemsAdd extends Component
     public $receipt;
 
     /** @var string|null */
+    #[Validate('nullable|date')]
     public $dateOfAccounting;
 
     /** @var bool|string|null */
     public $borrowable = false;
 
     /** @var string|null */
+    #[Validate('nullable|date')]
     public $nextInspection;
 
     public function render(): View
@@ -120,18 +130,19 @@ class ItemsAdd extends Component
             'group' => $this->group,
             'category' => $this->category,
             'place' => $this->place,
-            'date_of_receipt' => $this->dateOfReceipt,
-            'date_of_retirement' => $this->dateOfRetirement,
+            'date_of_receipt' => $this->dateOfReceipt !== '' ? $this->dateOfReceipt : null,
+            'date_of_retirement' => $this->dateOfRetirement !== '' ? $this->dateOfRetirement : null,
             'number' => $this->number,
-            'parent_item' => $this->partOf,
+            'parent_item' => $this->partOf !== '' ? $this->partOf : null,
             'supplier' => $this->supplier,
-            'guarantee_until' => $this->guaranteeUntil,
-            'acquisition_cost' => $this->acquisitionCost,
+            'guarantee_until' => $this->guaranteeUntil !== '' ? $this->guaranteeUntil : null,
+            'acquisition_cost' => $this->acquisitionCost !== '' ? $this->acquisitionCost : null,
             'project' => json_encode($projectArray),
             'receipt' => json_encode($receiptArray),
-            'date_of_accounting' => $this->dateOfAccounting,
+            'date_of_accounting' => $this->dateOfAccounting !== '' ? $this->dateOfAccounting : null,
             'borrowable' => $this->borrowable,
-            'next_technical_inspection' => $this->nextInspection,
+            'next_technical_inspection' => $this->nextInspection !== '' ? $this->nextInspection : null,
+            'image' => json_encode([]),
         ]);
 
         ItemEditHistory::create([

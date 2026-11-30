@@ -30,10 +30,8 @@ class PlacesEdit extends Component
         $this->authorize('places.update');
 
         $this->id = $id;
-    }
 
-    public function render(): View
-    {
+        // Load the form once; render() must not overwrite unsaved input
         $place = Place::findOrFail($this->id);
         $this->title = $place->title;
         $this->description = $place->description;
@@ -44,6 +42,10 @@ class PlacesEdit extends Component
             $this->latitude = 50.681370;
             $this->longitude = 10.933180;
         }
+    }
+
+    public function render(): View
+    {
 
         return view('livewire.inventory.places.places-edit')->title(__('inventory.editPlace'));
     }

@@ -23,13 +23,15 @@ class CategoriesEdit extends Component
         $this->authorize('categories.update');
 
         $this->id = $id;
+
+        // Load the form once; render() must not overwrite unsaved input
+        $category = Category::findOrFail($this->id);
+        $this->title = $category->title;
+        $this->description = $category->description;
     }
 
     public function render(): View
     {
-        $category = Category::findOrFail($this->id);
-        $this->title = $category->title;
-        $this->description = $category->description;
 
         return view('livewire.inventory.categories.categories-edit')->title(__('inventory.editCategory'));
     }

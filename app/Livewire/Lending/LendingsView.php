@@ -10,7 +10,7 @@ use App\Models\LendingItem;
 use App\Models\LendingMessage;
 use App\Models\LendingRequest;
 use App\Models\User;
-use Barryvdh\DomPDF\Facade\Pdf;
+use App\Pdf\LendingPdf;
 use Flux\Flux;
 use Illuminate\Contracts\View\View;
 use Illuminate\Support\Collection;
@@ -79,6 +79,29 @@ class LendingsView extends Component
         return LendingRequest::findOrFail($this->id);
     }
 
+    /**
+     * The items of this lending request with their place.
+     *
+     * @return Collection<int, \stdClass>
+     */
+    private function lendingItems(): Collection
+    {
+        return DB::table('lending_items')
+            ->where('lending', $this->id)
+            ->join('items', 'items.id', '=', 'lending_items.item')
+            ->join('places', 'places.id', '=', 'items.place')
+            ->select(
+                'items.id',
+                'items.title',
+                'items.image',
+                'items.number as max_number',
+                'places.id as place_id',
+                'places.title as place_title',
+                'lending_items.number',
+            )
+            ->get();
+    }
+
     public function getMessages(): void
     {
         $allMessages = LendingMessage::where('lending', $this->id)->orderBy('date')->get();
@@ -125,20 +148,7 @@ class LendingsView extends Component
         $lending->reject_reason = strip_tags($lending->reject_reason ?? '', '<p><br><ul><ol><li><a><strong><em><u><s><sup><sub>');
         $this->lending = $lending;
 
-        $this->items = DB::table('lending_items')
-            ->where('lending', $this->id)
-            ->join('items', 'items.id', '=', 'lending_items.item')
-            ->join('places', 'places.id', '=', 'items.place')
-            ->select(
-                'items.id',
-                'items.title',
-                'items.image',
-                'items.number as max_number',
-                'places.id as place_id',
-                'places.title as place_title',
-                'lending_items.number',
-            )
-            ->get();
+        $this->items = $this->lendingItems();
 
         $pictures = [];
         foreach ($this->items as $item) {
@@ -402,16 +412,18 @@ class LendingsView extends Component
 
     public function generatePdf(): StreamedResponse
     {
-        $this->authorize('exportPdf', $this->lendingRequest());
+        $lending = $this->lendingRequest();
+        $this->authorize('exportPdf', $lending);
 
-        $pdf = Pdf::loadView('pdfs.lending', [
-            'lending' => $this->lending,
-            'items' => $this->items,
-        ]);
+        $pdf = new LendingPdf()->render(
+            $lending,
+            $this->lendingItems(),
+            LendingMessage::where('lending', $this->id)->orderBy('date')->get(),
+        );
 
         return response()->streamDownload(function () use ($pdf): void {
-            echo $pdf->stream();
-        }, strtolower(__('lending.lending')).'_'.$this->id.'_'.date('Ymd').date('His').'.pdf');
+            echo $pdf;
+        }, strtolower(__('lending.lending')).'_'.$this->id.'_'.date('Ymd').date('His').'.pdf', ['Content-Type' => 'application/pdf']);
     }
 
     public function delete(): void

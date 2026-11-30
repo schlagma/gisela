@@ -6,7 +6,7 @@ use App\Models\InventoryAttachment;
 use App\Models\InventoryImage;
 use App\Models\Item;
 use App\Models\ItemEditHistory;
-use Barryvdh\DomPDF\Facade\Pdf;
+use App\Pdf\ItemPdf;
 use Flux\Flux;
 use Illuminate\Contracts\View\View;
 use Illuminate\Support\Facades\Gate;
@@ -163,14 +163,11 @@ class ItemsView extends Component
         $item = $this->loadItem();
         $parentItem = $this->loadParentItem($item->parent_item);
 
-        $pdf = Pdf::loadView('pdfs.item', [
-            'item' => $item,
-            'parentItem' => $parentItem,
-        ]);
+        $pdf = new ItemPdf()->render($item, $parentItem);
 
         return response()->streamDownload(function () use ($pdf): void {
-            echo $pdf->stream();
-        }, strtolower(__('inventory.item')).'_'.$this->id.'_'.date('Ymd').date('His').'.pdf');
+            echo $pdf;
+        }, strtolower(__('inventory.item')).'_'.$this->id.'_'.date('Ymd').date('His').'.pdf', ['Content-Type' => 'application/pdf']);
     }
 
     public function downloadAttachment(string $filename): StreamedResponse

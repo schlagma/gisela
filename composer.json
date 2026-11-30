@@ -23,7 +23,6 @@
         "ext-session": "*",
         "ext-tokenizer": "*",
         "ext-zlib": "*",
-        "barryvdh/laravel-dompdf": "^3.1",
         "diglactic/laravel-breadcrumbs": "^10.1",
         "ginocampra/laravel-leaflet": "^1.0",
         "laravel/framework": "^13.0",
@@ -32,7 +31,8 @@
         "livewire/flux-pro": "^2.14",
         "livewire/livewire": "^4.0",
         "livewire/volt": "^1.7",
-        "socialiteproviders/openidconnect": "^1.0"
+        "socialiteproviders/openidconnect": "^1.0",
+        "tecnickcom/tc-lib-pdf": "^8.88"
     },
     "require-dev": {
         "ext-pdo_sqlite": "*",

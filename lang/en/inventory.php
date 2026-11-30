@@ -39,7 +39,7 @@ return [
     'changePlace' => 'Change Place',
     'changeGroup' => 'Change Group',
     'dateOfAccounting' => 'Accounting',
-    'dateOfReceipt' => 'Receipt',
+    'dateOfReceipt' => 'Date of receipt',
     'dateOfRetirement' => 'Retirement',
     'editItem' => 'Edit Items',
     'editCategory' => 'Edit Category',

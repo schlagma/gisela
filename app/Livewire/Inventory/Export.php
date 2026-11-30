@@ -5,7 +5,7 @@ namespace App\Livewire\Inventory;
 use App\Models\Category;
 use App\Models\Group;
 use App\Models\Place;
-use Barryvdh\DomPDF\Facade\Pdf;
+use App\Pdf\InventoryExportPdf;
 use Illuminate\Contracts\View\View;
 use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Facades\DB;
@@ -381,77 +381,46 @@ class Export extends Component
         }
 
         if ($type === 'pdf') {
-            $categories = Category::select('id', 'title')->orderBy('title')->get();
-            $groups = Group::select('id', 'title')->orderBy('title')->get();
-            $places = Place::select('id', 'title')->orderBy('title')->get();
-            $current_category = [];
-            if ($this->columnCategoryActive) {
-                foreach ($this->category as $id) {
-                    foreach ($categories as $category) {
-                        if ($category->id == $id) {
-                            $current_category[] = $category->title;
-                        }
-                    }
+            // The line under the title names the values each active filter
+            // was set to, in the order group, category, place
+            $filters = [];
+            foreach ([
+                [$this->groupActive, $this->group, Group::class],
+                [$this->categoryActive, $this->category, Category::class],
+                [$this->placeActive, $this->place, Place::class],
+            ] as [$active, $ids, $model]) {
+                if ($active && $ids !== []) {
+                    $filters[] = $model::whereIn('id', $ids)->orderBy('title')->pluck('title')->implode(', ');
                 }
             }
-            $current_category_string = implode(', ', $current_category);
-            $current_group = [];
-            if ($this->columnGroupActive) {
-                foreach ($this->group as $id) {
-                    foreach ($groups as $group) {
-                        if ($group->id == $id) {
-                            $current_group[] = $group->title;
-                        }
-                    }
-                }
-            }
-            $current_group_string = implode(', ', $current_group);
-            $current_place = [];
-            if ($this->columnPlaceActive) {
-                foreach ($this->place as $id) {
-                    foreach ($places as $place) {
-                        if ($place->id == $id) {
-                            $current_place[] = $place->title;
-                        }
-                    }
-                }
-            }
-            $current_place_string = implode(', ', $current_place);
-            $pdf = Pdf::loadView('pdfs.export', [
-                'columnInventoryNumberActive' => $this->columnInventoryNumberActive,
-                'columnTitleActive' => $this->columnTitleActive,
-                'columnDescriptionActive' => $this->columnDescriptionActive,
-                'columnConditionActive' => $this->columnConditionActive,
-                'columnNumberActive' => $this->columnNumberActive,
-                'columnPartOfActive' => $this->columnPartOfActive,
-                'columnGroupActive' => $this->columnGroupActive,
-                'columnCategoryActive' => $this->columnCategoryActive,
-                'columnPlaceActive' => $this->columnPlaceActive,
-                'columnDateOfReceiptActive' => $this->columnDateOfReceiptActive,
-                'columnDateOfRetirementActive' => $this->columnDateOfRetirementActive,
-                'columnAcquisitionCostActive' => $this->columnAcquisitionCostActive,
-                'columnProjectActive' => $this->columnProjectActive,
-                'columnReceiptActive' => $this->columnReceiptActive,
-                'columnSupplierActive' => $this->columnSupplierActive,
-                'columnDateOfAccountingActive' => $this->columnDateOfAccountingActive,
-                'columnGuaranteeUntilActive' => $this->columnGuaranteeUntilActive,
-                'columnNextTechnicalInspectionActive' => $this->columnNextTechnicalInspectionActive,
-                'columnBorrowableActive' => $this->columnBorrowableActive,
-                'groupActive' => $this->groupActive,
-                'group' => $this->group,
-                'categoryActive' => $this->categoryActive,
-                'category' => $this->category,
-                'placeActive' => $this->placeActive,
-                'place' => $this->place,
-                'items' => $items,
-                'current_category' => $current_category_string,
-                'current_group' => $current_group_string,
-                'current_place' => $current_place_string,
-            ])->setPaper('a4', 'landscape');
+
+            $columns = array_keys(array_filter([
+                'id' => $this->columnInventoryNumberActive,
+                'title' => $this->columnTitleActive,
+                'description' => $this->columnDescriptionActive,
+                'condition' => $this->columnConditionActive,
+                'category' => $this->columnCategoryActive,
+                'place' => $this->columnPlaceActive,
+                'group' => $this->columnGroupActive,
+                'number' => $this->columnNumberActive,
+                'date_of_receipt' => $this->columnDateOfReceiptActive,
+                'date_of_retirement' => $this->columnDateOfRetirementActive,
+                'date_of_accounting' => $this->columnDateOfAccountingActive,
+                'acquisition_cost' => $this->columnAcquisitionCostActive,
+                'project' => $this->columnProjectActive,
+                'receipt' => $this->columnReceiptActive,
+                'supplier' => $this->columnSupplierActive,
+                'guarantee_until' => $this->columnGuaranteeUntilActive,
+                'next_technical_inspection' => $this->columnNextTechnicalInspectionActive,
+                'borrowable' => $this->columnBorrowableActive,
+                'parent_item' => $this->columnPartOfActive,
+            ]));
+
+            $pdf = new InventoryExportPdf()->render($items, $columns, $filters);
 
             return response()->streamDownload(function () use ($pdf): void {
-                echo $pdf->stream();
-            }, strtolower(__('inventory.inventory')).'_'.date('Ymd').date('His').'.pdf');
+                echo $pdf;
+            }, strtolower(__('inventory.inventory')).'_'.date('Ymd').date('His').'.pdf', ['Content-Type' => 'application/pdf']);
         }
 
         return null;

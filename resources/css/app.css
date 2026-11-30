@@ -3,6 +3,7 @@
 @import 'cropperjs/dist/cropper.min.css';
 @import 'maplibre-gl/dist/maplibre-gl.css';
 @import '@maplibre/maplibre-gl-geocoder/dist/maplibre-gl-geocoder.css';
+@import './theme.css';
 
 @source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
 @source '../../vendor/masmerise/livewire-toaster/resources/views/*.blade.php';

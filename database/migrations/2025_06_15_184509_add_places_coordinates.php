@@ -11,7 +11,7 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::table('places', function (Blueprint $table) {
+        Schema::table('places', function (Blueprint $table): void {
             $table->decimal('latitude', total: 9, places: 6)->nullable();
             $table->decimal('longitude', total: 9, places: 6)->nullable();
         });
@@ -22,7 +22,7 @@ return new class extends Migration
      */
     public function down(): void
     {
-        Schema::table('places', function($table) {
+        Schema::table('places', function ($table): void {
             $table->dropColumn('latitude');
             $table->dropColumn('longitude');
         });

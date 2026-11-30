@@ -3,7 +3,7 @@
         <div class="pb-12">
             <flux:heading size="xl">{{ $place->title }}</flux:heading>
 
-            @canany(['admin', 'hv'], Auth::user())
+            @canany(['places.update', 'places.delete'])
                 <div class="mt-6 flex gap-2">
                     <flux:button icon="pencil" wire:navigate href="{{ route('places-edit', ['id' => $place->id]) }}">
                         {{ __('common.edit') }}

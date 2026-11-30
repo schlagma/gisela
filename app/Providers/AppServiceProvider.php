@@ -2,9 +2,7 @@
 
 namespace App\Providers;
 
-use App\Models\GroupRoles;
 use App\Models\User;
-use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\ServiceProvider;
 
@@ -23,71 +21,12 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
-        Event::listen(function (\SocialiteProviders\Manager\SocialiteWasCalled $event) {
-            $event->extendSocialite('keycloak', \SocialiteProviders\Keycloak\Provider::class);
-        });
-
-        Gate::define('admin', function (User $user) {
-            if (in_array(env('GROUP_ADMIN', 'admin'), json_decode($user->groups))) {
-                return true;
+        // Register a gate for every action in config/permissions.php, e.g. "items.create"
+        foreach (config('permissions') as $subject => $actions) {
+            foreach (array_keys($actions) as $action) {
+                $permission = $subject.'.'.$action;
+                Gate::define($permission, fn (User $user): bool => $user->hasPermission($permission));
             }
-            return false;
-        });
-
-        Gate::define('ab', function (User $user) {
-            $groups = GroupRoles::select('role')->get();
-            $roles = [];
-            foreach ($groups as $group) {
-                array_push($roles, $group->role);
-            }
-
-            if (
-                in_array(env('GROUP_ADMIN', 'admin'), json_decode($user->groups)) ||
-                in_array(env('GROUP_AB', 'ab'), json_decode($user->groups)) ||
-                count(array_intersect($roles, json_decode($user->groups))) > 0
-            ) {
-                return true;
-            }
-            return false;
-        });
-
-        Gate::define('hv', function (User $user) {
-            if (
-                in_array(env('GROUP_ADMIN', 'admin'), json_decode($user->groups)) ||
-                in_array(env('GROUP_HV', 'hv'), json_decode($user->groups))
-            ) {
-                return true;
-            }
-            return false;
-        });
-
-        Gate::define('kv', function (User $user) {
-            if (
-                in_array(env('GROUP_ADMIN', 'admin'), json_decode($user->groups)) ||
-                in_array(env('GROUP_KV', 'kv'), json_decode($user->groups))
-            ) {
-                return true;
-            }
-            return false;
-        });
-
-        Gate::define('editor', function (User $user) {
-            $groups = GroupRoles::select('role')->get();
-            $roles = [];
-            foreach ($groups as $group) {
-                array_push($roles, $group->role);
-            }
-
-            if (
-                in_array(env('GROUP_ADMIN', 'admin'), json_decode($user->groups)) ||
-                in_array(env('GROUP_AB', 'ab'), json_decode($user->groups)) ||
-                in_array(env('GROUP_HV', 'hv'), json_decode($user->groups)) ||
-                in_array(env('GROUP_KV', 'kv'), json_decode($user->groups)) ||
-                count(array_intersect($roles, json_decode($user->groups))) > 0
-            ) {
-                return true;
-            }
-            return false;
-        });
+        }
     }
 }

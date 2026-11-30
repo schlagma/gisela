@@ -3,7 +3,7 @@
         <div class="pb-12">
             <flux:heading size="xl">{{ $group->title }}</flux:heading>
 
-            @canany(['admin', 'hv'], Auth::user())
+            @canany(['groups.update', 'groups.delete'])
                 <div class="mt-6 flex gap-2">
                     <flux:button icon="pencil" wire:navigate href="{{ route('groups-edit', ['id' => $group->id]) }}">
                         {{ __('common.edit') }}
@@ -30,7 +30,7 @@
                             </div>
                         </div>
                     @endif
-                    @can('editor', Auth::user())
+                    @can('groups.view-roles')
                         <div class="grid sm:grid-cols-[12rem_1fr] border-t border-black/10 dark:border-white/10">
                             <div class="py-3 px-3 first:ps-0 last:pe-0 text-zinc-800 dark:text-zinc-300 font-bold">{{ __('inventory.roles') }}</div>
                             <div class="sm:pt-3 pb-3 sm:pl-3 pr-3 first:ps-0 last:pe-0 text-zinc-800 dark:text-zinc-300">

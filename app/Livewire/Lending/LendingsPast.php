@@ -4,50 +4,68 @@ namespace App\Livewire\Lending;
 
 use App\Models\Group;
 use App\Models\LendingRequest;
-use Illuminate\Database\Query\Builder;
+use App\Models\User;
+use Illuminate\Contracts\View\View;
+use Illuminate\Database\Eloquent\Builder;
 use Livewire\Component;
 
 class LendingsPast extends Component
 {
+    /** @var string|null */
     public $title;
+
+    /** @var string|null */
     public $name;
+
+    /** @var string|null */
     public $organization;
+
+    /** @var array<int, string> */
     public $group = [];
+
+    /** @var array<int, string> */
     public $status = [];
 
-    public function render()
+    /**
+     * Return the authenticated user; all routes of this component require authentication.
+     */
+    private function currentUser(): User
     {
-        $userGroups = json_decode(auth()->user()->groups);
-        
+        return auth()->user() ?? abort(401);
+    }
+
+    public function render(): View
+    {
+        $this->authorize('lendings.view-managed');
+
         $lendingsQuery = LendingRequest::select(
-                'lending_requests.id',
-                'groups.title as group_name',
-                'name',
-                'organization',
-                'project_name',
-                'project_begin',
-                'project_end',
-                'status'
-            )
+            'lending_requests.id',
+            'groups.title as group_name',
+            'name',
+            'organization',
+            'project_name',
+            'project_begin',
+            'project_end',
+            'status'
+        )
             ->join('groups', 'groups.id', '=', 'lending_requests.group_id')
-            ->join('group_roles', 'group_roles.group', '=', 'groups.id')
-            ->whereIn('group_roles.role', $userGroups)
+            ->managedBy($this->currentUser())
             ->orderBy('project_begin');
 
         if ($this->title != '') {
-            $lendingsQuery->where('lending_requests.project_name', 'like', '%' . $this->title . '%');
+            $lendingsQuery->whereLike('lending_requests.project_name', '%'.$this->title.'%');
         }
 
         if ($this->name != '') {
-            $lendingsQuery->where('lending_requests.name', 'like', '%' . $this->name . '%');
+            $lendingsQuery->whereLike('lending_requests.name', '%'.$this->name.'%');
         }
 
         if ($this->organization != '') {
-            $lendingsQuery->where('lending_requests.organization', 'like', '%' . $this->organization . '%');
+            $lendingsQuery->whereLike('lending_requests.organization', '%'.$this->organization.'%');
         }
 
         if (count($this->group) > 0) {
-            $lendingsQuery->where(function (Builder $groupQuery) {
+            $lendingsQuery->where(/** @param Builder<LendingRequest> $groupQuery */ function (Builder $groupQuery): void {
                 foreach ($this->group as $key => $group) {
                     if ($key === 0) {
                         $groupQuery->where('group_id', $group);
@@ -59,7 +77,7 @@ class LendingsPast extends Component
         }
 
         if (count($this->status) > 0) {
-            $lendingsQuery->where(function (Builder $statusQuery) {
+            $lendingsQuery->where(/** @param Builder<LendingRequest> $statusQuery */ function (Builder $statusQuery): void {
                 foreach ($this->status as $key => $item) {
                     if ($key === 0) {
                         $statusQuery->where('status', $item);
@@ -69,10 +87,10 @@ class LendingsPast extends Component
                 }
             });
         } else {
-            $lendingsQuery->where('status', '5')->orWhere('status', '6')->orWhere('status', '7');
+            $lendingsQuery->whereIn('status', ['5', '6', '7']);
         }
 
-        $lendings = $lendingsQuery->distinct()->paginate(12);
+        $lendings = $lendingsQuery->paginate(12);
 
         $groups = Group::select('id', 'title')->orderBy('title')->get();
 

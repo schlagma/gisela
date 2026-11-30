@@ -11,7 +11,7 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::table('lending_requests', function (Blueprint $table) {
+        Schema::table('lending_requests', function (Blueprint $table): void {
             $table->string('ab_username')->nullable();
             $table->string('hv_username')->nullable();
             $table->string('deposit_paid_username')->nullable();
@@ -25,7 +25,7 @@ return new class extends Migration
      */
     public function down(): void
     {
-        Schema::table('lending_requests', function($table) {
+        Schema::table('lending_requests', function ($table): void {
             $table->dropColumn('ab_username');
             $table->dropColumn('hv_username');
             $table->dropColumn('deposit_paid_username');

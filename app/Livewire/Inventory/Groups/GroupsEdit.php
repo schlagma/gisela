@@ -5,40 +5,54 @@ namespace App\Livewire\Inventory\Groups;
 use App\Models\Group;
 use App\Models\GroupRoles;
 use Flux\Flux;
+use Illuminate\Contracts\View\View;
+use Illuminate\Database\Eloquent\Collection;
 use Livewire\Attributes\Locked;
 use Livewire\Component;
 
 class GroupsEdit extends Component
 {
     #[Locked]
-    public $id;
+    public int $id;
 
+    /** @var string|null */
     public $title;
+
+    /** @var string|null */
     public $description;
+
+    /** @var string|null */
     public $email;
+
+    /** @var Collection<int, GroupRoles>|null */
     public $roles;
 
-    public string $newRole = "";
+    public string $newRole = '';
 
-    public function mount($id)
+    public function mount(int $id): void
     {
+        $this->authorize('groups.update');
+
         $this->id = $id;
-    }
 
-    public function render()
-    {
-        $group = Group::where('id', $this->id)->first();
+        // Load the form once; render() must not overwrite unsaved input
+        $group = Group::findOrFail($this->id);
         $this->title = $group->title;
         $this->description = $group->description;
         $this->email = $group->email;
+    }
 
+    public function render(): View
+    {
         $this->roles = GroupRoles::select('id', 'role')->where('group', $this->id)->get();
 
         return view('livewire.inventory.groups.groups-edit')->title(__('inventory.editGroup'));
     }
 
-    public function save()
+    public function save(): void
     {
+        $this->authorize('groups.update');
+
         Group::where('id', $this->id)->update([
             'title' => $this->title,
             'description' => $this->description,
@@ -48,8 +62,10 @@ class GroupsEdit extends Component
         Flux::toast(variant: 'success', text: trans('inventory.groupUpdated'));
     }
 
-    public function addRole()
+    public function addRole(): void
     {
+        $this->authorize('groups.update');
+
         GroupRoles::create([
             'group' => $this->id,
             'role' => trim($this->newRole),
@@ -58,8 +74,10 @@ class GroupsEdit extends Component
         Flux::toast(variant: 'success', text: trans('inventory.roleAdded'));
     }
 
-    public function removeRole($id)
+    public function removeRole(int $id): void
     {
+        $this->authorize('groups.update');
+
         GroupRoles::where('id', $id)->delete();
 
         Flux::toast(variant: 'success', text: trans('inventory.roleRemoved'));

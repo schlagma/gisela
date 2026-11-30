@@ -3,28 +3,29 @@
 namespace App\Livewire\Lending;
 
 use App\Models\LendingRequest;
+use Illuminate\Contracts\View\View;
 use Livewire\Component;
 
 class LendingsMyPast extends Component
 {
-    public function render()
+    public function render(): View
     {
         $lendingsPast = LendingRequest::select(
-                'lending_requests.id',
-                'groups.title as group_name',
-                'name',
-                'organization',
-                'project_name',
-                'project_begin',
-                'project_end',
-                'ab_ok_date',
-                'hv_ok_date',
-                'deposit',
-                'deposit_paid_date',
-                'status'
-            )
+            'lending_requests.id',
+            'groups.title as group_name',
+            'name',
+            'organization',
+            'project_name',
+            'project_begin',
+            'project_end',
+            'ab_ok_date',
+            'hv_ok_date',
+            'deposit',
+            'deposit_paid_date',
+            'status'
+        )
             ->join('groups', 'groups.id', '=', 'lending_requests.group_id')
-            ->where('username', auth()->user()->username)
+            ->where('user_id', auth()->id())
             ->whereIn('status', ['5', '6', '7'])
             ->orderBy('project_begin', 'asc')
             ->paginate(12);

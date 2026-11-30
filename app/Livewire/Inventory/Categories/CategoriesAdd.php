@@ -4,21 +4,29 @@ namespace App\Livewire\Inventory\Categories;
 
 use App\Models\Category;
 use Flux\Flux;
+use Illuminate\Contracts\View\View;
 use Livewire\Component;
 
 class CategoriesAdd extends Component
 {
+    /** @var string|null */
     public $title;
+
+    /** @var string|null */
     public $description;
 
-    public function render()
+    public function render(): View
     {
+        $this->authorize('categories.create');
+
         return view('livewire.inventory.categories.categories-add')->title(__('inventory.addCategory'));
     }
 
-    public function save()
+    public function save(): void
     {
-        $item = Category::create([
+        $this->authorize('categories.create');
+
+        Category::create([
             'title' => $this->title,
             'description' => $this->description,
         ]);

@@ -1,4 +1,5 @@
 <?php
+
 return [
     'about' => 'Über',
     'add' => 'Hinzufügen',

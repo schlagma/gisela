@@ -2,105 +2,105 @@
 
 namespace App\Livewire\Lending;
 
-use App\Models\GroupRoles;
 use App\Models\InventoryImage;
 use App\Models\Item;
 use App\Models\LendingEditHistory;
 use App\Models\LendingItem;
 use App\Models\LendingRequest;
+use App\Models\User;
+use Illuminate\Contracts\View\View;
+use Illuminate\Support\Arr;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Facades\Validator;
+use Livewire\Attributes\Locked;
 use Livewire\Component;
 
 class LendingsEditItems extends Component
 {
     #[Locked]
-    public $id;
+    public int $id;
 
+    /** @var Collection<int, \stdClass>|null */
     public $items;
 
+    /** @var array<int, string>|null */
     public $selectedItems;
 
-    public function mount($id)
+    /**
+     * Load the lending request from the database, so authorization never relies on client state.
+     */
+    private function lendingRequest(): LendingRequest
     {
-        $this->id = $id;
+        return LendingRequest::findOrFail($this->id);
     }
 
-    public function render()
+    /**
+     * Return the authenticated user; all routes of this component require authentication.
+     */
+    private function currentUser(): User
     {
-        // Get the group ID from the lending request
-        $groupUsernameStatus = LendingRequest::select('group_id', 'username', 'status')->where('id', $this->id)->first();
-        
-        // Send Not Found error if lending does not exist
-        if (is_null($groupUsernameStatus)) {
-            abort(404);
+        return auth()->user() ?? abort(401);
+    }
+
+    public function mount(int $id): void
+    {
+        $this->id = $id;
+
+        $this->authorize('updateItems', $this->lendingRequest());
+        $this->loadItems();
+    }
+
+    /**
+     * Load the items of the lending request. Numbers the user entered but did
+     * not save yet are kept for items that are still part of the lending.
+     */
+    private function loadItems(): void
+    {
+        $unsavedNumbers = collect($this->items ?? [])->pluck('number', 'id');
+
+        $items = DB::table('lending_items')
+            ->where('lending', $this->id)
+            ->join('items', 'items.id', '=', 'lending_items.item')
+            ->join('places', 'places.id', '=', 'items.place')
+            ->select(
+                'items.id',
+                'items.title',
+                'items.image',
+                'items.number as max_number',
+                'places.id as place_id',
+                'places.title as place_title',
+                'lending_items.number',
+            )
+            ->get();
+
+        foreach ($items as $item) {
+            $item->number = $unsavedNumbers[$item->id] ?? $item->number;
         }
 
-        // Send Forbidden error if lending is not new, in process or ready
-        if ($groupUsernameStatus->status > 3) {
-            abort(403);
-        }
+        $this->items = $items;
+    }
 
-        // Extract the group ID
-        $groupId = $groupUsernameStatus->group_id;
+    public function render(): View
+    {
+        $lending = $this->lendingRequest();
+        $this->authorize('updateItems', $lending);
+        $groupId = $lending->group_id;
 
-        // Get the group roles for the current user
-        $idpGroups = GroupRoles::select('role')->where('group', $groupId)->get();
-        $idpGroupRoles = [];
-        foreach ($idpGroups as $group) {
-            $idpGroupRoles[] = $group->role;
-        }
-
-        // Check if the user belongs to one of the roles that allow access for lending officers
-        $intersection = array_intersect($idpGroupRoles, json_decode(auth()->user()->groups));
-
-        // Check if the user is an admin or belongs to specific groups that allow access
-        // Return Forbidden error if not
-        if (
-            in_array(config('app.groups.admin'), json_decode(auth()->user()->groups)) ||
-            in_array(config('app.groups.hv'), json_decode(auth()->user()->groups)) ||
-            in_array(config('app.groups.kv'), json_decode(auth()->user()->groups)) ||
-            count($intersection) > 0
-        ) {
-            $this->lending = LendingRequest::where('id', $this->id)->first();
-            $this->items = DB::table('lending_items')
-                ->where('lending', $this->id)
-                ->join('items', 'items.id', '=', 'lending_items.item')
-                ->join('places', 'places.id', '=', 'items.place')
-                ->select(
-                    'items.id',
-                    'items.title',
-                    'items.image',
-                    'items.number as max_number',
-                    'places.id as place_id',
-                    'places.title as place_title',
-                    'lending_items.number',
-                )
-                ->get();
-
-            $pictures = [];
-            foreach ($this->items as $item) {
-                $filename = InventoryImage::select('filename')->where('item_id', $item->id)->first();
-                if ($filename) {
-                    $pictureUrl = Storage::temporaryUrl('item-images/' . $filename->filename . '_200.avif', now()->addMinutes(3005));
-                    $pictures[] = $pictureUrl;
-                } else {
-                    $pictures[] = null;
-                }
+        $pictures = [];
+        foreach ($this->items ?? [] as $item) {
+            $filename = InventoryImage::select('filename')->where('item_id', $item->id)->first();
+            if ($filename) {
+                $pictureUrl = Storage::temporaryUrl('item-images/'.$filename->filename.'_200.avif', now()->addMinutes(3005));
+                $pictures[] = $pictureUrl;
+            } else {
+                $pictures[] = null;
             }
-
-            $this->rejectReason = $this->lending->reject_reason;
-            $this->deposit = $this->lending->deposit;
-            if ($this->lending->edit_history) {
-                $historyArray = json_decode($lending->edit_history, true);
-                $this->lastEdited = end($historyArray);
-            }
-        } else {
-            abort(403);
         }
 
         $itemIDs = [];
-        foreach ($this->items as $item) {
+        foreach ($this->items ?? [] as $item) {
             $itemIDs[] = $item->id;
         }
 
@@ -117,9 +117,22 @@ class LendingsEditItems extends Component
         ])->title(__('lending.editItems'));
     }
 
-    public function save()
+    public function save(): void
     {
-        foreach ($this->items as $item) {
+        $lending = $this->lendingRequest();
+        $this->authorize('updateItems', $lending);
+
+        // The numbers come from the browser: validate them against the stock of each item
+        $stock = Item::whereIn('id', LendingItem::where('lending', $this->id)->select('item'))->pluck('number', 'id');
+        $data = [];
+        $rules = [];
+        foreach ($this->items ?? [] as $index => $item) {
+            $data["items.{$index}.number"] = $item->number;
+            $rules["items.{$index}.number"] = ['required', 'integer', 'min:1', 'max:'.($stock[$item->id] ?? 0)];
+        }
+        Validator::make(Arr::undot($data), $rules)->validate();
+
+        foreach ($this->items ?? [] as $item) {
             LendingItem::where('lending', $this->id)
                 ->where('item', $item->id)
                 ->update([
@@ -129,40 +142,53 @@ class LendingsEditItems extends Component
 
         LendingEditHistory::create([
             'lending' => $this->id,
-            'name' => auth()->user()->name,
-            'username' => auth()->user()->username,
+            'name' => $this->currentUser()->name,
+            'user_id' => auth()->id(),
             'action' => 'update',
             'date' => now(),
         ]);
     }
 
-    public function addItems()
+    public function addItems(): void
     {
-        foreach ($this->selectedItems as $item) {
-            LendingItem::updateOrCreate([
-                'lending' => $this->id,
-                'item' => $item,
-                'number' => 1,
-            ]);
+        $lending = $this->lendingRequest();
+        $this->authorize('updateItems', $lending);
+
+        $itemIds = Item::whereIn('id', (array) $this->selectedItems)
+            ->where('group', $lending->group_id)
+            ->where('borrowable', true)
+            ->pluck('id');
+
+        foreach ($itemIds as $item) {
+            LendingItem::firstOrCreate(
+                ['lending' => $this->id, 'item' => $item],
+                ['number' => 1],
+            );
         }
 
+        $this->loadItems();
+
         LendingEditHistory::create([
             'lending' => $this->id,
-            'name' => auth()->user()->name,
-            'username' => auth()->user()->username,
+            'name' => $this->currentUser()->name,
+            'user_id' => auth()->id(),
             'action' => 'update',
             'date' => now(),
         ]);
     }
 
-    public function removeItem($id)
+    public function removeItem(int|string $id): void
     {
+        $this->authorize('updateItems', $this->lendingRequest());
+
         LendingItem::where('lending', $this->id)->where('item', $id)->delete();
+
+        $this->loadItems();
 
         LendingEditHistory::create([
             'lending' => $this->id,
-            'name' => auth()->user()->name,
-            'username' => auth()->user()->username,
+            'name' => $this->currentUser()->name,
+            'user_id' => auth()->id(),
             'action' => 'update',
             'date' => now(),
         ]);

@@ -4,11 +4,11 @@
             <flux:heading size="xl">{{ __('inventory.categoriesTitle') }}</flux:heading>
         </div>
         <div class="mt-4 sm:ml-16 sm:mt-0 sm:flex-none">
-            @canany(['admin', 'hv'], Auth::user())
+            @can('categories.create')
             <flux:button variant="primary" icon="plus" wire:navigate href="{{ route('categories-add') }}">
                 {{ __('inventory.addCategory') }}
             </flux:button>
-            @endcanany
+            @endcan
         </div>
     </div>
 
@@ -46,7 +46,7 @@
                             <flux:table.cell>{{ $category->title }}</flux:table.cell>
                             <flux:table.cell>{{ $category->description }}</flux:table.cell>
                             <flux:table.cell class="flex justify-end gap-2">
-                                @can('editor', Auth::user())
+                                @canany(['categories.update', 'categories.delete'])
                                     <flux:dropdown>
                                         <flux:button size="sm" icon="ellipsis-vertical" title="{{ __('common.options')" />
                                         <flux:menu>
@@ -68,7 +68,7 @@
                                             </flux:menu.item>
                                         </flux:menu>
                                     </flux:dropdown>
-                                @endcan
+                                @endcanany
                             </flux:table.cell>
                         </flux:table.row>
                     @endforeach

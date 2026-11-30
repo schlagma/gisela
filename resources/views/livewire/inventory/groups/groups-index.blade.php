@@ -4,7 +4,7 @@
             <flux:heading size="xl">{{ __('inventory.groupsTitle') }}</flux:heading>
         </div>
         <div class="flex flex-col xl:flex-row mt-4 md:mt-0 md:ml-auto gap-2">
-            @canany(['admin', 'hv'], Auth::user())
+            @can('groups.create')
                 <flux:button
                     variant="primary"
                     icon="plus"
@@ -13,7 +13,7 @@
                 >
                     {{ __('inventory.addGroup') }}
                 </flux:button>
-            @endcanany
+            @endcan
         </div>
     </div>
 
@@ -72,7 +72,7 @@
                                 >
                                     {{ __('common.view') }}
                                 </flux:button>
-                                @can('editor', Auth::user())
+                                @canany(['groups.update', 'groups.delete'])
                                     <flux:dropdown>
                                         <flux:button size="sm" icon="ellipsis-vertical" title="{{ __('common.options')" />
                                         <flux:menu>
@@ -95,7 +95,7 @@
                                             </flux:menu.item>
                                         </flux:menu>
                                     </flux:dropdown>
-                                @endcan
+                                @endcanany
                             </flux:table.cell>
                         </flux:table.row>
                     @endforeach

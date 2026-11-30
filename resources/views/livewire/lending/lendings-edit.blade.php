@@ -36,12 +36,12 @@
         </flux:field>
         
         <flux:field>
-            <flux:label for="username">{{ __('lending.username') }}</flux:label>
-            @can('admin', Auth::user())
-                <flux:input wire:model="username" />
-            @else
-                <flux:input wire:model="username" disabled />
-            @endcan
+            <flux:label for="userId">{{ __('lending.user') }}</flux:label>
+            <flux:select variant="listbox" searchable wire:model="userId" :disabled="Gate::denies('assignUser', $lending)">
+                @foreach ($users as $user)
+                    <flux:select.option value="{{ $user->id }}">{{ $user->name }} ({{ $user->username }})</flux:select.option>
+                @endforeach
+            </flux:select>
         </flux:field>
 
         <flux:field class="col-span-full">
@@ -56,7 +56,7 @@
 
         <flux:field>
             <flux:label>{{ __('lending.phoneNumber') }}</flux:label>
-            <flux:input wire:model="phone" placeholder="+49 1234 56789" />
+            <flux:input wire:model="phoneNumber" placeholder="+49 1234 56789" />
         </flux:field>
 
         <flux:field>

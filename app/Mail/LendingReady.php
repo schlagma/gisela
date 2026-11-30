@@ -3,28 +3,27 @@
 namespace App\Mail;
 
 use Illuminate\Bus\Queueable;
-use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Mail\Mailable;
-use Illuminate\Mail\Mailables\Address;
+use Illuminate\Mail\Mailables\Attachment;
 use Illuminate\Mail\Mailables\Content;
 use Illuminate\Mail\Mailables\Envelope;
 use Illuminate\Queue\SerializesModels;
-use Illuminate\Support\Facades\DB;
 
 class LendingReady extends Mailable
 {
     use Queueable, SerializesModels;
 
-    public $projectName;
-    public $link;
+    public string $projectName;
+
+    public string $link;
 
     /**
      * Create a new message instance.
      */
-    public function __construct(public $id, public $projectTitle)
+    public function __construct(public int|string $id, public string $projectTitle)
     {
         $this->projectName = $projectTitle;
-        $this->link = config('app.url') . '/lending/' . $id;
+        $this->link = config('app.url').'/lending/'.$id;
     }
 
     /**
@@ -51,7 +50,7 @@ class LendingReady extends Mailable
     /**
      * Get the attachments for the message.
      *
-     * @return array<int, \Illuminate\Mail\Mailables\Attachment>
+     * @return array<int, Attachment>
      */
     public function attachments(): array
     {

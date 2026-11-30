@@ -4,26 +4,33 @@ namespace App\Livewire\Inventory\Groups;
 
 use App\Models\Group;
 use Flux\Flux;
-use Livewire\Component;
+use Illuminate\Contracts\View\View;
 use Livewire\Attributes\Validate;
+use Livewire\Component;
 
 class GroupsAdd extends Component
 {
     #[Validate('required')]
     public string $title;
-    
+
+    /** @var string|null */
     public $description;
 
+    /** @var string|null */
     #[Validate('required|email')]
     public $email;
 
-    public function render()
+    public function render(): View
     {
+        $this->authorize('groups.create');
+
         return view('livewire.inventory.groups.groups-add')->title(__('inventory.addGroup'));
     }
 
-    public function save()
+    public function save(): void
     {
+        $this->authorize('groups.create');
+
         $this->validate();
 
         Group::create([
@@ -33,7 +40,7 @@ class GroupsAdd extends Component
         ]);
 
         Flux::toast(variant: 'success', text: trans('inventory.groupAdded', ['group' => $this->title]));
-        
-        $this->redirect('/inventory/groups', navigate: true); 
+
+        $this->redirect('/inventory/groups', navigate: true);
     }
 }

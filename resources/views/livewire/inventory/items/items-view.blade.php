@@ -12,10 +12,12 @@
             </flux:button>
         @endif
         <flux:button wire:click="exportPdf()" icon="file-text" class="cursor-pointer">PDF</flux:button>
-        @canany(['admin', 'hv'], Auth::user())
+        @can('update', $record)
             <flux:button icon="pencil" wire:navigate href="{{ route('items-edit', ['id' => $item->id]) }}">
                 {{ __('common.edit') }}
             </flux:button>
+        @endcan
+        @can('retire', $record)
             @if(!$item->date_of_retirement)
                 <flux:modal.trigger name="retire-item">
                     <flux:button icon="trash-2" class="cursor-pointer">
@@ -23,7 +25,7 @@
                     </flux:button>
                 </flux:modal.trigger>
             @endif
-        @endcanany
+        @endcan
         @if($item->borrowable && !$item->date_of_retirement)
             <flux:button
                 icon="calendar-range"
@@ -32,7 +34,7 @@
                 {{ __('inventory.confirmedLendings') }}
             </flux:button>
         @endif
-        @can('admin', Auth::user())
+        @can('viewHistory', $record)
             <flux:modal.trigger name="history">
                 <flux:button icon="history">{{ __('common.history') }}</flux:button>
             </flux:modal.trigger>
@@ -196,7 +198,7 @@
         </div>
     </div>
 
-    @can('admin', Auth::user())
+    @can('viewHistory', $record)
         <flux:modal name="history" class="md:w-96">
             <div class="space-y-8">
                 <flux:heading size="lg" class="modal-header">{{ __('common.history') }}</flux:heading>

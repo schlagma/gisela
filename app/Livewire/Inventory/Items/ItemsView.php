@@ -6,26 +6,26 @@ use App\Models\InventoryAttachment;
 use App\Models\InventoryImage;
 use App\Models\Item;
 use App\Models\ItemEditHistory;
-use App\Models\LendingRequest;
+use Barryvdh\DomPDF\Facade\Pdf;
 use Flux\Flux;
-use Illuminate\Support\Facades\Log;
+use Illuminate\Contracts\View\View;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Storage;
 use Livewire\Attributes\Locked;
 use Livewire\Component;
-use Barryvdh\DomPDF\Facade\Pdf;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class ItemsView extends Component
 {
     #[Locked]
-    public $id;
+    public int $id;
 
-    public function mount($id)
+    public function mount(int $id): void
     {
         $this->id = $id;
     }
 
-    private function loadItem()
+    private function loadItem(): Item
     {
         $item = Item::where('items.id', $this->id)
             ->join('categories', 'categories.id', '=', 'items.category')
@@ -58,27 +58,23 @@ class ItemsView extends Component
                 'items.borrowable',
                 'items.parent_item',
                 'items.image',
-            )->first();
+            )->firstOrFail();
 
-        $item->description = strip_tags($item->description, '<p><br><ul><ol><li><a><strong><em><u><s><sup><sub>');
-        $item->condition = strip_tags($item->condition, '<p><br><ul><ol><li><a><strong><em><u><s><sup><sub>');
+        $item->description = strip_tags($item->description ?? '', '<p><br><ul><ol><li><a><strong><em><u><s><sup><sub>');
+        $item->condition = strip_tags($item->condition ?? '', '<p><br><ul><ol><li><a><strong><em><u><s><sup><sub>');
 
         return $item;
     }
 
-    private function loadParentItem($id)
+    private function loadParentItem(?int $id): ?Item
     {
         return Item::select('title')->where('id', $id)->first();
     }
 
-    public function render()
+    public function render(): View
     {
         $item = $this->loadItem();
 
-        if (is_null($item)) {
-            abort(404);
-        }
-        
         $parentItem = $this->loadParentItem($item->parent_item);
 
         // Get the images associated with the item
@@ -86,7 +82,7 @@ class ItemsView extends Component
         $pictures = [];
         // Create a temporary URL for each image and add it to the pictures array
         foreach ($images as $image) {
-            $pictureUrl = Storage::temporaryUrl('item-images/' . $image->filename . '_600.avif', now()->addMinutes(3005));
+            $pictureUrl = Storage::temporaryUrl('item-images/'.$image->filename.'_600.avif', now()->addMinutes(3005));
             $pictures[] = [
                 'url' => $pictureUrl,
                 'filename' => $image->filename,
@@ -96,14 +92,18 @@ class ItemsView extends Component
         // Get the attachments associated with the item
         $attachments = InventoryAttachment::where('item_id', $this->id)->get();
 
-        // Get edit history if the user is an admin
+        // The item as stored, for authorization (the loaded item contains joined titles)
+        $record = Item::findOrFail($this->id);
+
+        // Get edit history if the user may view it
         $history = null;
-        if (Gate::check(['admin'])) {
+        if (Gate::allows('viewHistory', $record)) {
             $history = ItemEditHistory::where('item', $this->id)->get();
         }
 
         return view('livewire.inventory.items.items-view', [
             'item' => $item,
+            'record' => $record,
             'parentItem' => $parentItem,
             'pictures' => $pictures,
             'attachments' => $attachments,
@@ -111,19 +111,17 @@ class ItemsView extends Component
         ])->title($item->title);
     }
 
-    public function addToCart($id)
+    public function addToCart(int $id): void
     {
         $cart = session()->get('cart');
-        if (!$cart) {
-            $cart = [ ['id' => $id, 'number' => 1] ];
+        if (! $cart) {
+            $cart = [['id' => $id, 'number' => 1]];
             session()->put('cart', $cart);
             $this->dispatch('cart-updated');
             Flux::toast(variant: 'success', text: trans('inventory.itemAddedToCart'));
         } else {
-            $searchResult = array_filter($cart, function($subarray) use ($id) {
-                return isset($subarray['id']) && $subarray['id'] == $id;
-            });
-            if (empty($searchResult)) {
+            $searchResult = array_filter($cart, fn (array $subarray): bool => isset($subarray['id']) && $subarray['id'] == $id);
+            if ($searchResult === []) {
                 $newCartItem = ['id' => $id, 'number' => 1];
                 $cart[] = $newCartItem;
                 session()->put('cart', $cart);
@@ -135,10 +133,12 @@ class ItemsView extends Component
         }
     }
 
-    public function retireItem()
+    public function retireItem(): void
     {
+        $this->authorize('retire', Item::findOrFail($this->id));
+
         $item = Item::where('id', $this->id)->update([
-            'date_of_retirement' => date("Y-m-d"),
+            'date_of_retirement' => date('Y-m-d'),
         ]);
 
         if ($item) {
@@ -149,8 +149,8 @@ class ItemsView extends Component
 
         ItemEditHistory::create([
             'item' => $this->id,
-            'name' => auth()->user()->name,
-            'username' => auth()->user()->username,
+            'name' => auth()->user()?->name,
+            'user_id' => auth()->id(),
             'action' => 'retire',
             'date' => now(),
         ]);
@@ -158,7 +158,7 @@ class ItemsView extends Component
         $this->modal('retire-item')->close();
     }
 
-    public function exportPdf()
+    public function exportPdf(): StreamedResponse
     {
         $item = $this->loadItem();
         $parentItem = $this->loadParentItem($item->parent_item);
@@ -168,13 +168,16 @@ class ItemsView extends Component
             'parentItem' => $parentItem,
         ]);
 
-        return response()->streamDownload(function () use ($pdf) {
+        return response()->streamDownload(function () use ($pdf): void {
             echo $pdf->stream();
-        }, strtolower(__('inventory.item')) . '_' . $this->id . '_' . date("Ymd") . date("His") . '.pdf');
+        }, strtolower(__('inventory.item')).'_'.$this->id.'_'.date('Ymd').date('His').'.pdf');
     }
 
-    public function downloadAttachment($filename)
+    public function downloadAttachment(string $filename): StreamedResponse
     {
-        return Storage::download('attachments/' . $filename);
+        // Only attachments of this item, using the stored filename for the file
+        $attachment = InventoryAttachment::where('item_id', $this->id)->where('filename', $filename)->firstOrFail();
+
+        return Storage::download('attachments/'.$attachment->filename);
     }
 }

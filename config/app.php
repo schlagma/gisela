@@ -103,7 +103,7 @@ return [
 
     'previous_keys' => [
         ...array_filter(
-            explode(',', env('APP_PREVIOUS_KEYS', ''))
+            explode(',', (string) env('APP_PREVIOUS_KEYS', ''))
         ),
     ],
 
@@ -132,8 +132,8 @@ return [
     */
 
     'documentation_url' => env('DOCUMENTATION_URL', 'https://www.gisela-inventory.org/'),
-    'source_code_url' => env('SOURCE_CODE_URL', 'https://codeberg.org/schlagma/gisela'),
-    'contributors_url' => env('CONTRIBUTORS_URL', 'https://codeberg.org/schlagma/gisela/activity/contributors'),
+    'source_code_url' => env('SOURCE_CODE_URL', 'https://github.com/schlagma/gisela'),
+    'contributors_url' => env('CONTRIBUTORS_URL', 'https://github.com/schlagma/gisela/graphs/contributors'),
     'translate_url' => env('TRANSLATE_URL', 'https://translate.codeberg.org/projects/gisela/'),
     'lending_regulations_url' => env('LENDING_REGULATIONS_URL'),
     'project_base_url' => env('PROJECT_BASE_URL'),
@@ -154,6 +154,14 @@ return [
     'groups' => [
         'admin' => env('GROUP_ADMIN', 'admin'),
         'hv' => env('GROUP_HV', 'hv'),
+        'ab' => env('GROUP_AB', 'ab'),
         'kv' => env('GROUP_KV', 'kv'),
+    ],
+
+    /* Email addresses notified about lending requests */
+
+    'emails' => [
+        'hv' => env('EMAIL_HV'),
+        'kv' => env('EMAIL_KV'),
     ],
 ];

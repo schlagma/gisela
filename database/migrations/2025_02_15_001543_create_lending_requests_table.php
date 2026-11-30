@@ -11,7 +11,7 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::create('lending_requests', function (Blueprint $table) {
+        Schema::create('lending_requests', function (Blueprint $table): void {
             $table->id('id');
             $table->string('username');
             $table->string('name');

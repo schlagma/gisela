@@ -1,7 +1,9 @@
 <flux:navbar class="flex h-[4rem] shrink-0 items-center gap-x-4 border-b border-zinc-200 dark:border-zinc-700 bg-zinc-100 dark:bg-zinc-800 px-4 sm:gap-x-6 sm:px-6 lg:px-8 z-10 print:hidden">
     <flux:sidebar.toggle class="lg:hidden" icon="menu" />
     <div class="hidden md:inline">
-        {{ Breadcrumbs::render() }}
+        @if (Breadcrumbs::exists())
+            {{ Breadcrumbs::render() }}
+        @endif
     </div>
     <div class="flex items-center gap-x-4 ml-auto">
         @auth
@@ -15,17 +17,17 @@
                 @auth
                     <div class="px-2 py-1.5" role="none">
                         <p class="truncate text-zinc-800 dark:text-white font-semibold" role="none">{{ auth()->user()->name }}</p>
-                        @can('admin', Auth::user())
+                        @if (Auth::user()->hasRole('admin'))
                             <p class="text-sm text-zinc-500 dark:text-zinc-400" role="none">{{ __('roles.admin') }}</p>
-                        @elsecan('hv', Auth::user())
+                        @elseif (Auth::user()->hasRole('hv'))
                             <p class="text-sm text-zinc-500 dark:text-zinc-400" role="none">{{ __('roles.hv') }}</p>
-                        @elsecan('ab', Auth::user())
+                        @elseif (Auth::user()->hasRole('ab') || Auth::user()->hasRole('lending_officer'))
                             <p class="text-sm text-zinc-500 dark:text-zinc-400" role="none">{{ __('roles.ab') }}</p>
-                        @elsecan('kv', Auth::user())
+                        @elseif (Auth::user()->hasRole('kv'))
                             <p class="text-sm text-zinc-500 dark:text-zinc-400" role="none">{{ __('roles.kv') }}</p>
                         @else
                             <p class="text-sm text-zinc-500 dark:text-zinc-400" role="none">{{ __('roles.user') }}</p>
-                        @endcan
+                        @endif
                     </div>
                 @endauth
 

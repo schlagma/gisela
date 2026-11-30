@@ -11,7 +11,7 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::create('legal_texts', function (Blueprint $table) {
+        Schema::create('legal_texts', function (Blueprint $table): void {
             $table->id();
             $table->string('type');
             $table->longText('text_de')->nullable();

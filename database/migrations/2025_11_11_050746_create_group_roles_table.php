@@ -11,7 +11,7 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::create('group_roles', function (Blueprint $table) {
+        Schema::create('group_roles', function (Blueprint $table): void {
             $table->id();
             $table->integer('group');
             $table->string('role');

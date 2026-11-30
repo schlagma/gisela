@@ -2,34 +2,35 @@
 
 namespace App\Livewire\Inventory;
 
-use App\Models\Group;
 use App\Models\Item;
-use App\Models\Place;
-use Illuminate\Database\Query\Builder;
+use Illuminate\Contracts\View\View;
+use Livewire\Attributes\Url;
 use Livewire\Component;
 use Livewire\WithPagination;
-use Livewire\Attributes\Url;
-use Livewire\Attributes\Validate;
 
 class TechnicalInspection extends Component
 {
     use WithPagination;
 
+    /** @var string|null */
     #[Url]
     public $itemID;
 
+    /** @var string|null */
     #[Url]
     public $title;
-    
-    public function render()
+
+    public function render(): View
     {
+        $this->authorize('items.technical-inspection');
+
         $query = Item::whereNotNull('next_technical_inspection');
 
         if ($this->itemID != '') {
-            $query->where('items.id', 'like', '%' . $this->itemID . '%');
+            $query->whereLike('items.id', '%'.$this->itemID.'%');
         }
         if ($this->title != '') {
-            $query->where('items.title', 'like', '%' . $this->title . '%');
+            $query->whereLike('items.title', '%'.$this->title.'%');
         }
 
         $query->join('groups', 'groups.id', '=', 'items.group')

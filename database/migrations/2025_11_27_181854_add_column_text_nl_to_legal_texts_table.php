@@ -11,7 +11,7 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::table('legal_texts', function (Blueprint $table) {
+        Schema::table('legal_texts', function (Blueprint $table): void {
             $table->longText('text_nl')->nullable();
         });
     }
@@ -21,7 +21,7 @@ return new class extends Migration
      */
     public function down(): void
     {
-        Schema::table('legal_texts', function (Blueprint $table) {
+        Schema::table('legal_texts', function (Blueprint $table): void {
             $table->dropColumn('text_nl');
         });
     }

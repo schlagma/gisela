@@ -2,48 +2,41 @@
 
 namespace App\Livewire\Inventory\Items;
 
-use App\Models\GroupRoles;
 use App\Models\Item;
 use App\Models\LendingRequest;
+use Illuminate\Contracts\View\View;
 use Illuminate\Support\Facades\Gate;
+use Livewire\Attributes\Locked;
 use Livewire\Component;
 
 class ConfirmedLendings extends Component
 {
     #[Locked]
-    public $id;
+    public int $id;
 
-    public function mount($id)
+    public function mount(int $id): void
     {
         $this->id = $id;
     }
 
-    public function render()
+    public function render(): View
     {
-        // Get the group ID and date of retirement of the item
-        $item = Item::select('group', 'date_of_retirement')->where('id', $this->id)->first();
-        if (is_null($item->group) || $item->date_of_retirement) {
+        $item = Item::findOrFail($this->id);
+        if ($item->date_of_retirement) {
             abort(404);
         }
 
-        // Get the group roles for the current user
-        $idpGroups = GroupRoles::select('role')->where('group', $item->group)->get();
-        $idpGroupRoles = [];
-        foreach ($idpGroups as $group) {
-            $idpGroupRoles[] = $group->role;
-        }
-
-        // Check if the user belongs to one of the roles that allow access for lending officers
-        $intersection = array_intersect($idpGroupRoles, json_decode(auth()->user()->groups));
+        // Details of the lendings are only visible to those managing lendings of the item's group
+        $canViewLendings = Gate::allows('viewLendings', $item);
 
         // Get all lendings for this item
         $lendings = LendingRequest::select(
-                'lending_requests.id',
-                'project_name',
-                'number',
-                'pickup',
-                'return',
-            )
+            'lending_requests.id',
+            'project_name',
+            'number',
+            'pickup',
+            'return',
+        )
             ->join('lending_items', 'lending_items.lending', '=', 'lending_requests.id')
             ->where('lending_items.item', $this->id)
             ->whereIn('lending_requests.status', [3, 4, 5])
@@ -51,18 +44,17 @@ class ConfirmedLendings extends Component
 
         $lendingsForCalendar = [];
         foreach ($lendings as $lending) {
-            // Check if the user is an admin or belongs to specific groups that allow access
-            if (Gate::check(['admin', 'hv', 'kv']) || count($intersection) > 0) {
+            if ($canViewLendings) {
                 $lendingData = [
-                    'title' => $lending->project_name . ' (' . __('inventory.number') . ': ' . $lending->number . ')',
+                    'title' => $lending->project_name.' ('.__('inventory.number').': '.$lending->getAttribute('number').')',
                     'start' => $lending->pickup,
                     'end' => $lending->return,
-                    'url' => config('app.url') . '/lending/' . $lending->id,
+                    'url' => config('app.url').'/lending/'.$lending->id,
                     'allDay' => true,
                 ];
             } else {
                 $lendingData = [
-                    'title' => __('lending.lended') . ' (' . __('inventory.number') . ': ' . $lending->number . ')',
+                    'title' => __('lending.lended').' ('.__('inventory.number').': '.$lending->getAttribute('number').')',
                     'start' => $lending->pickup,
                     'end' => $lending->return,
                     'allDay' => true,

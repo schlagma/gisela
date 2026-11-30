@@ -7,11 +7,7 @@ use App\Models\Group;
 use App\Models\Item;
 use App\Models\ItemEditHistory;
 use App\Models\Place;
-use Illuminate\Support\Str;
-use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Storage;
-use Intervention\Image\Laravel\Facades\Image;
-use Livewire\Attributes\Session;
+use Illuminate\Contracts\View\View;
 use Livewire\Attributes\Validate;
 use Livewire\Component;
 use Livewire\WithFileUploads;
@@ -20,37 +16,78 @@ class ItemsAdd extends Component
 {
     use WithFileUploads;
 
+    /** @var string|null */
     #[Validate('required')]
-    public $title = null;
+    public $title;
 
-    public $description = null;
-    public $condition = null;
+    /** @var string|null */
+    public $description;
+
+    /** @var string|null */
+    public $condition;
+
+    /** @var int|string|null */
+    #[Validate('required|integer|exists:groups,id')]
     public $group;
-    public $category;
-    public $place;
-    public $dateOfReceipt = null;
-    public $dateOfRetirement = null;
 
-    #[Validate('numeric')]
+    /** @var int|string|null */
+    #[Validate('required|integer|exists:categories,id')]
+    public $category;
+
+    /** @var int|string|null */
+    #[Validate('required|integer|exists:places,id')]
+    public $place;
+
+    /** @var string|null */
+    #[Validate('nullable|date')]
+    public $dateOfReceipt;
+
+    /** @var string|null */
+    #[Validate('nullable|date')]
+    public $dateOfRetirement;
+
+    /** @var int|string|null */
+    #[Validate('required|integer|min:1')]
     public $number = 1;
 
-    public $partOf = null;
-    public $supplier = null;
-    public $guaranteeUntil = null;
+    /** @var int|string|null */
+    #[Validate('nullable|integer|exists:items,id')]
+    public $partOf;
+
+    /** @var string|null */
+    public $supplier;
+
+    /** @var string|null */
+    #[Validate('nullable|date')]
+    public $guaranteeUntil;
+
+    /** @var float|string|null */
+    #[Validate('nullable|numeric|min:0')]
     public $acquisitionCost = 0.0;
-    
-    //#[Validate('regex:/[0-8](,[0-8])*/')]
-    public $project = null;
 
-    //#[Validate('regex:/[0-8](,[0-8])*/')]
-    public $receipt = null;
+    /** @var string|null */
+    // #[Validate('regex:/[0-8](,[0-8])*/')]
+    public $project;
 
-    public $dateOfAccounting = null;
+    /** @var string|null */
+    // #[Validate('regex:/[0-8](,[0-8])*/')]
+    public $receipt;
+
+    /** @var string|null */
+    #[Validate('nullable|date')]
+    public $dateOfAccounting;
+
+    /** @var bool|string|null */
     public $borrowable = false;
-    public $nextInspection = null;
 
-    public function render()
+    /** @var string|null */
+    #[Validate('nullable|date')]
+    public $nextInspection;
+
+    public function render(): View
     {
+        $this->authorize('create', Item::class);
+
         $items = Item::select('id', 'title')->orderBy('title')->get();
         $categories = Category::orderBy('title')->get();
         $groups = Group::orderBy('title')->get();
@@ -64,12 +101,14 @@ class ItemsAdd extends Component
         ])->title(__('inventory.addItem'));
     }
 
-    public function save()
+    public function save(): void
     {
+        $this->authorize('create', Item::class);
+
         $this->validate();
 
         $projectArray = [];
-        if ($this->project != null && $this->project != '') {
+        if ($this->project !== null && $this->project !== '') {
             $projectArray = explode(',', $this->project);
             for ($i = 0; $i < count($projectArray); $i++) {
                 $projectArray[$i] = trim($projectArray[$i]);
@@ -77,7 +116,7 @@ class ItemsAdd extends Component
         }
 
         $receiptArray = [];
-        if ($this->receipt != null && $this->receipt != '') {
+        if ($this->receipt !== null && $this->receipt !== '') {
             $receiptArray = explode(',', $this->receipt);
             for ($i = 0; $i < count($receiptArray); $i++) {
                 $receiptArray[$i] = trim($receiptArray[$i]);
@@ -91,24 +130,25 @@ class ItemsAdd extends Component
             'group' => $this->group,
             'category' => $this->category,
             'place' => $this->place,
-            'date_of_receipt' => $this->dateOfReceipt,
-            'date_of_retirement' => $this->dateOfRetirement,
+            'date_of_receipt' => $this->dateOfReceipt !== '' ? $this->dateOfReceipt : null,
+            'date_of_retirement' => $this->dateOfRetirement !== '' ? $this->dateOfRetirement : null,
             'number' => $this->number,
-            'parent_item' => $this->partOf,
+            'parent_item' => $this->partOf !== '' ? $this->partOf : null,
             'supplier' => $this->supplier,
-            'guarantee_until' => $this->guaranteeUntil,
-            'acquisition_cost' => $this->acquisitionCost,
+            'guarantee_until' => $this->guaranteeUntil !== '' ? $this->guaranteeUntil : null,
+            'acquisition_cost' => $this->acquisitionCost !== '' ? $this->acquisitionCost : null,
             'project' => json_encode($projectArray),
             'receipt' => json_encode($receiptArray),
-            'date_of_accounting' => $this->dateOfAccounting,
+            'date_of_accounting' => $this->dateOfAccounting !== '' ? $this->dateOfAccounting : null,
             'borrowable' => $this->borrowable,
-            'next_technical_inspection' => $this->nextInspection,
+            'next_technical_inspection' => $this->nextInspection !== '' ? $this->nextInspection : null,
+            'image' => json_encode([]),
         ]);
 
         ItemEditHistory::create([
             'item' => $item->id,
-            'name' => auth()->user()->name,
-            'username' => auth()->user()->username,
+            'name' => auth()->user()?->name,
+            'user_id' => auth()->id(),
             'action' => 'create',
             'date' => now(),
         ]);
@@ -116,7 +156,7 @@ class ItemsAdd extends Component
         $this->modal('add-another-item')->show();
     }
 
-    public function closeAddAnotherItemModal()
+    public function closeAddAnotherItemModal(): void
     {
         $this->modal('add-another-item')->close();
     }

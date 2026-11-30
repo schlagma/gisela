@@ -9,7 +9,20 @@
     ],
     "license": "MIT",
     "require": {
-        "php": "^8.2",
+        "php": "^8.4",
+        "ext-ctype": "*",
+        "ext-dom": "*",
+        "ext-fileinfo": "*",
+        "ext-filter": "*",
+        "ext-gd": "*",
+        "ext-iconv": "*",
+        "ext-libxml": "*",
+        "ext-mbstring": "*",
+        "ext-openssl": "*",
+        "ext-pdo": "*",
+        "ext-session": "*",
+        "ext-tokenizer": "*",
+        "ext-zlib": "*",
         "barryvdh/laravel-dompdf": "^3.1",
         "diglactic/laravel-breadcrumbs": "^10.1",
         "ginocampra/laravel-leaflet": "^1.0",
@@ -22,6 +35,7 @@
         "socialiteproviders/keycloak": "^5.3"
     },
     "require-dev": {
+        "ext-pdo_sqlite": "*",
         "fakerphp/faker": "^1.23",
         "laravel/breeze": "^2.3",
         "laravel/pail": "^1.1",
@@ -31,6 +45,10 @@
         "nunomaduro/collision": "^8.1",
         "pestphp/pest": "^5.0",
         "pestphp/pest-plugin-laravel": "^5.0"
+    },
+    "suggest": {
+        "ext-pdo_mysql": "Required to use MariaDB or MySQL as database.",
+        "ext-pdo_pgsql": "Required to use PostgreSQL as database."
     },
     "autoload": {
         "psr-4": {

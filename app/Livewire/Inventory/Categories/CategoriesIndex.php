@@ -28,11 +28,11 @@ class CategoriesIndex extends Component
         $query = Category::orderBy('title', 'asc');
 
         if ($this->title != '') {
-            $query->where('title', 'like', '%' . $this->title . '%');
+            $query->whereLike('title', '%' . $this->title . '%');
         }
 
         if ($this->description != '') {
-            $query->where('description', 'like', '%' . $this->description . '%');
+            $query->whereLike('description', '%' . $this->description . '%');
         }
 
         $categories = $query->paginate(10);

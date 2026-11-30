@@ -3,7 +3,6 @@
 namespace Database\Factories;
 
 use Illuminate\Database\Eloquent\Factories\Factory;
-use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
 
 /**
@@ -12,11 +11,6 @@ use Illuminate\Support\Str;
 class UserFactory extends Factory
 {
     /**
-     * The current password being used by the factory.
-     */
-    protected static ?string $password;
-
-    /**
      * Define the model's default state.
      *
      * @return array<string, mixed>
@@ -24,21 +18,27 @@ class UserFactory extends Factory
     public function definition(): array
     {
         return [
+            'username' => fake()->unique()->userName(),
             'name' => fake()->name(),
             'email' => fake()->unique()->safeEmail(),
-            'email_verified_at' => now(),
-            'password' => static::$password ??= Hash::make('password'),
+            'groups' => json_encode([]),
+            'keycloak_id' => (string) Str::uuid(),
+            'keycloak_token' => Str::random(40),
+            'keycloak_refresh_token' => Str::random(40),
+            'id_token' => Str::random(40),
             'remember_token' => Str::random(10),
         ];
     }
 
     /**
-     * Indicate that the model's email address should be unverified.
+     * Assign the user to the given Keycloak groups.
+     *
+     * @param  list<string>  $groups
      */
-    public function unverified(): static
+    public function withGroups(array $groups): static
     {
         return $this->state(fn (array $attributes) => [
-            'email_verified_at' => null,
+            'groups' => json_encode($groups),
         ]);
     }
 }

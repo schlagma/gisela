@@ -30,11 +30,11 @@ class PlacesIndex extends Component
         $query = Place::orderBy('title', 'asc');
         
         if ($this->title != '') {
-            $query->where('title', 'like', '%' . $this->title . '%');
+            $query->whereLike('title', '%' . $this->title . '%');
         }
         
         if ($this->description != '') {
-            $query->where('description', 'like', '%' . $this->description . '%');
+            $query->whereLike('description', '%' . $this->description . '%');
         }
 
         $places = $query->paginate(10);

@@ -39,13 +39,13 @@ class ItemsRetired extends Component
         $query = DB::table('items')->where('date_of_retirement', '<=', date("Y-m-d"));
         
         if ($this->itemID != '') {
-            $query->where('items.id', 'like', '%' . $this->itemID . '%');
+            $query->whereLike('items.id', '%' . $this->itemID . '%');
         }
         if ($this->title != '') {
-            $query->where('items.title', 'like', '%' . $this->title . '%');
+            $query->whereLike('items.title', '%' . $this->title . '%');
         }
         if ($this->description != '') {
-            $query->where('items.description', 'like', '%' . $this->description . '%');
+            $query->whereLike('items.description', '%' . $this->description . '%');
         }
         if ($this->borrowable == 'yes') {
             $query->where('items.borrowable', true);

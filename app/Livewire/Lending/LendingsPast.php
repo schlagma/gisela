@@ -35,15 +35,15 @@ class LendingsPast extends Component
             ->orderBy('project_begin');
 
         if ($this->title != '') {
-            $lendingsQuery->where('lending_requests.project_name', 'like', '%' . $this->title . '%');
+            $lendingsQuery->whereLike('lending_requests.project_name', '%' . $this->title . '%');
         }
 
         if ($this->name != '') {
-            $lendingsQuery->where('lending_requests.name', 'like', '%' . $this->name . '%');
+            $lendingsQuery->whereLike('lending_requests.name', '%' . $this->name . '%');
         }
 
         if ($this->organization != '') {
-            $lendingsQuery->where('lending_requests.organization', 'like', '%' . $this->organization . '%');
+            $lendingsQuery->whereLike('lending_requests.organization', '%' . $this->organization . '%');
         }
 
         if (count($this->group) > 0) {
@@ -69,7 +69,7 @@ class LendingsPast extends Component
                 }
             });
         } else {
-            $lendingsQuery->where('status', '5')->orWhere('status', '6')->orWhere('status', '7');
+            $lendingsQuery->whereIn('status', ['5', '6', '7']);
         }
 
         $lendings = $lendingsQuery->distinct()->paginate(12);

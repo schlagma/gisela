@@ -31,15 +31,15 @@ class GroupsIndex extends Component
         $query = Group::orderBy('title', 'asc');
         
         if ($this->title != '') {
-            $query->where('title', 'like', '%' . $this->title . '%');
+            $query->whereLike('title', '%' . $this->title . '%');
         }
         
         if ($this->description != '') {
-            $query->where('description', 'like', '%' . $this->description . '%');
+            $query->whereLike('description', '%' . $this->description . '%');
         }
 
         if ($this->email != '') {
-            $query->where('email', 'like', '%' . $this->email . '%');
+            $query->whereLike('email', '%' . $this->email . '%');
         }
 
         $groups = $query->paginate(10);

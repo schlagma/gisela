@@ -2,43 +2,6 @@
 
 use App\Models\User;
 use Illuminate\Database\UniqueConstraintViolationException;
-use Laravel\Socialite\Facades\Socialite;
-use Mockery\MockInterface;
-use SocialiteProviders\Manager\OAuth2\User as SocialiteUser;
-use SocialiteProviders\OpenIDConnect\Provider;
-
-/**
- * Let the "openidconnect" Socialite driver return a mock of the OpenID Connect provider.
- */
-function fakeOidcProvider(): MockInterface&Provider
-{
-    $provider = Mockery::mock(Provider::class);
-    Socialite::shouldReceive('driver')->with('openidconnect')->andReturn($provider);
-
-    return $provider;
-}
-
-/**
- * @param  array<string, mixed>  $claims
- */
-function fakeOidcUser(array $claims): void
-{
-    $claims += [
-        'sub' => 'sub-123',
-        'preferred_username' => 'jdoe',
-        'name' => 'Jane Doe',
-        'email' => 'jane@example.org',
-        'groups' => ['hv'],
-    ];
-
-    $user = (new SocialiteUser)->setRaw($claims)->map([
-        'id' => $claims['sub'],
-        'name' => $claims['name'],
-        'email' => $claims['email'],
-    ])->setAccessTokenResponseBody(['id_token' => 'id-token-value']);
-
-    fakeOidcProvider()->shouldReceive('user')->andReturn($user);
-}
 
 test('the login redirects to the provider', function (): void {
     fakeOidcProvider()->shouldReceive('redirect')->andReturn(redirect('https://idp.example.org/auth'));
@@ -57,7 +20,7 @@ test('a new user is created with the sub as identifier', function (): void {
         ->and($user->name)->toBe('Jane Doe')
         ->and($user->email)->toBe('jane@example.org')
         ->and(json_decode($user->groups))->toBe(['hv'])
-        ->and($user->id_token)->toBe('id-token-value');
+        ->and(session('oidc_id_token'))->toBe('id-token-value');
     $this->assertAuthenticatedAs($user);
 });
 
@@ -100,7 +63,7 @@ test('a user that already has another sub is not taken over by username', functi
 });
 
 test('the logout ends the session at the provider', function (): void {
-    $user = User::factory()->create(['id_token' => 'stored-id-token']);
+    $user = User::factory()->create();
 
     fakeOidcProvider()->shouldReceive('logout')
         ->once()
@@ -108,6 +71,7 @@ test('the logout ends the session at the provider', function (): void {
         ->andReturn(redirect('https://idp.example.org/logout'));
 
     $this->actingAs($user)
+        ->withSession(['oidc_id_token' => 'stored-id-token'])
         ->get(route('logout'))
         ->assertRedirect('https://idp.example.org/logout');
 

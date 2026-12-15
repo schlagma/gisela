@@ -7,6 +7,7 @@ use App\Models\InventoryImage;
 use App\Models\Item;
 use App\Models\ItemEditHistory;
 use App\Pdf\ItemPdf;
+use App\Support\RichText;
 use Flux\Flux;
 use Illuminate\Contracts\View\View;
 use Illuminate\Support\Facades\Gate;
@@ -60,8 +61,8 @@ class ItemsView extends Component
                 'items.image',
             )->firstOrFail();
 
-        $item->description = strip_tags($item->description ?? '', '<p><br><ul><ol><li><a><strong><em><u><s><sup><sub>');
-        $item->condition = strip_tags($item->condition ?? '', '<p><br><ul><ol><li><a><strong><em><u><s><sup><sub>');
+        $item->description = RichText::sanitize($item->description);
+        $item->condition = RichText::sanitize($item->condition);
 
         return $item;
     }

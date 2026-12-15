@@ -4,6 +4,7 @@ namespace App\Pdf;
 
 use App\Models\LendingMessage;
 use App\Models\LendingRequest;
+use App\Support\RichText;
 use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Number;
 
@@ -31,7 +32,7 @@ final class LendingPdf extends PdfDocument
         $this->keyValues([
             [__('lending.project'), (string) $lending->project_name],
             [__('lending.projectPeriod'), $lending->project_begin.' – '.$lending->project_end],
-            [__('lending.projectDescription'), ['html' => (string) $lending->project_description]],
+            [__('lending.projectDescription'), ['html' => RichText::sanitize($lending->project_description)]],
         ]);
 
         $contact = [];
@@ -53,7 +54,7 @@ final class LendingPdf extends PdfDocument
 
         if (trim(strip_tags((string) $lending->notes)) !== '') {
             $this->sectionHeading(__('lending.notes'), $this->lineHeight(self::BODY_FONT_SIZE));
-            $this->richParagraph((string) $lending->notes);
+            $this->richParagraph(RichText::sanitize($lending->notes));
             $this->cursorY -= self::PARAGRAPH_GAP;
         }
 
@@ -70,7 +71,7 @@ final class LendingPdf extends PdfDocument
                 $rejection[] = [__('lending.rejection'), $this->signedOff($lending->reject_name, $lending->reject_date)];
             }
             if (trim(strip_tags((string) $lending->reject_reason)) !== '') {
-                $rejection[] = [__('lending.reasonForRejection'), ['html' => (string) $lending->reject_reason]];
+                $rejection[] = [__('lending.reasonForRejection'), ['html' => RichText::sanitize($lending->reject_reason)]];
             }
             $this->section(__('lending.rejection'), $rejection);
         }
@@ -171,7 +172,7 @@ final class LendingPdf extends PdfDocument
             $this->endTag();
             $this->cursorY += $bylineHeight + self::SPACE;
 
-            $this->cursorY = $this->html((string) $message->text, self::BODY_FONT_SIZE);
+            $this->cursorY = $this->html(RichText::sanitize($message->text), self::BODY_FONT_SIZE);
 
             $this->endTag();
         }

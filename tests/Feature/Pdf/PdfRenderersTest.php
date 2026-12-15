@@ -359,3 +359,29 @@ test('the export page downloads a PDF', function (): void {
         ->call('export', 'pdf')
         ->assertFileDownloaded(contentType: 'application/pdf');
 });
+
+test('only web and mail links from rich text end up in a PDF', function (): void {
+    $html = '<p><a href="https://example.org/safe">safe</a> <a href="file:///etc/evil">file</a>'
+        .' <a href="javascript:evil()">script</a></p>';
+
+    $this->lending->update(['project_description' => $html, 'notes' => $html, 'reject_reason' => $html]);
+    $message = LendingMessage::create([
+        'lending' => $this->lending->id,
+        'name' => 'Erika Mustermann',
+        'user_id' => $this->admin->id,
+        'date' => now(),
+        'text' => $html,
+    ]);
+    $row = (object) ['id' => 1, 'description' => $html, 'condition' => $html];
+
+    $pdfs = [
+        [new LendingPdf()->render($this->lending->refresh(), [], [$message]), 4],
+        [new InventoryExportPdf()->render([$row], ['id', 'description', 'condition'], []), 2],
+    ];
+
+    foreach ($pdfs as [$pdf, $links]) {
+        // The safe link of every field is found, so a missing one means it was removed
+        expect(substr_count($pdf, 'https://example.org/safe'))->toBe($links)
+            ->and($pdf)->not->toContain('evil');
+    }
+});

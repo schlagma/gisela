@@ -3,6 +3,7 @@
 namespace App\Livewire\Legal;
 
 use App\Models\LegalText;
+use App\Support\RichText;
 use Illuminate\Contracts\View\View;
 use Livewire\Component;
 
@@ -12,9 +13,9 @@ class Privacy extends Component
     {
         $privacy = LegalText::where('type', 'privacy')->first();
         if ($privacy) {
-            $privacy->text_de = strip_tags($privacy->text_de ?? '', '<h1><h2><h3><p><br><ul><ol><li><a><strong><em><u><s><sup><sub><blockquote>');
-            $privacy->text_en = strip_tags($privacy->text_en ?? '', '<h1><h2><h3><p><br><ul><ol><li><a><strong><em><u><s><sup><sub><blockquote>');
-            $privacy->text_nl = strip_tags($privacy->text_nl ?? '', '<h1><h2><h3><p><br><ul><ol><li><a><strong><em><u><s><sup><sub><blockquote>');
+            $privacy->text_de = RichText::sanitizeDocument($privacy->text_de);
+            $privacy->text_en = RichText::sanitizeDocument($privacy->text_en);
+            $privacy->text_nl = RichText::sanitizeDocument($privacy->text_nl);
         }
 
         return view('livewire.legal.privacy', [

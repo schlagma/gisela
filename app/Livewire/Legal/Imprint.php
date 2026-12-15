@@ -3,6 +3,7 @@
 namespace App\Livewire\Legal;
 
 use App\Models\LegalText;
+use App\Support\RichText;
 use Illuminate\Contracts\View\View;
 use Livewire\Component;
 
@@ -12,9 +13,9 @@ class Imprint extends Component
     {
         $imprint = LegalText::where('type', 'imprint')->first();
         if ($imprint) {
-            $imprint->text_de = strip_tags($imprint->text_de ?? '', '<h1><h2><h3><p><br><ul><ol><li><a><strong><em><u><s><sup><sub><blockquote>');
-            $imprint->text_en = strip_tags($imprint->text_en ?? '', '<h1><h2><h3><p><br><ul><ol><li><a><strong><em><u><s><sup><sub><blockquote>');
-            $imprint->text_nl = strip_tags($imprint->text_nl ?? '', '<h1><h2><h3><p><br><ul><ol><li><a><strong><em><u><s><sup><sub><blockquote>');
+            $imprint->text_de = RichText::sanitizeDocument($imprint->text_de);
+            $imprint->text_en = RichText::sanitizeDocument($imprint->text_en);
+            $imprint->text_nl = RichText::sanitizeDocument($imprint->text_nl);
         }
 
         return view('livewire.legal.imprint', [

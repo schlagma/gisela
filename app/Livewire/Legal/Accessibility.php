@@ -3,6 +3,7 @@
 namespace App\Livewire\Legal;
 
 use App\Models\LegalText;
+use App\Support\RichText;
 use Illuminate\Contracts\View\View;
 use Livewire\Component;
 
@@ -12,9 +13,9 @@ class Accessibility extends Component
     {
         $accessibility = LegalText::where('type', 'accessibility')->first();
         if ($accessibility) {
-            $accessibility->text_de = strip_tags($accessibility->text_de ?? '', '<h1><h2><h3><p><br><ul><ol><li><a><strong><em><u><s><sup><sub><blockquote>');
-            $accessibility->text_en = strip_tags($accessibility->text_en ?? '', '<h1><h2><h3><p><br><ul><ol><li><a><strong><em><u><s><sup><sub><blockquote>');
-            $accessibility->text_nl = strip_tags($accessibility->text_nl ?? '', '<h1><h2><h3><p><br><ul><ol><li><a><strong><em><u><s><sup><sub><blockquote>');
+            $accessibility->text_de = RichText::sanitizeDocument($accessibility->text_de);
+            $accessibility->text_en = RichText::sanitizeDocument($accessibility->text_en);
+            $accessibility->text_nl = RichText::sanitizeDocument($accessibility->text_nl);
         }
 
         return view('livewire.legal.accessibility', [

@@ -32,6 +32,7 @@
         "livewire/livewire": "^4.0",
         "livewire/volt": "^1.7",
         "socialiteproviders/openidconnect": "^1.0",
+        "symfony/html-sanitizer": "^8.2",
         "tecnickcom/tc-lib-pdf": "^8.88"
     },
     "require-dev": {

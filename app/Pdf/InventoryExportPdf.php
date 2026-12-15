@@ -2,6 +2,7 @@
 
 namespace App\Pdf;
 
+use App\Support\RichText;
 use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Number;
 
@@ -182,7 +183,7 @@ final class InventoryExportPdf extends PdfDocument
             $value = $item->{$key} ?? null;
 
             $row[$key] = match ($key) {
-                'description', 'condition' => ['html' => (string) $value],
+                'description', 'condition' => ['html' => RichText::sanitize(is_string($value) ? $value : null)],
                 'acquisition_cost' => $value === null ? '' : $this->currency((float) $value),
                 'project', 'receipt' => implode(', ', array_map(
                     static fn (mixed $entry): string => is_scalar($entry) ? (string) $entry : '',

@@ -11,6 +11,7 @@ use App\Models\LendingMessage;
 use App\Models\LendingRequest;
 use App\Models\User;
 use App\Pdf\LendingPdf;
+use App\Support\RichText;
 use Flux\Flux;
 use Illuminate\Contracts\View\View;
 use Illuminate\Support\Collection;
@@ -59,7 +60,7 @@ class LendingsView extends Component
         $this->authorize('view', $lending);
 
         // Initialise the inputs once; render() must not overwrite unsaved input
-        $this->rejectReason = strip_tags($lending->reject_reason ?? '', '<p><br><ul><ol><li><a><strong><em><u><s><sup><sub>');
+        $this->rejectReason = RichText::sanitize($lending->reject_reason);
         $this->deposit = $lending->deposit;
     }
 
@@ -113,7 +114,7 @@ class LendingsView extends Component
                 'user_id' => $aitem->user_id,
                 'date' => $aitem->date,
                 'action' => null,
-                'text' => strip_tags($aitem->text, '<p><br><ul><ol><li><a><strong><em><u><s><sup><sub>'),
+                'text' => RichText::sanitize($aitem->text),
             ];
         }
 
@@ -143,9 +144,9 @@ class LendingsView extends Component
         $lending = $this->lendingRequest();
         $this->authorize('view', $lending);
 
-        $lending->project_description = strip_tags($lending->project_description, '<p><br><ul><ol><li><a><strong><em><u><s><sup><sub>');
-        $lending->notes = strip_tags($lending->notes ?? '', '<p><br><ul><ol><li><a><strong><em><u><s><sup><sub>');
-        $lending->reject_reason = strip_tags($lending->reject_reason ?? '', '<p><br><ul><ol><li><a><strong><em><u><s><sup><sub>');
+        $lending->project_description = RichText::sanitize($lending->project_description);
+        $lending->notes = RichText::sanitize($lending->notes);
+        $lending->reject_reason = RichText::sanitize($lending->reject_reason);
         $this->lending = $lending;
 
         $this->items = $this->lendingItems();

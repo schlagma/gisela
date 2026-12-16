@@ -1,13 +1,14 @@
 {
     "$schema": "https://getcomposer.org/schema.json",
-    "name": "laravel/laravel",
+    "name": "schlagma/gisela",
     "type": "project",
-    "description": "The skeleton application for the Laravel framework.",
+    "description": "Web-based application for managing the inventory and lendings of organizations such as student bodies or other associations.",
     "keywords": [
-        "laravel",
-        "framework"
+        "inventory",
+        "inventory-management",
+        "lending"
     ],
-    "license": "MIT",
+    "license": "EUPL-1.2+",
     "require": {
         "php": "^8.4",
         "ext-ctype": "*",

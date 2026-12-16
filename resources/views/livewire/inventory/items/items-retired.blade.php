@@ -22,7 +22,7 @@
         <flux:navbar.item wire:navigate href="{{ route('items-retired') }}" icon="trash-2">{{ __('inventory.retiredItems') }}</flux:navbar.item>
     </flux:navbar>
 
-    <x-item-filters :$categories :$groups :expanded="$itemID || $category || $group" />
+    <x-item-filters :$categories :$groups :expanded="$category || $group" />
 
     <div>
         @if(count($items) > 0)

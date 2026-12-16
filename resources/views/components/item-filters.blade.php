@@ -2,6 +2,10 @@
 
 <div x-data="{ expanded: @js($expanded) }">
     <div class="flex flex-col sm:flex-row sm:items-end gap-3">
+        <flux:field class="sm:w-32">
+            <flux:label>{{ __('inventory.inventoryNumber') }}</flux:label>
+            <flux:input type="number" wire:model.live="itemID" placeholder=" " clearable />
+        </flux:field>
         <flux:field class="flex-1">
             <flux:label>{{ __('inventory.searchItems') }}</flux:label>
             <flux:input
@@ -30,11 +34,7 @@
     </div>
 
     <div id="more-filters" x-show="expanded" x-collapse x-cloak>
-        <div class="grid md:grid-cols-3 gap-6 mt-4 p-4 border border-zinc-200 dark:border-zinc-700 rounded-lg">
-            <flux:field>
-                <flux:label>{{ __('inventory.inventoryNumber') }}</flux:label>
-                <flux:input type="number" wire:model.live="itemID" clearable />
-            </flux:field>
+        <div class="grid md:grid-cols-2 gap-6 mt-4 p-4 border border-zinc-200 dark:border-zinc-700 rounded-lg">
             <flux:field>
                 <flux:label>{{ __('inventory.categories') }}</flux:label>
                 <flux:pillbox searchable multiple wire:model.live="category" placeholder="{{ __('inventory.filterByCategory') }}">

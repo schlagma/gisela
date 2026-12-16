@@ -189,9 +189,13 @@ test('an empty message is not sent', function (): void {
     Mail::assertNothingSent();
 });
 
-test('deleting a lending request keeps other requests', function (): void {
+test('deleting a lending request deletes everything belonging to it, but no other request', function (): void {
     $other = ($this->createLending)();
     LendingItem::create(['lending' => $other->id, 'item' => $this->item->id, 'number' => 2]);
+    foreach ([$this->lending, $other] as $lending) {
+        LendingMessage::create(['lending' => $lending->id, 'name' => 'Applicant', 'user_id' => $this->applicant->id, 'date' => now(), 'text' => 'Hello']);
+        LendingEditHistory::create(['lending' => $lending->id, 'name' => 'Applicant', 'user_id' => $this->applicant->id, 'action' => 'create', 'date' => now()]);
+    }
 
     Livewire::actingAs($this->admin)
         ->test(LendingsView::class, ['id' => $this->lending->id])
@@ -200,7 +204,8 @@ test('deleting a lending request keeps other requests', function (): void {
 
     expect(LendingRequest::pluck('id')->all())->toBe([$other->id])
         ->and(LendingItem::pluck('lending')->all())->toBe([$other->id])
-        ->and(LendingEditHistory::where('lending', $this->lending->id)->pluck('action')->all())->toBe(['delete']);
+        ->and(LendingMessage::pluck('lending')->all())->toBe([$other->id])
+        ->and(LendingEditHistory::pluck('lending')->all())->toBe([$other->id]);
 });
 
 test('my past lendings only list finished requests of the current user', function (): void {

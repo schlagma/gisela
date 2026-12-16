@@ -1,12 +1,19 @@
 <?php
 
+use App\Models\Category;
+use App\Models\Group;
 use App\Models\Item;
+use App\Models\Place;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\DB;
 
 beforeEach(function (): void {
     $this->createItem = fn (string $description): Item => Item::create([
-        'title' => 'Beamer', 'description' => $description, 'category' => 1, 'place' => 1, 'group' => 1, 'number' => 1,
+        'title' => 'Beamer', 'description' => $description,
+        'category' => Category::create(['title' => 'Category'])->id,
+        'place' => Place::create(['title' => 'Place'])->id,
+        'group' => Group::create(['title' => 'Group', 'email' => 'group@example.org'])->id,
+        'number' => 1,
         'project' => '[]', 'receipt' => '[]', 'image' => '[]', 'borrowable' => true,
     ]);
 });

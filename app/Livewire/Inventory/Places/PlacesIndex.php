@@ -58,20 +58,33 @@ class PlacesIndex extends Component
     {
         $this->authorize('places.delete');
 
-        $this->items = Item::select('id', 'title')->where('place', $id)->get();
         $place = Place::select('title')->findOrFail($id);
         $this->placeToDeleteID = $id;
         $this->placeToDeleteTitle = $place->title;
-        if (count($this->items) === 0) {
-            $this->modal('delete')->show();
-        } else {
-            $this->modal('usage')->show();
-        }
+        $this->modal($this->isInUse($id) ? 'usage' : 'delete')->show();
+    }
+
+    /**
+     * Load what still belongs to the place, which can only be deleted without it.
+     */
+    private function isInUse(?int $id): bool
+    {
+        $this->items = Item::select('id', 'title')->where('place', $id)->get();
+
+        return count($this->items) > 0;
     }
 
     public function delete(): void
     {
         $this->authorize('places.delete');
+
+        // It may have been assigned since the confirmation was opened
+        if ($this->isInUse($this->placeToDeleteID)) {
+            $this->modal('delete')->close();
+            $this->modal('usage')->show();
+
+            return;
+        }
 
         Place::where('id', $this->placeToDeleteID)->delete();
         Flux::toast(variant: 'success', text: trans('inventory.placeDeleted', ['place' => $this->placeToDeleteTitle]));

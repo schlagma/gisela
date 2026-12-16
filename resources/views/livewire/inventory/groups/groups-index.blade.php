@@ -109,7 +109,7 @@
         @endif
     </div>
 
-    <x-group-check-usage-modal :items="$items" :groupTitle="$groupToDeleteTitle" />
+    <x-group-check-usage-modal :items="$items" :lendings="$lendings" :groupTitle="$groupToDeleteTitle" />
 
     <flux:modal name="delete" class="md:w-96">
         <div class="space-y-6">

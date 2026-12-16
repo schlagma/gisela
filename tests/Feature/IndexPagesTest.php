@@ -2,10 +2,14 @@
 
 use App\Livewire\Inventory\Categories\CategoriesIndex;
 use App\Livewire\Inventory\Groups\GroupsIndex;
+use App\Livewire\Inventory\Groups\GroupsView;
 use App\Livewire\Inventory\Places\PlacesIndex;
+use App\Livewire\Inventory\Places\PlacesView;
 use App\Models\Category;
 use App\Models\Group;
+use App\Models\GroupRoles;
 use App\Models\Item;
+use App\Models\LendingRequest;
 use App\Models\Place;
 use App\Models\User;
 use Livewire\Livewire;
@@ -84,6 +88,78 @@ test('only unused records can be deleted', function (string $name, string $compo
     $page->call('delete')->assertDispatched('modal-close', name: 'delete');
     expect((array) $model::pluck('title')->all())->toBe(['Used']);
 })->with('index pages');
+
+test('a record that came into use after the confirmation is not deleted', function (string $name, string $component, string $model, string $column): void {
+    $page = Livewire::actingAs($this->admin)->test($component)->call('checkUsage', ($this->id)($name, 'Unused'));
+    Item::query()->update([$column => ($this->id)($name, 'Unused')]);
+
+    $page->call('delete')
+        ->assertDispatched('modal-close', name: 'delete')
+        ->assertDispatched('modal-show', name: 'usage')
+        ->assertSee('Projector');
+    expect((int) $model::count())->toBe(2);
+})->with([
+    'categories' => ['categories', CategoriesIndex::class, Category::class, 'category'],
+    'groups' => ['groups', GroupsIndex::class, Group::class, 'group'],
+    'places' => ['places', PlacesIndex::class, Place::class, 'place'],
+]);
+
+test('groups and places are deleted from their page if unused', function (string $name, string $component, string $model): void {
+    Livewire::actingAs($this->admin)
+        ->test($component, ['id' => ($this->id)($name, 'Used')])
+        ->call('checkUsage')
+        ->assertDispatched('modal-show', name: 'usage')
+        ->call('delete')
+        ->assertNoRedirect();
+    expect((int) $model::count())->toBe(2);
+
+    Livewire::test($component, ['id' => ($this->id)($name, 'Unused')])
+        ->call('checkUsage')
+        ->assertDispatched('modal-show', name: 'delete')
+        ->call('delete')
+        ->assertRedirect('/inventory/'.$name);
+    expect((array) $model::pluck('title')->all())->toBe(['Used']);
+})->with([
+    'groups' => ['groups', GroupsView::class, Group::class],
+    'places' => ['places', PlacesView::class, Place::class],
+]);
+
+test('a group with lendings is not deleted', function (string $component): void {
+    $id = ($this->id)('groups', 'Unused');
+    LendingRequest::create([
+        'user_id' => $this->user->id,
+        'name' => 'Applicant',
+        'email' => 'applicant@example.org',
+        'address' => 'Street 1',
+        'project_name' => 'Summer party',
+        'project_description' => 'Description',
+        'project_begin' => '2026-12-01',
+        'project_end' => '2026-12-02',
+        'pickup' => '2026-12-01 10:00',
+        'return' => '2026-12-02 10:00',
+        'terms_accepted' => true,
+        'group_id' => $id,
+        'status' => '5',
+    ]);
+
+    $page = Livewire::actingAs($this->admin)->test($component, $component === GroupsView::class ? ['id' => $id] : []);
+    $page->call('checkUsage', ...($component === GroupsView::class ? [] : [$id]))
+        ->assertDispatched('modal-show', name: 'usage')
+        ->assertSee('Summer party')
+        ->call('delete');
+
+    expect(Group::count())->toBe(2);
+})->with([GroupsIndex::class, GroupsView::class]);
+
+test('the roles of a group are deleted with it', function (): void {
+    foreach (['Used', 'Unused'] as $title) {
+        GroupRoles::create(['group' => ($this->id)('groups', $title), 'role' => strtolower($title)]);
+    }
+
+    Livewire::actingAs($this->admin)->test(GroupsView::class, ['id' => ($this->id)('groups', 'Unused')])->call('delete');
+
+    expect(GroupRoles::pluck('role')->all())->toBe(['used']);
+});
 
 test('users without permission cannot delete records', function (string $name, string $component, string $model): void {
     Livewire::actingAs($this->user)

@@ -5,6 +5,7 @@ namespace App\Livewire\Inventory\Groups;
 use App\Models\Group;
 use App\Models\GroupRoles;
 use App\Models\Item;
+use App\Models\LendingRequest;
 use Flux\Flux;
 use Illuminate\Contracts\View\View;
 use Illuminate\Database\Eloquent\Collection;
@@ -20,6 +21,9 @@ class GroupsView extends Component
 
     /** @var Collection<int, Item>|array{} */
     public $items = [];
+
+    /** @var Collection<int, LendingRequest>|array{} */
+    public $lendings = [];
 
     public function mount(int $id): void
     {
@@ -41,21 +45,36 @@ class GroupsView extends Component
     {
         $this->authorize('groups.delete');
 
+        $this->modal($this->isInUse() ? 'usage' : 'delete')->show();
+    }
+
+    /**
+     * Load what still belongs to the group, which can only be deleted without it.
+     */
+    private function isInUse(): bool
+    {
         $this->items = Item::select('id', 'title')->where('group', $this->id)->get();
-        Group::select('title')->where('id', $this->id)->first();
-        if (count($this->items) === 0) {
-            $this->modal('delete')->show();
-        } else {
-            $this->modal('usage')->show();
-        }
+        $this->lendings = LendingRequest::select('id', 'project_name')->where('group_id', $this->id)->get();
+
+        return count($this->items) > 0 || count($this->lendings) > 0;
     }
 
     public function delete(): void
     {
         $this->authorize('groups.delete');
 
+        // It may have been assigned since the confirmation was opened
+        if ($this->isInUse()) {
+            $this->modal('delete')->close();
+            $this->modal('usage')->show();
+
+            return;
+        }
+
+        // Read before deleting, as Livewire loads the model on first access
+        $title = $this->group->title;
         Group::where('id', $this->id)->delete();
-        Flux::toast(variant: 'success', text: trans('inventory.groupDeleted', ['group' => $this->group->title]));
+        Flux::toast(variant: 'success', text: trans('inventory.groupDeleted', ['group' => $title]));
         $this->redirect('/inventory/groups', navigate: true);
     }
 }

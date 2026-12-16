@@ -36,21 +36,35 @@ class PlacesView extends Component
     {
         $this->authorize('places.delete');
 
+        $this->modal($this->isInUse() ? 'usage' : 'delete')->show();
+    }
+
+    /**
+     * Load what still belongs to the place, which can only be deleted without it.
+     */
+    private function isInUse(): bool
+    {
         $this->items = Item::select('id', 'title')->where('place', $this->id)->get();
-        Place::select('title')->where('id', $this->id)->first();
-        if (count($this->items) === 0) {
-            $this->modal('delete')->show();
-        } else {
-            $this->modal('usage')->show();
-        }
+
+        return count($this->items) > 0;
     }
 
     public function delete(): void
     {
         $this->authorize('places.delete');
 
+        // It may have been assigned since the confirmation was opened
+        if ($this->isInUse()) {
+            $this->modal('delete')->close();
+            $this->modal('usage')->show();
+
+            return;
+        }
+
+        // Read before deleting, as Livewire loads the model on first access
+        $title = $this->place->title;
         Place::where('id', $this->id)->delete();
-        Flux::toast(variant: 'success', text: trans('inventory.placeDeleted', ['place' => $this->place->title]));
+        Flux::toast(variant: 'success', text: trans('inventory.placeDeleted', ['place' => $title]));
         $this->redirect('/inventory/places', navigate: true);
     }
 }

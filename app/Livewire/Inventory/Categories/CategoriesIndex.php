@@ -58,20 +58,33 @@ class CategoriesIndex extends Component
     {
         $this->authorize('categories.delete');
 
-        $this->items = Item::select('id', 'title')->where('category', $id)->get();
         $category = Category::select('title')->findOrFail($id);
         $this->categoryToDeleteID = $id;
         $this->categoryToDeleteTitle = $category->title;
-        if (count($this->items) === 0) {
-            $this->modal('delete')->show();
-        } else {
-            $this->modal('usage')->show();
-        }
+        $this->modal($this->isInUse($id) ? 'usage' : 'delete')->show();
+    }
+
+    /**
+     * Load what still belongs to the category, which can only be deleted without it.
+     */
+    private function isInUse(?int $id): bool
+    {
+        $this->items = Item::select('id', 'title')->where('category', $id)->get();
+
+        return count($this->items) > 0;
     }
 
     public function delete(): void
     {
         $this->authorize('categories.delete');
+
+        // It may have been assigned since the confirmation was opened
+        if ($this->isInUse($this->categoryToDeleteID)) {
+            $this->modal('delete')->close();
+            $this->modal('usage')->show();
+
+            return;
+        }
 
         Category::where('id', $this->categoryToDeleteID)->delete();
         Flux::toast(variant: 'success', text: trans('inventory.categoryDeleted', ['category' => $this->categoryToDeleteTitle]));

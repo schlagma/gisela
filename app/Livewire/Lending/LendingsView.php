@@ -6,7 +6,6 @@ use App\Mail\LendingReady;
 use App\Models\Group;
 use App\Models\InventoryImage;
 use App\Models\LendingEditHistory;
-use App\Models\LendingItem;
 use App\Models\LendingMessage;
 use App\Models\LendingRequest;
 use App\Models\User;
@@ -433,17 +432,7 @@ class LendingsView extends Component
     {
         $this->authorize('delete', $this->lendingRequest());
 
-        LendingItem::where('lending', $this->id)->delete();
-        LendingEditHistory::where('lending', $this->id)->delete();
         LendingRequest::where('id', $this->id)->delete();
-
-        LendingEditHistory::create([
-            'lending' => $this->id,
-            'name' => $this->currentUser()->name,
-            'user_id' => auth()->id(),
-            'action' => 'delete',
-            'date' => now(),
-        ]);
 
         Flux::toast(variant: 'success', text: __('lending.lendingRequestDeleted'));
         $this->redirectRoute('lending-all');

@@ -47,7 +47,7 @@
         </div>
     </div>
 
-    <x-group-check-usage-modal :items="$items" :groupTitle="$group->title" />
+    <x-group-check-usage-modal :items="$items" :lendings="$lendings" :groupTitle="$group->title" />
 
     <flux:modal name="delete" class="md:w-96">
         <div class="space-y-6">

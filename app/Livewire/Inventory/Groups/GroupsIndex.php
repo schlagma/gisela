@@ -4,6 +4,7 @@ namespace App\Livewire\Inventory\Groups;
 
 use App\Models\Group;
 use App\Models\Item;
+use App\Models\LendingRequest;
 use Flux\Flux;
 use Illuminate\Contracts\View\View;
 use Illuminate\Database\Eloquent\Collection;
@@ -33,6 +34,9 @@ class GroupsIndex extends Component
 
     /** @var Collection<int, Item>|array{} */
     public $items = [];
+
+    /** @var Collection<int, LendingRequest>|array{} */
+    public $lendings = [];
 
     public function render(): View
     {
@@ -64,20 +68,34 @@ class GroupsIndex extends Component
     {
         $this->authorize('groups.delete');
 
-        $this->items = Item::select('id', 'title')->where('group', $id)->get();
         $group = Group::select('title')->findOrFail($id);
         $this->groupToDeleteID = $id;
         $this->groupToDeleteTitle = $group->title;
-        if (count($this->items) === 0) {
-            $this->modal('delete')->show();
-        } else {
-            $this->modal('usage')->show();
-        }
+        $this->modal($this->isInUse($id) ? 'usage' : 'delete')->show();
+    }
+
+    /**
+     * Load what still belongs to the group, which can only be deleted without it.
+     */
+    private function isInUse(?int $id): bool
+    {
+        $this->items = Item::select('id', 'title')->where('group', $id)->get();
+        $this->lendings = LendingRequest::select('id', 'project_name')->where('group_id', $id)->get();
+
+        return count($this->items) > 0 || count($this->lendings) > 0;
     }
 
     public function delete(): void
     {
         $this->authorize('groups.delete');
+
+        // It may have been assigned since the confirmation was opened
+        if ($this->isInUse($this->groupToDeleteID)) {
+            $this->modal('delete')->close();
+            $this->modal('usage')->show();
+
+            return;
+        }
 
         Group::where('id', $this->groupToDeleteID)->delete();
         Flux::toast(variant: 'success', text: trans('inventory.groupDeleted', ['group' => $this->groupToDeleteTitle]));

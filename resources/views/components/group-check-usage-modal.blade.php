@@ -15,6 +15,15 @@
                         {{ $item->title }} ({{ $item->id }})
                     </flux:button>
                 @endforeach
+                @foreach($lendings as $lending)
+                    <flux:button
+                        wire:navigate
+                        href="{{ route('lending-view', ['id' => $lending->id]) }}"
+                        size="sm"
+                    >
+                        {{ __('lending.lending') }}: {{ $lending->project_name }} ({{ $lending->id }})
+                    </flux:button>
+                @endforeach
             </div>
         </div>
     </div>

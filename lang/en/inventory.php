@@ -146,5 +146,4 @@ return [
     'uploadAttachments' => 'Upload Attachments',
     'uploadPicture' => 'Upload Picture',
     'yes' => 'yes',
-    'yesAndNo' => 'yes and no',
 ];

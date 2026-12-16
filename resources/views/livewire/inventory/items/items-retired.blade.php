@@ -42,13 +42,13 @@
                 <flux:input icon="search" label="{{ __('inventory.description') }}" wire:model.live="description" clearable />
             </div>
             <flux:field>
-                <flux:label>{{ __('inventory.borrowable') }}</flux:select>
+                <flux:label>{{ __('inventory.borrowable') }}</flux:label>
                 <flux:select
                     variant="listbox"
-                    wire:model.change="borrowable"
+                    wire:model.live="borrowable"
                     icon="hand-helping"
                 >
-                    <flux:select.option value="">{{ __('inventory.yesAndNo') }}</flux:select.option>
+                    <flux:select.option value="">{{ __('common.all') }}</flux:select.option>
                     <flux:select.option value="yes">{{ __('common.yes') }}</flux:select.option>
                     <flux:select.option value="no">{{ __('common.no') }}</flux:select.option>
                 </flux:select>

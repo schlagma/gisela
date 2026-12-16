@@ -1,6 +1,7 @@
 <?php
 
 return [
+    'all' => 'Alle',
     'about' => 'Über',
     'add' => 'Hinzufügen',
     'and' => 'und',

@@ -145,5 +145,4 @@ return [
     'uploadAttachments' => 'Anhänge hochladen',
     'uploadPicture' => 'Bild hochladen',
     'yes' => 'ja',
-    'yesAndNo' => 'ja und nein',
 ];

@@ -157,29 +157,19 @@
         </div>
         <div class="space-y-6">
             @if(count($pictures) > 1)
-                <div x-data="{ currentImage: 0, imagesTotal: {{ count($pictures) }} }" class="relative">
-                    <div class="block mb-2">
-                        @foreach($pictures as $index => $picture)
+                <flux:carousel snap="mandatory" indicators aria-label="{{ __('inventory.images') }}">
+                    @foreach($pictures as $index => $picture)
+                        <flux:carousel.slide class="w-full" wire:key="picture-{{ $picture['filename'] }}">
                             <img
                                 src="{{ $picture['url'] }}"
                                 class="w-full rounded-lg border border-black/10 dark:border-white/10"
-                                x-show="currentImage === {{ $index }}"
                                 alt="{{ $item->title . ' (' . $index + 1 . '/' . count($pictures) . ')' }}"
                             />
-                        @endforeach
-                    </div>
-                    <div class="absolute bottom-0 left-0 p-3">
-                        <div class="bg-white/75 dark:bg-black/75 py-1 px-2 rounded text-xs shadow-xs">
-                            <span x-text="currentImage + 1"></span> / <span x-text="imagesTotal"></span>
-                        </div>
-                    </div>
-                    <flux:button.group class="absolute bottom-0 right-0 flex justify-end p-3">
-                        <flux:button size="sm" icon="chevron-left" title="{{ __('pagination.previous') }}" x-bind:disabled="!(currentImage > 0)" x-on:click="currentImage--" class="cursor-pointer disabled:cursor-not-allowed!" />
-                        <flux:button size="sm" icon="chevron-right" title="{{ __('pagination.next') }}" x-bind:disabled="!(currentImage < imagesTotal - 1)" x-on:click="currentImage++" class="cursor-pointer disabled:cursor-not-allowed!" />
-                    </flux:button.group>
-                </div>
+                        </flux:carousel.slide>
+                    @endforeach
+                </flux:carousel>
             @elseif(count($pictures) === 1)
-                <img class="w-full rounded-md border border-black/10 dark:border-white/10" src="{{ $pictures[0]['url'] }}" />
+                <img class="w-full rounded-lg border border-black/10 dark:border-white/10" src="{{ $pictures[0]['url'] }}" alt="{{ $item->title }}" />
             @endif
 
             @if(count($attachments) > 0)

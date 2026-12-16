@@ -611,7 +611,7 @@
     </div>
 
     @can('viewHistory', $lending)
-        <flux:modal name="history" class="md:w-96">
+        <flux:modal name="history" variant="flyout" class="w-full sm:w-[28rem] p-6!">
             <div class="space-y-8">
                 <flux:heading size="lg" class="modal-header">{{ __('common.history') }}</flux:heading>
 

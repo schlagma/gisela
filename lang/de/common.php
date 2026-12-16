@@ -32,6 +32,7 @@ return [
     'borrowable' => 'Ausleihbar',
     'view' => 'Anzeigen',
     'source_code' => 'Quelltext',
+    'infoMenu' => 'Informationen',
     'imprint' => 'Impressum',
     'privacyPolicy' => 'Datenschutz',
     'accessibility' => 'Barrierefreiheit',

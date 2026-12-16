@@ -21,6 +21,7 @@ return [
     'options' => 'Options',
     'view' => 'View',
     'sourceCode' => 'Source Code',
+    'infoMenu' => 'Information',
     'imprint' => 'Imprint',
     'legend' => 'Legend',
     'privacyPolicy' => 'Privacy Policy',

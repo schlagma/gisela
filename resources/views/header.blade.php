@@ -5,10 +5,27 @@
             {{ Breadcrumbs::render() }}
         @endif
     </div>
-    <div class="flex items-center gap-x-4 ml-auto">
+    <div class="flex items-center gap-x-2 ml-auto">
         @auth
             <livewire:cart-button />
         @endauth
+
+        <flux:dropdown align="end">
+            <flux:button variant="ghost" class="gap-1! px-2!" title="{{ __('common.infoMenu') }}" aria-label="{{ __('common.infoMenu') }}">
+                <flux:icon.info class="size-5" />
+                <flux:icon.chevron-down class="size-4" />
+            </flux:button>
+            <flux:menu>
+                <flux:modal.trigger name="info">
+                    <flux:menu.item icon="info">{{ __('common.about') }} {{ config('app.name') }} &hellip;</flux:menu.item>
+                </flux:modal.trigger>
+                <flux:menu.item icon="notebook-text" href="{{ route('documentation') }}" target="_blank" rel="noopener noreferrer">{{ __('common.documentation') }}</flux:menu.item>
+                <flux:menu.separator />
+                <flux:menu.item icon="badge-info" wire:navigate href="{{ route('imprint') }}">{{ __('common.imprint') }}</flux:menu.item>
+                <flux:menu.item icon="hat-glasses" wire:navigate href="{{ route('privacy') }}">{{ __('common.privacyPolicy') }}</flux:menu.item>
+                <flux:menu.item icon="accessibility" wire:navigate href="{{ route('accessibility') }}">{{ __('common.accessibility') }}</flux:menu.item>
+            </flux:menu>
+        </flux:dropdown>
 
         <flux:dropdown>
             @auth
@@ -53,17 +70,10 @@
                         {{ __('common.logout') }}
                     </flux:navmenu.item>
                 @endauth
-
-                <flux:navmenu.separator />
-                
-                @include('info')
-
-                <flux:navmenu.separator />
-
-                <flux:navmenu.item wire:navigate href="{{ route('imprint') }}">{{ __('common.imprint') }}</flux:navmenu.item>
-                <flux:navmenu.item wire:navigate href="{{ route('privacy') }}">{{ __('common.privacyPolicy') }}</flux:navmenu.item>
-                <flux:navmenu.item wire:navigate href="{{ route('accessibility') }}">{{ __('common.accessibility') }}</flux:navmenu.item>
             </flux:navmenu>
         </flux:dropdown>
+
+        {{-- Outside the dropdown, as it would close together with the menu --}}
+        @include('info')
     </div>
 </flux:navbar>

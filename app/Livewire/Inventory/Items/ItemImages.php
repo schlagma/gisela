@@ -24,7 +24,7 @@ class ItemImages extends Component
     public int $id;
 
     /** @var TemporaryUploadedFile|null */
-    #[Validate(['required', 'file', 'mimes:jpg,jpeg,png,webp', 'max:10240', 'dimensions:max_width=6000,max_height=6000'])]
+    #[Validate(['required', 'file', 'mimes:jpg,jpeg,png,webp,avif', 'max:10240', 'dimensions:max_width=6000,max_height=6000'])]
     public $imageUpload;
 
     #[Locked]

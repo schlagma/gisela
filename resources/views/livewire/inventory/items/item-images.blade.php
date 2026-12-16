@@ -63,10 +63,10 @@
                 </div>
             </div>
         @else
-            <flux:file-upload wire:model="imageUpload" accept="image/jpeg,image/png,image/webp">
+            <flux:file-upload wire:model="imageUpload" accept="image/jpeg,image/png,image/webp,image/avif">
                 <flux:file-upload.dropzone
                     :heading="__('common.dropFileHere')"
-                    text="JPEG, PNG, WebP"
+                    text="JPEG, PNG, WebP, AVIF"
                     class="h-[12rem]"
                 />
             </flux:file-upload>

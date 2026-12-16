@@ -82,6 +82,21 @@ test('the selected part of an image is stored in all sizes', function (): void {
     }
 });
 
+test('AVIF images can be cropped', function (): void {
+    $image = imagecreatefromstring(twoColoredJpeg()->getContent());
+    assert($image !== false);
+    ob_start();
+    imageavif($image, quality: 90);
+
+    ($this->page)()
+        ->set('imageUpload', UploadedFile::fake()->createWithContent('photo.avif', (string) ob_get_clean()))
+        ->assertSeeHtml('<cropper-canvas')
+        ->call('uploadImage', 200, 0, 200, 200)
+        ->assertHasNoErrors();
+
+    expect(storedColor(0.05, 0.5))->toBe('blue');
+});
+
 test('a selection outside of the image is limited to the image', function (int $x, int $y, int $width, int $height): void {
     ($this->page)()->set('imageUpload', twoColoredJpeg())->call('uploadImage', $x, $y, $width, $height)->assertHasNoErrors();
 

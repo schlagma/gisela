@@ -8,6 +8,7 @@ return [
     'back' => 'Zurück',
     'cancel' => 'Abbrechen',
     'clear' => 'Leeren',
+    'dropFileHere' => 'Datei hierher ziehen oder klicken zum Auswählen',
     'documentation' => 'Handbuch',
     'name' => 'Name',
     'description' => 'Beschreibung',

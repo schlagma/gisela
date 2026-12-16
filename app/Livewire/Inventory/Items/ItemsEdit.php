@@ -13,6 +13,7 @@ use Flux\Flux;
 use Illuminate\Contracts\View\View;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Image;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Livewire\Attributes\Locked;
@@ -20,7 +21,6 @@ use Livewire\Attributes\Validate;
 use Livewire\Component;
 use Livewire\Features\SupportFileUploads\TemporaryUploadedFile;
 use Livewire\WithFileUploads;
-use RuntimeException;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class ItemsEdit extends Component
@@ -106,6 +106,10 @@ class ItemsEdit extends Component
     #[Validate(['attachmentsInput.*' => 'mimetypes:application/pdf'])]
     public $attachmentsInput = [];
 
+    /** @var TemporaryUploadedFile|null */
+    #[Validate(['required', 'file', 'mimes:jpg,jpeg,png,webp', 'max:10240', 'dimensions:max_width=6000,max_height=6000'])]
+    public $imageUpload;
+
     #[Locked]
     public ?string $imageToDelete = null;
 
@@ -180,29 +184,34 @@ class ItemsEdit extends Component
         ])->title(__('inventory.editItem'));
     }
 
-    public function uploadImage(string $imageString): void
+    public function cancelImageUpload(): void
+    {
+        $this->reset('imageUpload');
+    }
+
+    public function uploadImage(int $x, int $y, int $width, int $height): void
     {
         $this->authorize('update', Item::findOrFail($this->id));
 
+        $this->validateOnly('imageUpload');
+        $upload = $this->imageUpload;
+        abort_unless($upload instanceof TemporaryUploadedFile, 422);
+
+        [$imageWidth, $imageHeight] = $this->displayedImageSize($upload->getRealPath());
+        $x = min(max($x, 0), $imageWidth - 1);
+        $y = min(max($y, 0), $imageHeight - 1);
+        $width = max(min($width, $imageWidth - $x), 1);
+        $height = max(min($height, $imageHeight - $y), 1);
+
+        $largest = Image::fromPath($upload->getRealPath())
+            ->crop($width, $height, $x, $y)
+            ->resize(1000, 1000)
+            ->toPng()
+            ->toBytes();
+
         $imgID = Str::uuid();
-        $img = imagecreatefromstring(base64_decode(str_replace('data:image/jpeg;base64,', '', $imageString)));
-        if ($img === false) {
-            throw new RuntimeException('Could not decode the uploaded image.');
-        }
-        $sizes = [200, 400, 600, 1000];
-
-        foreach ($sizes as $size) {
-            $imgFileName = $imgID.'_'.$size.'.avif';
-            $width = imagesx($img);
-            $height = imagesy($img);
-            $thumb = imagecreatetruecolor($size, $size);
-            imagecopyresized($thumb, $img, 0, 0, 0, 0, $size, $size, $width, $height);
-
-            ob_start();
-            imageavif($thumb);
-            $imgResult = ob_get_clean();
-
-            Storage::put('item-images/'.$imgFileName, $imgResult);
+        foreach ([200, 400, 600, 1000] as $size) {
+            Storage::put("item-images/{$imgID}_{$size}.avif", Image::fromBytes($largest)->resize($size, $size)->toAvif()->toBytes());
         }
 
         InventoryImage::create([
@@ -218,7 +227,23 @@ class ItemsEdit extends Component
             'date' => now(),
         ]);
 
+        $this->reset('imageUpload');
+
         Flux::toast(variant: 'success', text: trans('inventory.imageUploaded'));
+    }
+
+    /**
+     * The browser and Intervention Image rotate photos according to their EXIF data.
+     *
+     * @return array{int, int}
+     */
+    private function displayedImageSize(string $path): array
+    {
+        [$width, $height, $type] = getimagesize($path) ?: abort(422);
+        $exif = $type === IMAGETYPE_JPEG ? @exif_read_data($path) : false;
+        $orientation = is_array($exif) ? (int) ($exif['Orientation'] ?? 1) : 1;
+
+        return $orientation >= 5 ? [$height, $width] : [$width, $height];
     }
 
     public function prepareDeleteImage(string $filename): void

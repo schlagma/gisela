@@ -7,4 +7,11 @@ return [
     'after_or_equal' => 'Das Ende darf nicht vor dem Beginn liegen.',
     'required' => 'Dieses Feld ist erforderlich.',
     'uploaded' => 'Die Datei konnte nicht hochgeladen werden.',
+    'mimes' => 'Erlaubt sind nur Dateien der folgenden Typen: :values.',
+    'custom' => [
+        'imageUpload' => [
+            'dimensions' => 'Das Bild darf höchstens 6000 × 6000 Pixel groß sein.',
+            'max' => 'Die Datei darf höchstens 10 MB groß sein.',
+        ],
+    ],
 ];

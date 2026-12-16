@@ -20,7 +20,10 @@
         </flux:field>
         <flux:button icon="funnel" x-on:click="expanded = !expanded" x-bind:aria-expanded="expanded" aria-controls="more-filters">
             <span class="flex items-center gap-2">
-                <span x-text="expanded ? @js(__('inventory.lessFilters')) : @js(__('inventory.moreFilters'))">{{ __('inventory.moreFilters') }}</span>
+                <span class="grid text-start *:col-start-1 *:row-start-1">
+                    <span x-bind:class="expanded && 'invisible'">{{ __('inventory.moreFilters') }}</span>
+                    <span x-bind:class="expanded || 'invisible'" x-cloak>{{ __('inventory.lessFilters') }}</span>
+                </span>
                 <flux:icon name="chevron-down" variant="micro" class="transition-transform" x-bind:class="expanded && 'rotate-180'" />
             </span>
         </flux:button>

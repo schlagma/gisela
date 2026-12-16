@@ -205,13 +205,39 @@
         @apply text-lg! font-semibold;
     }
 
-    /*:root {
-        --fc-button-bg-color: var(--color-accent) !important;
-        --fc-button-text-color: var(--color-accent-foreground) !important;
-    }*/
+    .fc .fc-toolbar {
+        @apply max-sm:flex-col max-sm:items-start! max-sm:gap-3;
+    }
+
+    .fc .fc-toolbar-chunk:empty {
+        @apply max-sm:hidden;
+    }
+
+    /* Like the buttons of Flux */
+    .fc .fc-button {
+        @apply inline-flex! items-center justify-center h-10 px-4! py-0! rounded-lg! text-sm! font-medium! shadow-xs! bg-white! hover:bg-zinc-50! dark:bg-zinc-700! dark:hover:bg-zinc-600/75! text-zinc-800! dark:text-white! border! border-zinc-200! border-b-zinc-300/80! dark:border-zinc-600!;
+    }
+
+    .fc .fc-button:disabled {
+        @apply opacity-75! cursor-default pointer-events-none;
+    }
+
+    .fc .fc-button:focus-visible {
+        @apply outline-2! outline-offset-2! outline-accent!;
+    }
+
+    .fc .fc-button-group > .fc-button {
+        @apply w-10 px-0! not-first:rounded-s-none! not-last:rounded-e-none!;
+    }
+
+    .fc .fc-button .fc-icon {
+        @apply flex! items-center justify-center text-lg! leading-none!;
+    }
 
     .dark {
         --fc-border-color: var(--color-zinc-700) !important;
+        --fc-page-bg-color: var(--color-zinc-900) !important;
+        --fc-list-event-hover-bg-color: var(--color-zinc-800) !important;
     }
 
     /* Custom Styles */

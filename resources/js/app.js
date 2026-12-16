@@ -8,11 +8,59 @@ window.MaplibreGeocoder = MaplibreGeocoder;
 import 'cropperjs';
 
 import { Calendar } from 'fullcalendar';
-window.Calendar = Calendar;
 import deLocale from '@fullcalendar/core/locales/de';
-window.calendarLocales = [deLocale];
 
 document.addEventListener('alpine:init', () => {
+    Alpine.data('lendingsCalendar', (events, locale) => {
+        const smallScreen = window.matchMedia('(max-width: 639px)');
+        const view = () => (smallScreen.matches ? 'listMonth' : 'dayGridMonth');
+        // Not properties: Alpine's proxies would break the calendar
+        let calendar = null;
+        let observer = null;
+        let width = 0;
+
+        return {
+            init() {
+                // The calendar can only measure its size while the flyout is open
+                observer = new ResizeObserver(([entry]) => {
+                    if (entry.contentRect.width === width) {
+                        return;
+                    }
+                    width = entry.contentRect.width;
+                    if (width > 0) {
+                        this.show();
+                    }
+                });
+                observer.observe(this.$el);
+            },
+
+            show() {
+                if (calendar) {
+                    calendar.changeView(view());
+                    calendar.updateSize();
+                    return;
+                }
+
+                calendar = new Calendar(this.$root, {
+                    initialView: view(),
+                    locales: [deLocale],
+                    locale,
+                    firstDay: 1,
+                    height: 'auto',
+                    displayEventTime: false,
+                    handleWindowResize: false,
+                    events,
+                });
+                calendar.render();
+            },
+
+            destroy() {
+                observer.disconnect();
+                calendar?.destroy();
+            },
+        };
+    });
+
     Alpine.data('cropper', () => ({
         saving: false,
 

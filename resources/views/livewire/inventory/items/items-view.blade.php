@@ -29,12 +29,7 @@
             @endif
         @endcan
         @if($item->borrowable && !$item->date_of_retirement)
-            <flux:button
-                icon="calendar-range"
-                href="{{ route('items-lendings', ['id' => $item->id]) }}"
-            >
-                {{ __('inventory.confirmedLendings') }}
-            </flux:button>
+            <livewire:inventory.items.confirmed-lendings :id="$item->id" />
         @endif
         @can('viewHistory', $record)
             <flux:modal.trigger name="history">

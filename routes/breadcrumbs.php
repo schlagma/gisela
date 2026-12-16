@@ -42,13 +42,6 @@ Breadcrumbs::for('items-edit', function (BreadcrumbTrail $trail, string $id): vo
     $trail->push(trans('common.edit'));
 });
 
-// Home > Inventory > ID > Confirmed Lendings
-Breadcrumbs::for('items-lendings', function (BreadcrumbTrail $trail, string $id): void {
-    $trail->parent('inventory');
-    $trail->push($id, route('items-view', ['id' => $id]));
-    $trail->push(trans('inventory.confirmedLendings'));
-});
-
 // Home > Inventory > Retired Items
 Breadcrumbs::for('items-retired', function (BreadcrumbTrail $trail): void {
     $trail->parent('inventory');

@@ -8,7 +8,6 @@ use App\Livewire\Inventory\Groups\GroupsAdd;
 use App\Livewire\Inventory\Groups\GroupsEdit;
 use App\Livewire\Inventory\Groups\GroupsIndex;
 use App\Livewire\Inventory\Groups\GroupsView;
-use App\Livewire\Inventory\Items\ConfirmedLendings;
 use App\Livewire\Inventory\Items\ItemsAdd;
 use App\Livewire\Inventory\Items\ItemsEdit;
 use App\Livewire\Inventory\Items\ItemsIndex;
@@ -51,7 +50,6 @@ Route::group(['middleware' => ['auth']], function (): void {
     Route::get('/inventory/items/add', ItemsAdd::class)->name('items-add')->can('items.create');
     Route::get('/inventory/items/{id}/view', ItemsView::class)->name('items-view')->whereNumber('id');
     Route::get('/inventory/items/{id}/edit', ItemsEdit::class)->name('items-edit')->can('items.update')->whereNumber('id');
-    Route::get('/inventory/items/{id}/lendings', ConfirmedLendings::class)->name('items-lendings')->whereNumber('id');
 
     Route::get('/inventory/groups', GroupsIndex::class)->name('groups-index');
     Route::get('/inventory/groups/add', GroupsAdd::class)->name('groups-add')->can('groups.create');

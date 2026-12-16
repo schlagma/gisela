@@ -1,11 +1,14 @@
 <?php
 
+use App\Livewire\Inventory\Items\ConfirmedLendings;
 use App\Models\Category;
 use App\Models\Group;
 use App\Models\Item;
 use App\Models\LendingRequest;
 use App\Models\Place;
 use App\Models\User;
+use Illuminate\Support\Facades\DB;
+use Livewire\Livewire;
 
 beforeEach(function (): void {
     $this->withoutVite();
@@ -48,7 +51,6 @@ beforeEach(function (): void {
 dataset('pages with a record', [
     ['items-view', 'item'],
     ['items-edit', 'item'],
-    ['items-lendings', 'item'],
     ['groups-view', 'group'],
     ['groups-edit', 'group'],
     ['places-view', 'place'],
@@ -64,6 +66,30 @@ test('pages of a record render with their breadcrumbs', function (string $route,
         ->get(route($route, ['id' => $this->ids[$record]]))
         ->assertOk();
 })->with('pages with a record');
+
+test('confirmed lendings are shown for borrowable items only', function (): void {
+    $this->actingAs($this->admin)
+        ->get(route('items-view', ['id' => $this->ids['item']]))
+        ->assertSee('data-modal="confirmed-lendings"', false);
+
+    Item::where('id', $this->ids['item'])->update(['borrowable' => false]);
+
+    $this->get(route('items-view', ['id' => $this->ids['item']]))
+        ->assertOk()
+        ->assertDontSee('data-modal="confirmed-lendings"', false);
+});
+
+test('confirmed lendings include the day of return', function (): void {
+    LendingRequest::where('id', $this->ids['lending'])->update(['status' => '3']);
+    DB::table('lending_items')->insert(['lending' => $this->ids['lending'], 'item' => $this->ids['item'], 'number' => 1]);
+
+    $lendings = Livewire::actingAs($this->admin)
+        ->test(ConfirmedLendings::class, ['id' => $this->ids['item']])
+        ->viewData('lendings');
+
+    expect($lendings)->toHaveCount(1)
+        ->and($lendings[0]['end'])->toBe('2026-12-03');
+});
 
 test('non-numeric ids are not found', function (): void {
     $this->actingAs($this->admin)

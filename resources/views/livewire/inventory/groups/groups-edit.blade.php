@@ -25,27 +25,31 @@
                         @foreach($roles as $role)
                             <flux:input.group class="w-auto!">
                                 <flux:input.group.prefix size="sm" class="rounded-l-md">{{ $role->role }}</flux:input.group.prefix>
-                                <flux:button
-                                    icon="x"
-                                    size="sm"
-                                    title="{{ __('inventory.removeRole') }}"
-                                    wire:click="removeRole({{ $role->id }})"
-                                    class="cursor-pointer"
-                                />
+                                @can('groups.update-roles')
+                                    <flux:button
+                                        icon="x"
+                                        size="sm"
+                                        title="{{ __('inventory.removeRole') }}"
+                                        wire:click="removeRole({{ $role->id }})"
+                                        class="cursor-pointer"
+                                    />
+                                @endcan
                             </flux:input.group>
                         @endforeach
                     </div>
                 @endif
 
-                <flux:input.group>
-                    <flux:input placeholder="{{ __('inventory.role') }}" wire:model="newRole" />
-                    <flux:button
-                        icon="plus"
-                        title="{{ __('inventory.addRole') }}"
-                        wire:click="addRole"
-                        class="cursor-pointer"
-                    />
-                </flux:input.group>
+                @can('groups.update-roles')
+                    <flux:input.group>
+                        <flux:input placeholder="{{ __('inventory.role') }}" wire:model="newRole" />
+                        <flux:button
+                            icon="plus"
+                            title="{{ __('inventory.addRole') }}"
+                            wire:click="addRole"
+                            class="cursor-pointer"
+                        />
+                    </flux:input.group>
+                @endcan
             </div>
         </div>
     </div>

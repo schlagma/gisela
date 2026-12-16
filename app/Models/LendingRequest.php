@@ -65,6 +65,43 @@ class LendingRequest extends Model
     }
 
     /**
+     * Whether the lending request was approved at least once, but the items are not issued yet.
+     */
+    public function hasPendingApprovals(): bool
+    {
+        return in_array((int) $this->status, [2, 3], true);
+    }
+
+    /**
+     * Withdraw the approvals after a change to what was approved, so it is
+     * checked again. Does nothing once the items are issued.
+     */
+    public function resetApprovals(User $user): void
+    {
+        if (! $this->hasPendingApprovals()) {
+            return;
+        }
+
+        $this->update([
+            'status' => 1,
+            'ab_ok_date' => null,
+            'ab_name' => null,
+            'ab_user_id' => null,
+            'hv_ok_date' => null,
+            'hv_name' => null,
+            'hv_user_id' => null,
+        ]);
+
+        LendingEditHistory::create([
+            'lending' => $this->id,
+            'name' => $user->name,
+            'user_id' => $user->id,
+            'action' => 'change_status',
+            'date' => now(),
+        ]);
+    }
+
+    /**
      * Limit the query to the lending requests the user may update, matching LendingRequestPolicy::update().
      *
      * @param  Builder<static>  $query

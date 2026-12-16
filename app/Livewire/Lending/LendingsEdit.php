@@ -6,12 +6,26 @@ use App\Models\LendingEditHistory;
 use App\Models\LendingRequest;
 use App\Models\User;
 use Illuminate\Contracts\View\View;
+use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\Gate;
 use Livewire\Attributes\Locked;
 use Livewire\Component;
 
 class LendingsEdit extends Component
 {
+    /**
+     * What the approvals are based on; contact details can change without a new approval.
+     */
+    private const array APPROVED_FIELDS = [
+        'project_name',
+        'project_description',
+        'organization',
+        'name',
+        'notes',
+    ];
+
+    private const array APPROVED_DATES = ['project_begin', 'project_end', 'pickup', 'return'];
+
     #[Locked]
     public int $id;
 
@@ -105,6 +119,20 @@ class LendingsEdit extends Component
         return auth()->user() ?? abort(401);
     }
 
+    /**
+     * @param  array<string, mixed>  $data
+     */
+    private function changesApprovedData(LendingRequest $lending, array $data): bool
+    {
+        foreach (self::APPROVED_FIELDS as $field) {
+            if ((string) $lending->getAttribute($field) !== (string) $data[$field]) {
+                return true;
+            }
+        }
+
+        return array_any(self::APPROVED_DATES, fn (string $field): bool => ! Date::parse($lending->getAttribute($field))->equalTo(Date::parse($data[$field])));
+    }
+
     public function save(): void
     {
         $lending = $this->authorizeAccess();
@@ -129,7 +157,11 @@ class LendingsEdit extends Component
             $data['user_id'] = User::findOrFail($this->userId)->id;
         }
 
-        LendingRequest::where('id', $this->id)->update($data);
+        $approvedDataChanged = $this->changesApprovedData($lending, $data);
+        $lending->update($data);
+        if ($approvedDataChanged) {
+            $lending->resetApprovals($this->currentUser());
+        }
 
         LendingEditHistory::create([
             'lending' => $this->id,

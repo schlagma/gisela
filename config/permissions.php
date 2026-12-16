@@ -63,6 +63,7 @@ return [
     'groups' => [
         'create' => ['admin', 'hv'],
         'update' => ['admin', 'hv'],
+        'update-roles' => ['admin'],
         'delete' => ['admin', 'hv'],
         'view-roles' => $editors,
     ],

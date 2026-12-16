@@ -41,22 +41,23 @@ function userWithGroups(array $groups): User
 }
 
 dataset('lending actions', [
-    // action, users allowed (by key), users denied (by key)
+    // action, users allowed (by key), users denied (by key), state of the lending request the action requires
     'view' => ['view', ['admin', 'hv', 'kv', 'officer', 'applicant'], ['otherOfficer', 'user']],
     'update' => ['update', ['admin', 'hv', 'kv', 'officer'], ['otherOfficer', 'applicant', 'user']],
     'approve as lending officer' => ['approveAsLendingOfficer', ['admin', 'officer'], ['hv', 'kv', 'otherOfficer', 'applicant']],
     'approve as budget officer' => ['approveAsBudgetOfficer', ['admin', 'hv'], ['kv', 'officer', 'applicant']],
     'reject' => ['reject', ['admin', 'hv', 'officer'], ['kv', 'otherOfficer', 'applicant']],
     'set deposit' => ['setDeposit', ['admin', 'hv'], ['kv', 'officer', 'applicant']],
-    'confirm deposit paid' => ['confirmDepositPaid', ['admin', 'kv'], ['hv', 'officer', 'applicant']],
-    'issue' => ['issue', ['admin', 'officer'], ['hv', 'kv', 'otherOfficer', 'applicant']],
-    'take back' => ['takeBack', ['admin', 'officer'], ['hv', 'kv', 'otherOfficer', 'applicant']],
+    'confirm deposit paid' => ['confirmDepositPaid', ['admin', 'kv'], ['hv', 'officer', 'applicant'], ['status' => '3', 'deposit' => 50]],
+    'issue' => ['issue', ['admin', 'officer'], ['hv', 'kv', 'otherOfficer', 'applicant'], ['status' => '3', 'ab_ok_date' => '2026-11-01', 'hv_ok_date' => '2026-11-01']],
+    'take back' => ['takeBack', ['admin', 'officer'], ['hv', 'kv', 'otherOfficer', 'applicant'], ['status' => '4']],
     'withdraw' => ['withdraw', ['applicant'], ['admin', 'hv', 'officer', 'user']],
     'assign user' => ['assignUser', ['admin'], ['hv', 'kv', 'officer']],
     'delete' => ['delete', ['admin'], ['hv', 'kv', 'officer', 'applicant']],
 ]);
 
-test('lending actions are allowed for the configured roles only', function (string $action, array $allowed, array $denied): void {
+test('lending actions are allowed for the configured roles only', function (string $action, array $allowed, array $denied, array $state = []): void {
+    $this->lending->update($state);
     $users = [
         'admin' => userWithGroups(['admin']),
         'hv' => userWithGroups(['hv']),

@@ -1,6 +1,10 @@
 <div class="px-6 pt-6 sm:px-8 overflow-y-auto flex flex-col h-full space-y-8" x-data="{ project_name: @js($projectName) }">
     <flux:heading size="xl" x-text="project_name" />
 
+    @if ($lending->hasPendingApprovals())
+        <flux:callout variant="warning" icon="circle-alert" heading="{{ __('lending.changesResetApprovals') }}" />
+    @endif
+
     <div class="grid grid-cols-1 gap-6 sm:grid-cols-2">
         <flux:field class="col-span-full">
             <flux:label>{{ __('lending.event') }}</flux:label>

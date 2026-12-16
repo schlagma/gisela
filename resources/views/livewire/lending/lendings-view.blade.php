@@ -242,7 +242,7 @@
                 </div>
                 @endif
                 @if($lending->status < 4 || $lending->status == 7)
-                    @can('reject', $lending)
+                    @can('viewRejection', $lending)
                         @if($lending->status != 7)
                             <hr class="my-4 border-zinc-200 dark:border-zinc-600" />
                         @endif

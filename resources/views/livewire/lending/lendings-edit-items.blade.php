@@ -2,6 +2,9 @@
     <div>
         <flux:heading size="xl">{{ __('lending.editItems') }}</flux:heading>
     </div>
+    @if ($lending->hasPendingApprovals())
+        <flux:callout variant="warning" icon="circle-alert" heading="{{ __('lending.changesResetApprovals') }}" />
+    @endif
     <div>
         <flux:table>
             <flux:table.columns>

@@ -35,39 +35,83 @@ class LendingRequestPolicy
         return $this->allows($user, 'assign-user', $lending);
     }
 
+    /**
+     * An approval is given once, while the lending request is being processed.
+     */
     public function approveAsLendingOfficer(User $user, LendingRequest $lending): bool
     {
-        return $this->allows($user, 'approve-as-lending-officer', $lending);
+        return $this->allows($user, 'approve-as-lending-officer', $lending)
+            && $this->hasStatus($lending, 1, 2)
+            && $lending->ab_ok_date === null;
     }
 
+    /**
+     * An approval is given once, while the lending request is being processed.
+     */
     public function approveAsBudgetOfficer(User $user, LendingRequest $lending): bool
     {
-        return $this->allows($user, 'approve-as-budget-officer', $lending);
+        return $this->allows($user, 'approve-as-budget-officer', $lending)
+            && $this->hasStatus($lending, 1, 2)
+            && $lending->hv_ok_date === null;
     }
 
+    /**
+     * A lending request can only be rejected until the items are issued.
+     */
     public function reject(User $user, LendingRequest $lending): bool
+    {
+        return $this->allows($user, 'reject', $lending)
+            && $this->hasStatus($lending, 1, 2, 3);
+    }
+
+    /**
+     * Who may reject a lending request may also see why it was rejected.
+     */
+    public function viewRejection(User $user, LendingRequest $lending): bool
     {
         return $this->allows($user, 'reject', $lending);
     }
 
+    /**
+     * The deposit is fixed once the lending is ready for pickup or the deposit is paid.
+     */
     public function setDeposit(User $user, LendingRequest $lending): bool
     {
-        return $this->allows($user, 'set-deposit', $lending);
+        return $this->allows($user, 'set-deposit', $lending)
+            && $this->hasStatus($lending, 1, 2)
+            && $lending->deposit_paid_date === null;
     }
 
+    /**
+     * A deposit can be paid once, after the lending request was approved.
+     */
     public function confirmDepositPaid(User $user, LendingRequest $lending): bool
     {
-        return $this->allows($user, 'confirm-deposit-paid', $lending);
+        return $this->allows($user, 'confirm-deposit-paid', $lending)
+            && $this->hasStatus($lending, 3, 4, 5)
+            && $lending->deposit > 0
+            && $lending->deposit_paid_date === null;
     }
 
+    /**
+     * Items are only issued with both approvals and after the deposit, if any, was paid.
+     */
     public function issue(User $user, LendingRequest $lending): bool
     {
-        return $this->allows($user, 'issue', $lending);
+        return $this->allows($user, 'issue', $lending)
+            && $this->hasStatus($lending, 3)
+            && $lending->ab_ok_date !== null
+            && $lending->hv_ok_date !== null
+            && ($lending->deposit <= 0 || $lending->deposit_paid_date !== null);
     }
 
+    /**
+     * Only issued items can be taken back.
+     */
     public function takeBack(User $user, LendingRequest $lending): bool
     {
-        return $this->allows($user, 'take-back', $lending);
+        return $this->allows($user, 'take-back', $lending)
+            && $this->hasStatus($lending, 4);
     }
 
     /**
@@ -75,7 +119,7 @@ class LendingRequestPolicy
      */
     public function withdraw(User $user, LendingRequest $lending): bool
     {
-        return $this->allows($user, 'withdraw', $lending) && in_array((int) $lending->status, [1, 2], true);
+        return $this->allows($user, 'withdraw', $lending) && $this->hasStatus($lending, 1, 2);
     }
 
     public function exportPdf(User $user, LendingRequest $lending): bool
@@ -91,6 +135,11 @@ class LendingRequestPolicy
     public function delete(User $user, LendingRequest $lending): bool
     {
         return $this->allows($user, 'delete', $lending);
+    }
+
+    private function hasStatus(LendingRequest $lending, int ...$statuses): bool
+    {
+        return in_array((int) $lending->status, $statuses, true);
     }
 
     /**

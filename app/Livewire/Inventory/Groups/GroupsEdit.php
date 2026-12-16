@@ -64,7 +64,7 @@ class GroupsEdit extends Component
 
     public function addRole(): void
     {
-        $this->authorize('groups.update');
+        $this->authorize('groups.update-roles');
 
         GroupRoles::create([
             'group' => $this->id,
@@ -76,9 +76,9 @@ class GroupsEdit extends Component
 
     public function removeRole(int $id): void
     {
-        $this->authorize('groups.update');
+        $this->authorize('groups.update-roles');
 
-        GroupRoles::where('id', $id)->delete();
+        GroupRoles::where('group', $this->id)->where('id', $id)->delete();
 
         Flux::toast(variant: 'success', text: trans('inventory.roleRemoved'));
     }

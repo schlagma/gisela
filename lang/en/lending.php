@@ -10,6 +10,7 @@ return [
     'cartIsEmpty' => 'The lending cart is empty.',
     'cartIsEmptyText' => 'To add an item to the lending cart, open the options menu in the line of the item in the inventory list and click on Add.',
     'changePossible' => 'Change possible',
+    'changesResetApprovals' => 'If you change the project, the dates or the items, the request has to be approved again.',
     'contactData' => 'Contact Data',
     'currentLendings' => 'Current Lendings',
     'currentStatus' => 'Current status',

@@ -9,6 +9,7 @@ return [
     'cartIsEmpty' => 'Der Ausleihe-Warenkorb ist leer.',
     'cartIsEmptyText' => 'Um einen Gegenstand zum Warenkorb hinzuzufügen, öffne im Inventarverzeichnis das Optionsmenü in der Zeile des Gegenstandes und klicke dort auf Ausleihen.',
     'changePossible' => 'Änderung möglich',
+    'changesResetApprovals' => 'Wenn du Projekt, Zeitraum oder Gegenstände änderst, müssen die Freigaben erneut erteilt werden.',
     'contactData' => 'Kontaktdaten',
     'currentStatus' => 'Aktueller Status',
     'deposit' => 'Kaution',

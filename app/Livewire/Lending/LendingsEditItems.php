@@ -112,6 +112,7 @@ class LendingsEditItems extends Component
             ->get();
 
         return view('livewire.lending.lendings-edit-items', [
+            'lending' => $lending,
             'pictures' => $pictures,
             'selectableItems' => $selectableItems,
         ])->title(__('lending.editItems'));
@@ -132,12 +133,17 @@ class LendingsEditItems extends Component
         }
         Validator::make(Arr::undot($data), $rules)->validate();
 
+        $changed = 0;
         foreach ($this->items ?? [] as $item) {
-            LendingItem::where('lending', $this->id)
+            $changed += LendingItem::where('lending', $this->id)
                 ->where('item', $item->id)
+                ->where('number', '!=', $item->number)
                 ->update([
                     'number' => $item->number,
                 ]);
+        }
+        if ($changed > 0) {
+            $lending->resetApprovals($this->currentUser());
         }
 
         LendingEditHistory::create([
@@ -159,11 +165,16 @@ class LendingsEditItems extends Component
             ->where('borrowable', true)
             ->pluck('id');
 
+        $added = false;
         foreach ($itemIds as $item) {
-            LendingItem::firstOrCreate(
+            $lendingItem = LendingItem::firstOrCreate(
                 ['lending' => $this->id, 'item' => $item],
                 ['number' => 1],
             );
+            $added = $added || $lendingItem->wasRecentlyCreated;
+        }
+        if ($added) {
+            $lending->resetApprovals($this->currentUser());
         }
 
         $this->loadItems();
@@ -179,9 +190,12 @@ class LendingsEditItems extends Component
 
     public function removeItem(int|string $id): void
     {
-        $this->authorize('updateItems', $this->lendingRequest());
+        $lending = $this->lendingRequest();
+        $this->authorize('updateItems', $lending);
 
-        LendingItem::where('lending', $this->id)->where('item', $id)->delete();
+        if (LendingItem::where('lending', $this->id)->where('item', $id)->delete() > 0) {
+            $lending->resetApprovals($this->currentUser());
+        }
 
         $this->loadItems();
 

@@ -253,25 +253,33 @@
                         @endforeach
                     </div>
                 @endif
-                <flux:field class="flex flex-col">
-                    <flux:label>{{ __('inventory.uploadAttachments') }}</flux:label>
-                    <input
-                        type="file"
-                        wire:model="attachmentsInput"
-                        multiple
-                        accept="application/pdf"
-                        class="h-[12rem] border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-800 shadow-xsh rounded-lg p-2"
+                <flux:heading class="mb-2">{{ __('inventory.uploadAttachments') }}</flux:heading>
+                <flux:file-upload
+                    wire:model="attachmentsInput"
+                    multiple
+                    accept="application/pdf"
+                    x-on:livewire-upload-finish="$el.clear()"
+                >
+                    <flux:file-upload.dropzone
+                        :heading="__('common.dropFilesHere')"
+                        text="PDF"
+                        class="h-[12rem]"
                     />
-                    <flux:error name="attachmentsInput" />
-                </flux:field>
+                </flux:file-upload>
+                <flux:error name="attachmentsInput" />
                 @if(count($attachmentsInput) > 0)
                     <div class="mt-3 flex flex-col gap-2">
                         @foreach($attachmentsInput as $index => $file)
-                            <flux:file-item :heading="$file->getClientOriginalName()">
+                            <flux:file-item
+                                :heading="$file->getClientOriginalName()"
+                                :size="$file->getSize()"
+                                :invalid="$errors->has('attachmentsInput.'.$index)"
+                                wire:key="attachment-{{ $file->getFilename() }}"
+                            >
                                 <x-slot name="actions">
                                     <flux:file-item.remove
                                         wire:click="removeAttachmentFromInput({{ $index }})"
-                                        aria-label="{{ 'Remove file: ' . $file->getClientOriginalName() }}"
+                                        aria-label="{{ __('Remove file') }}: {{ $file->getClientOriginalName() }}"
                                     />
                                 </x-slot>
                             </flux:file-item>

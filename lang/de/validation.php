@@ -7,6 +7,7 @@ return [
     'after_or_equal' => 'Das Ende darf nicht vor dem Beginn liegen.',
     'required' => 'Dieses Feld ist erforderlich.',
     'uploaded' => 'Die Datei konnte nicht hochgeladen werden.',
+    'mimetypes' => 'Erlaubt sind nur Dateien der folgenden Typen: :values.',
     'mimes' => 'Erlaubt sind nur Dateien der folgenden Typen: :values.',
     'custom' => [
         'imageUpload' => [

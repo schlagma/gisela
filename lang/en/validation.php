@@ -7,6 +7,7 @@ return [
     'after_or_equal' => 'The end must not be before the start.',
     'required' => 'This field is required.',
     'uploaded' => 'The file failed to upload.',
+    'mimetypes' => 'Only files of the following types are allowed: :values.',
     'mimes' => 'Only files of the following types are allowed: :values.',
     'custom' => [
         'imageUpload' => [

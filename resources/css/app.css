@@ -219,10 +219,6 @@
         @apply w-full px-4 py-3 bg-zinc-100 dark:bg-zinc-800 text-base! font-bold ring-1 ring-zinc-200 dark:ring-zinc-700 rounded-t-lg border-b-0;
     }
     
-    input[type="file"] {
-        @apply dark:border-zinc-700;
-    }
-
     .message-left {
         @apply relative mb-4;
     }

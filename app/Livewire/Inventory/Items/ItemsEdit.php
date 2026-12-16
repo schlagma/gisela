@@ -280,17 +280,27 @@ class ItemsEdit extends Component
         $this->modal('delete-image')->close();
     }
 
+    public function updatedAttachmentsInput(): void
+    {
+        $this->validateOnly('attachmentsInput.*');
+    }
+
     public function removeAttachmentFromInput(int $index): void
     {
         $attachment = $this->attachmentsInput[$index];
         $attachment->delete();
         unset($this->attachmentsInput[$index]);
         $this->attachmentsInput = array_values($this->attachmentsInput);
+
+        $this->resetValidation();
+        $this->validateOnly('attachmentsInput.*');
     }
 
     public function uploadAttachments(): void
     {
         $this->authorize('update', Item::findOrFail($this->id));
+
+        $this->validateOnly('attachmentsInput.*');
 
         foreach ($this->attachmentsInput as $file) {
             $filename = Str::uuid().'.pdf';

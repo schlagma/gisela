@@ -41,6 +41,7 @@ return [
     'license' => 'EUPL 1.2 (or later)',
     'translate' => 'Translate',
     'dropFileHere' => 'Drop file here or click to browse',
+    'dropFilesHere' => 'Drop files here or click to browse',
     'and' => 'and',
     'contributors' => 'contributors',
     'updated' => 'Updated',

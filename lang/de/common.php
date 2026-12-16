@@ -9,6 +9,7 @@ return [
     'cancel' => 'Abbrechen',
     'clear' => 'Leeren',
     'dropFileHere' => 'Datei hierher ziehen oder klicken zum Auswählen',
+    'dropFilesHere' => 'Dateien hierher ziehen oder klicken zum Auswählen',
     'documentation' => 'Handbuch',
     'name' => 'Name',
     'description' => 'Beschreibung',

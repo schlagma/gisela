@@ -34,7 +34,7 @@
     </div>
 
     <div id="more-filters" x-show="expanded" x-collapse x-cloak>
-        <div class="grid md:grid-cols-2 gap-6 mt-4 p-4 border border-zinc-200 dark:border-zinc-700 rounded-lg">
+        <div class="grid md:grid-cols-2 gap-3 pt-3">
             <flux:field>
                 <flux:label>{{ __('inventory.categories') }}</flux:label>
                 <flux:pillbox searchable multiple wire:model.live="category" placeholder="{{ __('inventory.filterByCategory') }}">

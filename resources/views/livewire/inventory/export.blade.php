@@ -237,12 +237,12 @@
     </div>
 
 
-    <div class="mt-auto py-6 -mx-8 px-8 flex flex-col sm:flex-row gap-3 items-center justify-end border-t border-zinc-200 dark:border-zinc-700 bg-zinc-100 dark:bg-zinc-800">
+    <x-page-footer>
         <flux:button variant="primary" icon="file-text" wire:click="export('pdf')">
             {{ __('inventory.exportAsPDF') }}
         </flux:button>
         <flux:button variant="primary" icon="file-spreadsheet" wire:click="export('csv')">
             {{ __('inventory.exportAsCSV') }}
         </flux:button>
-    </div>
+    </x-page-footer>
 </div>

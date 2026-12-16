@@ -38,6 +38,12 @@
     main > div {
         @apply w-full;
     }
+
+    main > div > :not(.page-footer, :has(> .page-footer)),
+    main > div > :has(> .page-footer) > :not(.page-footer),
+    .page-footer > div {
+        @apply w-full max-w-7xl mx-auto;
+    }
     
     /* --- */
 

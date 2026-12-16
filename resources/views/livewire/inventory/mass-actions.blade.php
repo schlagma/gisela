@@ -73,12 +73,12 @@
         </div>
     </div>
 
-    <div class="py-6 -mx-8 mt-auto px-8 flex items-center justify-end gap-x-4 border-t border-zinc-200 dark:border-zinc-700 bg-zinc-100 dark:bg-zinc-800">
+    <x-page-footer>
         <flux:button icon="ban" wire:navigate href="{{ route('items-index') }}">
             {{ __('common.cancel') }}
         </flux:button>
         <flux:button variant="primary" icon="save" wire:click="save">
             {{ __('common.apply') }}
         </flux:button>
-    </div>
+    </x-page-footer>
 </div>

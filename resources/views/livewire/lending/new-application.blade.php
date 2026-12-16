@@ -42,7 +42,7 @@
         </flux:timeline>
     </nav>
 
-    <div class="mt-8 pb-12 max-w-4xl w-full" wire:key="step-{{ $step }}">
+    <div class="mt-8 pb-12" wire:key="step-{{ $step }}">
         @if ($step === 1)
             <flux:heading level="2" class="text-[1.2rem] font-semibold mb-4">{{ __('lending.items') }}</flux:heading>
             <div class="space-y-6">
@@ -299,7 +299,7 @@
         @endif
     </div>
 
-    <div class="py-6 -mx-6 sm:-mx-8 mt-auto px-6 sm:px-8 flex flex-wrap items-center justify-end gap-4 border-t border-zinc-200 dark:border-zinc-700 bg-zinc-100 dark:bg-zinc-800">
+    <x-page-footer>
         <flux:button icon="ban" wire:navigate href="{{ route('items-index') }}" class="mr-auto">
             {{ __('common.cancel') }}
         </flux:button>
@@ -317,7 +317,7 @@
                 {{ __('lending.sendRequest') }}
             </flux:button>
         @endif
-    </div>
+    </x-page-footer>
 </div>
 
 @script

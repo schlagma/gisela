@@ -12,23 +12,14 @@
         </div>
     </div>
 
-    <div class="border border-zinc-200 dark:border-zinc-700 rounded-lg overflow-hidden" x-data="{ expanded: false }">
-        <button class="bg-zinc-100 dark:bg-zinc-800 px-4 py-3 font-semibold flex w-full cursor-pointer" @click="expanded = !expanded">
-            <flux:icon name="funnel" class="mr-3 text-zinc-500 dark:text-white/80" />
-            <span>{{ __('inventory.filterResults') }}</span>
-            <flux:icon name="chevron-down" class="ml-auto text-zinc-500 dark:text-white/80" x-show="!expanded" />
-            <flux:icon name="chevron-up" class="ml-auto text-zinc-500 dark:text-white/80" x-show="expanded" />
-        </button>
-        
-        <div class="grid sm:grid-cols-2 gap-6 px-4 pt-3 pb-4 border-t border-zinc-200 dark:border-zinc-700" x-show="expanded" x-collapse>
-            <div>
-                <flux:input icon="search" label="{{ __('inventory.title') }}" wire:model.live="title" clearable />
-            </div>
-            <div>
-                <flux:input icon="search" label="{{ __('inventory.description') }}" wire:model.live="description" clearable />
-            </div>
-        </div>
-    </div>
+    <flux:field>
+        <flux:label>{{ __('inventory.searchPlaces') }}</flux:label>
+        <flux:input
+            wire:model.live.debounce.250ms="search"
+            placeholder="{{ __('inventory.searchPlacesPlaceholder') }}"
+            clearable
+        />
+    </flux:field>
 
     <div>
         @if (count($places) > 0)

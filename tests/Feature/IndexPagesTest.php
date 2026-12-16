@@ -55,22 +55,31 @@ test('the page lists all records', function (string $name): void {
     }
 })->with('index pages');
 
-test('the list can be filtered', function (string $name, string $component): void {
-    $titles = fn (string $filter, string $value): array => Livewire::actingAs($this->user)
+test('the list is searched by title and description', function (string $name, string $component): void {
+    $titles = fn (string $search): array => Livewire::actingAs($this->user)
         ->test($component)
-        ->set($filter, $value)
+        ->set('search', $search)
         ->viewData($name)->pluck('title')->all();
 
-    expect($titles('title', 'unus'))->toBe(['Unused'])
-        ->and($titles('description', 'about used'))->toBe(['Used'])
-        ->and($titles('title', 'missing'))->toBe([]);
+    expect($titles(''))->toBe(['Unused', 'Used'])
+        ->and($titles(' UNUS '))->toBe(['Unused'])
+        ->and($titles('about used'))->toBe(['Used'])
+        ->and($titles('missing'))->toBe([]);
 })->with('index pages');
 
-test('groups can be filtered by email address', function (): void {
-    $groups = Livewire::actingAs($this->user)->test(GroupsIndex::class)->set('email', 'unused@')->viewData('groups');
+test('groups are searched by title, description and email address', function (string $search, array $titles): void {
+    Group::create(['title' => 'Board', 'description' => 'Runs the 100 % club', 'email' => 'chair@example.org']);
 
-    expect($groups->pluck('title')->all())->toBe(['Unused']);
-});
+    $groups = Livewire::actingAs($this->user)->test(GroupsIndex::class)->set('search', $search)->viewData('groups');
+
+    expect($groups->pluck('title')->all())->toBe($titles);
+})->with([
+    'nothing' => ['', ['Board', 'Unused', 'Used']],
+    'title' => [' BOARD ', ['Board']],
+    'description' => ['about used', ['Used']],
+    'email address' => ['chair@', ['Board']],
+    'no match' => ['missing', []],
+]);
 
 test('only unused records can be deleted', function (string $name, string $component, string $model): void {
     Livewire::actingAs($this->admin)

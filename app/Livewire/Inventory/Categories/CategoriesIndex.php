@@ -6,6 +6,7 @@ use App\Models\Category;
 use App\Models\Item;
 use Flux\Flux;
 use Illuminate\Contracts\View\View;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 use Livewire\Attributes\Url;
 use Livewire\Component;
@@ -17,11 +18,7 @@ class CategoriesIndex extends Component
 
     /** @var string|null */
     #[Url]
-    public $title = '';
-
-    /** @var string|null */
-    #[Url]
-    public $description = '';
+    public $search = '';
 
     public ?int $categoryToDeleteID = null;
 
@@ -34,12 +31,11 @@ class CategoriesIndex extends Component
     {
         $query = Category::orderBy('title', 'asc');
 
-        if ($this->title != '') {
-            $query->whereLike('title', '%'.$this->title.'%');
-        }
-
-        if ($this->description != '') {
-            $query->whereLike('description', '%'.$this->description.'%');
+        $search = trim((string) $this->search);
+        if ($search !== '') {
+            $query->where(fn (Builder $query): Builder => $query
+                ->whereLike('title', '%'.$search.'%')
+                ->orWhereLike('description', '%'.$search.'%'));
         }
 
         $categories = $query->paginate(10);

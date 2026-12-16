@@ -7,6 +7,7 @@ use App\Models\Item;
 use App\Models\LendingRequest;
 use Flux\Flux;
 use Illuminate\Contracts\View\View;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 use Livewire\Attributes\Url;
 use Livewire\Component;
@@ -18,15 +19,7 @@ class GroupsIndex extends Component
 
     /** @var string|null */
     #[Url]
-    public $title = '';
-
-    /** @var string|null */
-    #[Url]
-    public $email = '';
-
-    /** @var string|null */
-    #[Url]
-    public $description = '';
+    public $search = '';
 
     public ?int $groupToDeleteID = null;
 
@@ -42,16 +35,12 @@ class GroupsIndex extends Component
     {
         $query = Group::orderBy('title', 'asc');
 
-        if ($this->title != '') {
-            $query->whereLike('title', '%'.$this->title.'%');
-        }
-
-        if ($this->description != '') {
-            $query->whereLike('description', '%'.$this->description.'%');
-        }
-
-        if ($this->email != '') {
-            $query->whereLike('email', '%'.$this->email.'%');
+        $search = trim((string) $this->search);
+        if ($search !== '') {
+            $query->where(fn (Builder $query): Builder => $query
+                ->whereLike('title', '%'.$search.'%')
+                ->orWhereLike('description', '%'.$search.'%')
+                ->orWhereLike('email', '%'.$search.'%'));
         }
 
         $groups = $query->paginate(10);

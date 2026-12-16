@@ -1,6 +1,6 @@
 <?php
 
-use App\Livewire\Inventory\Items\ItemsEdit;
+use App\Livewire\Inventory\Items\ItemImages;
 use App\Models\Category;
 use App\Models\Group;
 use App\Models\InventoryImage;
@@ -27,7 +27,7 @@ beforeEach(function (): void {
         'image' => '[]',
     ]);
     $this->actingAs(User::factory()->withGroups(['admin'])->create());
-    $this->page = fn (): Testable => Livewire::test(ItemsEdit::class, ['id' => $this->item->id]);
+    $this->page = fn (): Testable => Livewire::test(ItemImages::class, ['id' => $this->item->id]);
 });
 
 /**

@@ -1,11 +1,13 @@
-<div class="flex flex-col h-full p-6 sm:px-8 overflow-y-auto" x-data="{ dialogPicture: false }">
+<div class="flex flex-col h-full p-6 sm:px-8 overflow-y-auto">
     <div class="space-y-8">
         <div class="flex flex-col md:flex-row">
             <div>
                 <flux:heading size="xl">{{ __('inventory.editItem') }}</flux:heading>
             </div>
-            <div class="flex flex-col xl:flex-row mt-4 md:mt-0 md:ml-auto gap-2">
-                <flux:button icon="eye" wire:navigate href="{{ route('items-view', ['id' => $item->id]) }}" class="ml-auto">
+            <div class="flex flex-wrap mt-4 md:mt-0 md:ml-auto gap-2">
+                <livewire:inventory.items.item-images :id="$item->id" />
+                <livewire:inventory.items.item-attachments :id="$item->id" />
+                <flux:button icon="eye" wire:navigate href="{{ route('items-view', ['id' => $item->id]) }}">
                     {{ __('common.view') }}
                 </flux:button>
             </div>
@@ -152,147 +154,6 @@
                 {{ __('common.save') }}
             </flux:button>
         </div>
-
-        <flux:separator class="mt-8" />
-
-        <div class="mt-8 grid md:grid-cols-2 gap-6">
-            <div>
-                <flux:heading class="text-[1.2rem] font-semibold mb-4">{{ __('inventory.images') }}</flux:heading>
-                @if(count($pictures) > 0)
-                    <div class="grid grid-cols-3 md:grid-cols-4 xl:grid-cols-5 gap-3 mb-6">
-                        @foreach($pictures as $index => $picture)
-                            <div class="relative rounded-lg overflow-hidden border border-zinc-200 dark:border-zinc-700">
-                                <img
-                                    src="{{ $picture['url'] }}"
-                                    class="block rounded-lg shadow-xs"
-                                    alt="{{ __('inventory.image') . ' ' . $index + 1 }}"
-                                />
-                                <button
-                                    wire:click="prepareDeleteImage('{{ $picture['filename'] }}')"
-                                    title="{{ __('inventory.deleteImage') }}"
-                                    class="absolute flex items-center justify-center w-full h-full inset-0 opacity-0 hover:opacity-100 focus:opacity-100 bg-zinc-50/50 dark:bg-zinc-900/50 backdrop-blur-sm z-10 cursor-pointer ease-in-out duration-300"
-                                >
-                                    <div class="block p-3">
-                                        <flux:icon.trash-2 class="size-8" />
-                                    </div>
-                                </button>
-                            </div>
-                        @endforeach
-                    </div>
-                @endif
-                <flux:heading class="mb-2">{{ __('inventory.uploadPicture') }}</flux:heading>
-                @if($imageUpload && $imageUpload->isPreviewable() && ! $errors->has('imageUpload'))
-                    <div x-data="cropper" wire:key="cropper-{{ $imageUpload->getFilename() }}">
-                        <div wire:ignore>
-                            <cropper-canvas x-ref="canvas" x-init="initCropper()" background class="h-[15rem] xl:h-[20rem]">
-                                <cropper-image src="{{ $imageUpload->temporaryUrl() }}" alt="{{ __('inventory.image') }}"></cropper-image>
-                                <cropper-shade hidden></cropper-shade>
-                                <cropper-handle action="select" plain></cropper-handle>
-                                <cropper-selection x-ref="selection" aspect-ratio="1" movable resizable>
-                                    <cropper-grid role="grid" bordered covered></cropper-grid>
-                                    <cropper-crosshair centered></cropper-crosshair>
-                                    <cropper-handle action="move" theme-color="rgba(255, 255, 255, 0.35)"></cropper-handle>
-                                    @foreach(['n', 'e', 's', 'w', 'ne', 'nw', 'se', 'sw'] as $direction)
-                                        <cropper-handle action="{{ $direction }}-resize"></cropper-handle>
-                                    @endforeach
-                                </cropper-selection>
-                            </cropper-canvas>
-                        </div>
-                        <div class="flex justify-end gap-x-4 mt-3">
-                            <flux:button icon="ban" wire:click="cancelImageUpload" x-bind:disabled="saving">
-                                {{ __('common.cancel') }}
-                            </flux:button>
-                            <flux:button
-                                variant="primary"
-                                icon="save"
-                                loading
-                                x-bind:data-loading="saving || null"
-                                x-bind:disabled="saving"
-                                x-on:click="cropImage()"
-                            >
-                                {{ __('common.save') }}
-                            </flux:button>
-                        </div>
-                    </div>
-                @else
-                    <flux:file-upload wire:model="imageUpload" accept="image/jpeg,image/png,image/webp">
-                        <flux:file-upload.dropzone
-                            :heading="__('common.dropFileHere')"
-                            text="JPEG, PNG, WebP"
-                            class="h-[12rem]"
-                        />
-                    </flux:file-upload>
-                    <flux:error name="imageUpload" />
-                @endif
-            </div>
-            <div>
-                <flux:heading class="text-[1.2rem] font-semibold mb-4">{{ __('inventory.attachments') }}</flux:heading>
-                @if(count($attachments) > 0)
-                    <div class="flex flex-col gap-3 w-full mb-6">
-                        @foreach($attachments as $key => $file)
-                            <div class="flex gap-3">
-                                <flux:input
-                                    wire:model="attachments.{{ $key }}.title"
-                                    wire:change="updateAttachmentTitle({{ $key }})"
-                                    class="flex-1"
-                                    placeholder="{{ __('inventory.title') }}"
-                                />
-                                <flux:button
-                                    icon="eye"
-                                    wire:click="downloadAttachment('{{ $file->filename }}')"
-                                    title="{{ __('common.view') }}: {{ $file->title }}"
-                                    class="w-[2.5rem] cursor-pointer"
-                                />
-                                <flux:button
-                                    icon="trash-2"
-                                    wire:click="prepareDeleteAttachment('{{ $file->filename }}')"
-                                    title="{{ __('common.delete') }}: {{ $file->title }}"
-                                    class="w-[2.5rem] cursor-pointer"
-                                />
-                            </div>
-                        @endforeach
-                    </div>
-                @endif
-                <flux:heading class="mb-2">{{ __('inventory.uploadAttachments') }}</flux:heading>
-                <flux:file-upload
-                    wire:model="attachmentsInput"
-                    multiple
-                    accept="application/pdf"
-                    x-on:livewire-upload-finish="$el.clear()"
-                >
-                    <flux:file-upload.dropzone
-                        :heading="__('common.dropFilesHere')"
-                        text="PDF"
-                        class="h-[12rem]"
-                    />
-                </flux:file-upload>
-                <flux:error name="attachmentsInput" />
-                @if(count($attachmentsInput) > 0)
-                    <div class="mt-3 flex flex-col gap-2">
-                        @foreach($attachmentsInput as $index => $file)
-                            <flux:file-item
-                                :heading="$file->getClientOriginalName()"
-                                :size="$file->getSize()"
-                                :invalid="$errors->has('attachmentsInput.'.$index)"
-                                wire:key="attachment-{{ $file->getFilename() }}"
-                            >
-                                <x-slot name="actions">
-                                    <flux:file-item.remove
-                                        wire:click="removeAttachmentFromInput({{ $index }})"
-                                        aria-label="{{ __('Remove file') }}: {{ $file->getClientOriginalName() }}"
-                                    />
-                                </x-slot>
-                            </flux:file-item>
-                        @endforeach
-                    </div>
-                @endif
-                <div class="flex justify-end gap-x-4 mt-3">
-                    <flux:button variant="primary" icon="upload" wire:click="uploadAttachments" :disabled="!count($attachmentsInput) > 0">
-                        {{ __('inventory.upload') }}
-                    </flux:button>
-                </div>
-            </div>
-        </div>
     </div>
 
     <x-confirm-modal
@@ -301,19 +162,5 @@
         :question="__('inventory.retireItemDialogQuestion', ['item' => $item->title])"
         :button="__('inventory.retire')"
         action="save"
-    />
-    <x-confirm-modal
-        name="delete-image"
-        :heading="__('inventory.deleteImage')"
-        :question="__('inventory.deleteImageDialogQuestion')"
-        :button="__('common.delete')"
-        action="deleteImage('{{ $imageToDelete }}')"
-    />
-    <x-confirm-modal
-        name="delete-attachment"
-        :heading="__('inventory.deleteAttachment')"
-        :question="__('inventory.deleteAttachmentDialogQuestion', ['attachment' => $attachmentToDeleteTitle])"
-        :button="__('common.delete')"
-        action="deleteAttachment('{{ $attachmentToDelete }}')"
     />
 </div>

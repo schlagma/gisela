@@ -1,6 +1,7 @@
 <?php
 
-use App\Livewire\Inventory\Items\ItemsEdit;
+use App\Livewire\Inventory\Items\ItemAttachments;
+use App\Livewire\Inventory\Items\ItemImages;
 use App\Livewire\Inventory\Items\ItemsView;
 use App\Models\Category;
 use App\Models\Group;
@@ -9,7 +10,6 @@ use App\Models\InventoryImage;
 use App\Models\Item;
 use App\Models\Place;
 use App\Models\User;
-use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Support\Facades\Storage;
 use Livewire\Livewire;
 
@@ -55,13 +55,13 @@ test('attachments of the item can be downloaded', function (): void {
 test('attachments of other items or other files cannot be downloaded', function (string $filename, string $component): void {
     $page = Livewire::actingAs($this->editor)->test($component, ['id' => $this->item->id]);
 
-    expect(fn () => $page->call('downloadAttachment', $filename))->toThrow(ModelNotFoundException::class);
-})->with(['other.pdf', '../secret.txt'])->with([ItemsView::class, ItemsEdit::class]);
+    $page->call('downloadAttachment', $filename)->assertNotFound();
+})->with(['other.pdf', '../secret.txt'])->with([ItemsView::class, ItemAttachments::class]);
 
 test('attachments of other items cannot be deleted', function (): void {
-    $page = Livewire::actingAs($this->editor)->test(ItemsEdit::class, ['id' => $this->item->id]);
+    $page = Livewire::actingAs($this->editor)->test(ItemAttachments::class, ['id' => $this->item->id]);
 
-    expect(fn () => $page->call('deleteAttachment', 'other.pdf'))->toThrow(ModelNotFoundException::class);
+    $page->call('deleteAttachment', 'other.pdf')->assertNotFound();
 
     expect(InventoryAttachment::where('filename', 'other.pdf')->exists())->toBeTrue();
     Storage::assertExists('attachments/other.pdf');
@@ -69,7 +69,7 @@ test('attachments of other items cannot be deleted', function (): void {
 
 test('attachments of the item can be deleted', function (): void {
     Livewire::actingAs($this->editor)
-        ->test(ItemsEdit::class, ['id' => $this->item->id])
+        ->test(ItemAttachments::class, ['id' => $this->item->id])
         ->call('deleteAttachment', 'mine.pdf')
         ->assertOk();
 
@@ -78,9 +78,9 @@ test('attachments of the item can be deleted', function (): void {
 });
 
 test('images of other items cannot be deleted', function (): void {
-    $page = Livewire::actingAs($this->editor)->test(ItemsEdit::class, ['id' => $this->item->id]);
+    $page = Livewire::actingAs($this->editor)->test(ItemImages::class, ['id' => $this->item->id]);
 
-    expect(fn () => $page->call('deleteImage', 'other'))->toThrow(ModelNotFoundException::class);
+    $page->call('deleteImage', 'other')->assertNotFound();
 
     expect(InventoryImage::where('filename', 'other')->exists())->toBeTrue();
     Storage::assertExists('item-images/other_200.avif');
@@ -88,7 +88,7 @@ test('images of other items cannot be deleted', function (): void {
 
 test('images of the item can be deleted', function (): void {
     Livewire::actingAs($this->editor)
-        ->test(ItemsEdit::class, ['id' => $this->item->id])
+        ->test(ItemImages::class, ['id' => $this->item->id])
         ->call('deleteImage', 'mine')
         ->assertOk();
 
@@ -99,20 +99,20 @@ test('images of the item can be deleted', function (): void {
 test('attachments of other items cannot be renamed', function (): void {
     $otherAttachment = InventoryAttachment::where('filename', 'other.pdf')->sole();
 
-    $page = Livewire::actingAs($this->editor)->test(ItemsEdit::class, ['id' => $this->item->id]);
+    $page = Livewire::actingAs($this->editor)->test(ItemAttachments::class, ['id' => $this->item->id]);
 
     // Like the browser: send the changed list together with the call
-    expect(fn () => $page->update(
+    $page->update(
         calls: [['method' => 'updateAttachmentTitle', 'params' => [0], 'path' => '']],
         updates: ['attachments.0.id' => $otherAttachment->id, 'attachments.0.title' => 'Renamed'],
-    ))->toThrow(ModelNotFoundException::class);
+    )->assertNotFound();
 
     expect($otherAttachment->refresh()->title)->toBe('other');
 });
 
 test('attachments of the item can be renamed', function (): void {
     Livewire::actingAs($this->editor)
-        ->test(ItemsEdit::class, ['id' => $this->item->id])
+        ->test(ItemAttachments::class, ['id' => $this->item->id])
         ->update(
             calls: [['method' => 'updateAttachmentTitle', 'params' => [0], 'path' => '']],
             updates: ['attachments.0.title' => 'Renamed'],

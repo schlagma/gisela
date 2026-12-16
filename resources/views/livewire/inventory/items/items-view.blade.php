@@ -16,6 +16,8 @@
             <flux:button icon="pencil" wire:navigate href="{{ route('items-edit', ['id' => $item->id]) }}">
                 {{ __('common.edit') }}
             </flux:button>
+            <livewire:inventory.items.item-images :id="$item->id" />
+            <livewire:inventory.items.item-attachments :id="$item->id" />
         @endcan
         @can('retire', $record)
             @if(!$item->date_of_retirement)

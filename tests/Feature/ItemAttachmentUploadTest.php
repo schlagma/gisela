@@ -1,6 +1,6 @@
 <?php
 
-use App\Livewire\Inventory\Items\ItemsEdit;
+use App\Livewire\Inventory\Items\ItemAttachments;
 use App\Models\Category;
 use App\Models\Group;
 use App\Models\InventoryAttachment;
@@ -25,7 +25,7 @@ beforeEach(function (): void {
         'borrowable' => true,
         'image' => '[]',
     ]);
-    $this->page = Livewire::actingAs(User::factory()->withGroups(['admin'])->create())->test(ItemsEdit::class, ['id' => $item->id]);
+    $this->page = Livewire::actingAs(User::factory()->withGroups(['admin'])->create())->test(ItemAttachments::class, ['id' => $item->id]);
     $this->pdf = fn (string $name): UploadedFile => UploadedFile::fake()->createWithContent($name, "%PDF-1.4\n%%EOF");
     $this->text = UploadedFile::fake()->createWithContent('notes.txt', 'Text');
 });

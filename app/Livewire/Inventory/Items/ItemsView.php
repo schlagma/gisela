@@ -21,6 +21,9 @@ class ItemsView extends Component
     #[Locked]
     public int $id;
 
+    /** @var array<string, string> */
+    protected $listeners = ['item-files-changed' => '$refresh'];
+
     public function mount(int $id): void
     {
         $this->id = $id;

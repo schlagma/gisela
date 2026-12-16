@@ -1,6 +1,8 @@
 <?php
 
 use App\Livewire\Inventory\Groups\GroupsEdit;
+use App\Livewire\Inventory\Items\ItemAttachments;
+use App\Livewire\Inventory\Items\ItemImages;
 use App\Livewire\Inventory\Items\ItemsEdit;
 use App\Livewire\Inventory\MassActions;
 use App\Livewire\Lending\LendingsEditItems;
@@ -38,7 +40,7 @@ beforeEach(function (): void {
 test('an image is only deleted after confirmation', function (): void {
     InventoryImage::create(['item_id' => $this->item->id, 'filename' => 'picture']);
 
-    $page = Livewire::test(ItemsEdit::class, ['id' => $this->item->id])
+    $page = Livewire::test(ItemImages::class, ['id' => $this->item->id])
         ->call('prepareDeleteImage', 'picture')
         ->assertDispatched('modal-show', name: 'delete-image')
         ->assertSeeHtml('wire:click="'.e("deleteImage('picture')").'"');
@@ -51,7 +53,7 @@ test('an image is only deleted after confirmation', function (): void {
 test('an attachment is only deleted after confirmation', function (): void {
     InventoryAttachment::create(['item_id' => $this->item->id, 'title' => 'Manual', 'filename' => 'manual.pdf']);
 
-    $page = Livewire::test(ItemsEdit::class, ['id' => $this->item->id])
+    $page = Livewire::test(ItemAttachments::class, ['id' => $this->item->id])
         ->call('prepareDeleteAttachment', 'manual.pdf')
         ->assertDispatched('modal-show', name: 'delete-attachment')
         ->assertSee(__('inventory.deleteAttachmentDialogQuestion', ['attachment' => 'Manual']))

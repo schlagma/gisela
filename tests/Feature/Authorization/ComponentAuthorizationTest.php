@@ -5,6 +5,8 @@ use App\Livewire\Inventory\Categories\CategoriesEdit;
 use App\Livewire\Inventory\Export;
 use App\Livewire\Inventory\Groups\GroupsAdd;
 use App\Livewire\Inventory\Groups\GroupsEdit;
+use App\Livewire\Inventory\Items\ItemAttachments;
+use App\Livewire\Inventory\Items\ItemImages;
 use App\Livewire\Inventory\Items\ItemsAdd;
 use App\Livewire\Inventory\Items\ItemsEdit;
 use App\Livewire\Inventory\MassActions;
@@ -50,6 +52,8 @@ beforeEach(function (): void {
 dataset('protected components', [
     'add item' => [ItemsAdd::class, null],
     'edit item' => [ItemsEdit::class, 'item'],
+    'item images' => [ItemImages::class, 'item'],
+    'item attachments' => [ItemAttachments::class, 'item'],
     'add group' => [GroupsAdd::class, null],
     'edit group' => [GroupsEdit::class, 'group'],
     'add place' => [PlacesAdd::class, null],

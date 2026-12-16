@@ -2,11 +2,11 @@
 
 namespace App\Livewire\Inventory\Items;
 
+use App\Livewire\Inventory\Items\Concerns\FiltersItems;
 use App\Models\Category;
 use App\Models\Group;
 use App\Models\Place;
 use Illuminate\Contracts\View\View;
-use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Facades\DB;
 use Livewire\Attributes\Url;
 use Livewire\Component;
@@ -14,27 +14,8 @@ use Livewire\WithPagination;
 
 class ItemsRetired extends Component
 {
+    use FiltersItems;
     use WithPagination;
-
-    /** @var int|string|null */
-    #[Url]
-    public $itemID = '';
-
-    /** @var string|null */
-    #[Url]
-    public $title = '';
-
-    /** @var string|null */
-    #[Url]
-    public $description = '';
-
-    /** @var array<int|string, int|string> */
-    #[Url]
-    public $category = [];
-
-    /** @var array<int|string, int|string> */
-    #[Url]
-    public $group = [];
 
     /** @var string|null */
     #[Url]
@@ -44,43 +25,7 @@ class ItemsRetired extends Component
     {
         $query = DB::table('items')->where('date_of_retirement', '<=', date('Y-m-d'));
 
-        if ($this->itemID != '') {
-            $query->whereLike('items.id', '%'.$this->itemID.'%');
-        }
-        if ($this->title != '') {
-            $query->whereLike('items.title', '%'.$this->title.'%');
-        }
-        if ($this->description != '') {
-            $query->whereLike('items.description', '%'.$this->description.'%');
-        }
-        if ($this->borrowable == 'yes') {
-            $query->where('items.borrowable', true);
-        } elseif ($this->borrowable == 'no') {
-            $query->where('items.borrowable', false);
-        }
-
-        if (count($this->category) > 0) {
-            $query->where(function (Builder $categoryQuery): void {
-                foreach ($this->category as $key => $category) {
-                    if ($key === 0) {
-                        $categoryQuery->where('category', $category);
-                    } else {
-                        $categoryQuery->orWhere('category', $category);
-                    }
-                }
-            });
-        }
-        if (count($this->group) > 0) {
-            $query->where(function (Builder $groupQuery): void {
-                foreach ($this->group as $key => $group) {
-                    if ($key === 0) {
-                        $groupQuery->where('group', $group);
-                    } else {
-                        $groupQuery->orWhere('group', $group);
-                    }
-                }
-            });
-        }
+        $this->applyFilters($query);
 
         $query->join('categories', 'categories.id', '=', 'items.category');
         $query->join('groups', 'groups.id', '=', 'items.group');
@@ -105,10 +50,5 @@ class ItemsRetired extends Component
             'groups' => $groups,
             'places' => $places,
         ])->title(__('inventory.inventoryTitle'));
-    }
-
-    public function updating(): void
-    {
-        $this->resetPage();
     }
 }

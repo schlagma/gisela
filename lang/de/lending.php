@@ -18,6 +18,7 @@ return [
     'deleteLendingDialogQuestion' => 'Möchtest du diese Ausleihe wirklich löschen?',
     'deposit' => 'Kaution',
     'depositAmount' => 'Betrag',
+    'depositInvalid' => 'Bitte gib einen Betrag ab 0 € mit höchstens zwei Nachkommastellen ein (0 = keine Kaution).',
     'depositPaid' => 'Kaution bezahlt',
     'depositSet' => 'Kaution festgelegt',
     'describeYourProject' => 'Beschreibe deine Veranstaltung bzw. dein Projekt …',

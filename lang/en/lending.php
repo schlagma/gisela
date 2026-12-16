@@ -18,6 +18,7 @@ return [
     'deleteLendingDialogQuestion' => 'Are you sure you want to delete this lending?',
     'deposit' => 'Deposit',
     'depositAmount' => 'Amount',
+    'depositInvalid' => 'Please enter an amount of at least €0 with no more than two decimal places (0 = no deposit).',
     'depositPaid' => 'Deposit paid',
     'depositSet' => 'Deposit set',
     'describeYourProject' => 'Describe your event or project …',

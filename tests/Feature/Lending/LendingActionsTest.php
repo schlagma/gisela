@@ -126,6 +126,41 @@ test('the deposit can be entered with a decimal comma', function (): void {
         ->and(LendingEditHistory::where('lending', $this->lending->id)->pluck('action')->all())->toBe(['set_deposit']);
 });
 
+test('an invalid deposit is not saved', function (mixed $deposit, string $rule): void {
+    $this->lending->update(['deposit' => 20]);
+
+    Livewire::actingAs($this->hv)
+        ->test(LendingsView::class, ['id' => $this->lending->id])
+        ->set('deposit', $deposit)
+        ->call('setDeposit')
+        ->assertHasErrors(['deposit' => $rule])
+        ->assertSee(__('lending.depositInvalid'));
+
+    expect((float) $this->lending->refresh()->deposit)->toBe(20.0)
+        ->and(LendingEditHistory::count())->toBe(0);
+})->with([
+    'empty' => ['', 'required'],
+    'null' => [null, 'required'],
+    'text' => ['a lot', 'numeric'],
+    'thousands separator' => ['1.234,50', 'numeric'],
+    'list' => [['50'], 'numeric'],
+    'fraction of a cent' => ['10.005', 'decimal'],
+    'negative' => ['-5', 'min'],
+    'too large' => ['1000000', 'max'],
+]);
+
+test('a deposit can be removed with zero', function (): void {
+    $this->lending->update(['deposit' => 20]);
+
+    Livewire::actingAs($this->hv)
+        ->test(LendingsView::class, ['id' => $this->lending->id])
+        ->set('deposit', '0')
+        ->call('setDeposit')
+        ->assertHasNoErrors();
+
+    expect((float) $this->lending->refresh()->deposit)->toBe(0.0);
+});
+
 test('the applicant is notified once both approvals are given', function (array $order): void {
     foreach ($order as $index => [$user, $action]) {
         Mail::assertNothingSent();

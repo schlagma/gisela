@@ -363,9 +363,17 @@ class LendingsView extends Component
     {
         $this->authorize('setDeposit', $this->lendingRequest());
 
-        // Update the deposit in the database
+        if (is_string($this->deposit)) {
+            $this->deposit = str_replace(',', '.', trim($this->deposit));
+        }
+        // Required, as browsers send an empty value for anything but a number
+        $this->validate(
+            ['deposit' => 'required|numeric|decimal:0,2|min:0|max:999999.99'],
+            ['deposit' => __('lending.depositInvalid')],
+        );
+
         LendingRequest::where('id', $this->id)->update([
-            'deposit' => str_replace(',', '.', (string) $this->deposit),
+            'deposit' => $this->deposit,
         ]);
 
         LendingEditHistory::create([

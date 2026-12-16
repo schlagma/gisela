@@ -9,10 +9,8 @@ use App\Pdf\InventoryExportPdf;
 use Illuminate\Contracts\View\View;
 use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Response;
 use Livewire\Component;
 use RuntimeException;
-use Symfony\Component\HttpFoundation\BinaryFileResponse;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class Export extends Component
@@ -118,7 +116,7 @@ class Export extends Component
         ])->title(__('inventory.exportDataTitle'));
     }
 
-    public function export(string $type): BinaryFileResponse|StreamedResponse|null
+    public function export(string $type): ?StreamedResponse
     {
         $this->authorize('items.export');
 
@@ -241,12 +239,11 @@ class Export extends Component
         }
         $items = $query->get();
 
-        $filename = '';
         if ($type === 'csv') {
             $filename = strtolower(__('inventory.inventory')).'_'.date('Ymd').date('His').'.csv';
-            $file = fopen($filename, 'w+');
+            $file = fopen('php://temp', 'w+');
             if ($file === false) {
-                throw new RuntimeException('Could not open export file '.$filename.' for writing.');
+                throw new RuntimeException('Could not open a temporary file for the export.');
             }
             // Write the header row based on the selected columns
             $headers = [];
@@ -351,10 +348,10 @@ class Export extends Component
                     $itemRow[] = $acquisitionCost;
                 }
                 if ($this->columnProjectActive) {
-                    $itemRow[] = json_decode($row->project)->title ?? '';
+                    $itemRow[] = implode(', ', json_decode($row->project, true) ?? []);
                 }
                 if ($this->columnReceiptActive) {
-                    $itemRow[] = json_decode($row->receipt)->title ?? '';
+                    $itemRow[] = implode(', ', json_decode($row->receipt, true) ?? []);
                 }
                 if ($this->columnSupplierActive) {
                     $itemRow[] = $row->supplier;
@@ -373,11 +370,13 @@ class Export extends Component
                 }
                 fputcsv($file, $itemRow, escape: '\\');
             }
+            rewind($file);
+            $csv = stream_get_contents($file);
             fclose($file);
 
-            // $headers = ['Content-Type' => 'text/csv'];
-            // return response()->download($filename, $filename, $headers);
-            return Response::download(public_path($filename))->deleteFileAfterSend(true);
+            return response()->streamDownload(function () use ($csv): void {
+                echo $csv;
+            }, $filename, ['Content-Type' => 'text/csv']);
         }
 
         if ($type === 'pdf') {

@@ -521,7 +521,7 @@
                         size="sm"
                         variant="ghost"
                         icon="refresh-cw"
-                        wire:click="getMessages"
+                        wire:click="$refresh"
                         title="{{ __('lending.refreshMessages') }}"
                         class="absolute -my-2 top-1"
                     />

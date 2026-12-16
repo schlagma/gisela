@@ -103,7 +103,7 @@ class LendingsView extends Component
             ->get();
     }
 
-    public function getMessages(): void
+    private function loadMessages(): void
     {
         $allMessages = LendingMessage::where('lending', $this->id)->orderBy('date')->get();
         $amessages = [];
@@ -164,7 +164,7 @@ class LendingsView extends Component
             }
         }
 
-        $this->getMessages();
+        $this->loadMessages();
 
         return view('livewire.lending.lendings-view', [
             'pictures' => $pictures,

@@ -125,6 +125,8 @@ beforeEach(function (): void {
         'project_end' => '2026-12-02',
         'pickup' => '2026-12-01 10:00',
         'return' => '2026-12-02 10:00',
+        'pickup_notes' => '<p>Ring at the <strong>back door</strong></p>',
+        'return_notes' => '<p>Return on <strong>a pallet</strong></p>',
         'notes' => '<p>Pick-up by <strong>van</strong></p>',
         'terms_accepted' => true,
         'group_id' => $this->group->id,
@@ -197,6 +199,8 @@ test('the lending PDF contains every section of the request', function (): void 
     expectPdfText($pdf, [
         'Lending '.$this->lending->id,
         'Summer festival',
+        'back door',
+        'a pallet',
         'bright',
         'HDMI cable',
         'Student council',
@@ -364,7 +368,7 @@ test('only web and mail links from rich text end up in a PDF', function (): void
     $html = '<p><a href="https://example.org/safe">safe</a> <a href="file:///etc/evil">file</a>'
         .' <a href="javascript:evil()">script</a></p>';
 
-    $this->lending->update(['project_description' => $html, 'notes' => $html, 'reject_reason' => $html]);
+    $this->lending->update(['project_description' => $html, 'pickup_notes' => $html, 'return_notes' => $html, 'notes' => $html, 'reject_reason' => $html]);
     $message = LendingMessage::create([
         'lending' => $this->lending->id,
         'name' => 'Erika Mustermann',
@@ -375,7 +379,7 @@ test('only web and mail links from rich text end up in a PDF', function (): void
     $row = (object) ['id' => 1, 'description' => $html, 'condition' => $html];
 
     $pdfs = [
-        [new LendingPdf()->render($this->lending->refresh(), [], [$message]), 4],
+        [new LendingPdf()->render($this->lending->refresh(), [], [$message]), 6],
         [new InventoryExportPdf()->render([$row], ['id', 'description', 'condition'], []), 2],
     ];
 

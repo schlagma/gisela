@@ -45,6 +45,8 @@ function lendingWithContent(array $attributes): LendingRequest
 test('rich text of a lending request cannot run code for its reviewers', function (): void {
     $lending = lendingWithContent([
         'project_description' => XSS_PAYLOAD,
+        'pickup_notes' => XSS_PAYLOAD,
+        'return_notes' => XSS_PAYLOAD,
         'notes' => XSS_PAYLOAD,
         'reject_reason' => XSS_PAYLOAD,
     ]);
@@ -61,8 +63,8 @@ test('rich text of a lending request cannot run code for its reviewers', functio
         ->assertDontSee('evil()', false)
         ->assertDontSee('wire:init', false);
 
-    // Project description, notes, reject reason and message are still shown
-    expect(substr_count($component->html(), '<p>kept <strong>text</strong></p>'))->toBeGreaterThanOrEqual(4);
+    // Project description, all notes, reject reason and message are still shown
+    expect(substr_count($component->html(), '<p>kept <strong>text</strong></p>'))->toBeGreaterThanOrEqual(6);
 });
 
 test('the project name cannot break out of the Alpine expression', function (): void {

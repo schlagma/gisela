@@ -5,7 +5,7 @@
             <flux:button
                 variant="primary"
                 icon="shopping-cart"
-                wire:click="addToCart({{ $item->id }})"
+                wire:click="addToCart"
                 class="cursor-pointer"
             >
                 {{ __('inventory.borrow') }}

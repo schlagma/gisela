@@ -145,6 +145,8 @@ class LendingsView extends Component
         $this->authorize('view', $lending);
 
         $lending->project_description = RichText::sanitize($lending->project_description);
+        $lending->pickup_notes = RichText::sanitize($lending->pickup_notes);
+        $lending->return_notes = RichText::sanitize($lending->return_notes);
         $lending->notes = RichText::sanitize($lending->notes);
         $lending->reject_reason = RichText::sanitize($lending->reject_reason);
         $this->lending = $lending;

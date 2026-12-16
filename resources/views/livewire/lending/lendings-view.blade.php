@@ -432,10 +432,22 @@
                     <span class="font-semibold">{{ __('lending.pickup') }}</span>
                     <span>{{ \Carbon\Carbon::parse($lending->pickup)->format('Y-m-d H:i') }}</span>
                 </div>
+                @if ($lending->pickup_notes)
+                <div class="grid sm:grid-cols-[12rem_1fr] gap-1 sm:gap-4 pb-3">
+                    <span class="font-semibold">{{ __('lending.pickupNotes') }}</span>
+                    <span>{!! $lending->pickup_notes !!}</span>
+                </div>
+                @endif
                 <div class="grid sm:grid-cols-[12rem_1fr] gap-x-4 pb-3">
                     <span class="font-semibold">{{ __('lending.return') }}</span>
                     <span>{{ \Carbon\Carbon::parse($lending->return)->format('Y-m-d H:i') }}</span>
                 </div>
+                @if ($lending->return_notes)
+                <div class="grid sm:grid-cols-[12rem_1fr] gap-1 sm:gap-4 pb-3">
+                    <span class="font-semibold">{{ __('lending.returnNotes') }}</span>
+                    <span>{!! $lending->return_notes !!}</span>
+                </div>
+                @endif
                 @if ($lending->notes)
                 <div class="grid sm:grid-cols-[12rem_1fr] gap-1 sm:gap-4 pb-3">
                     <span class="font-semibold">{{ __('lending.notes') }}</span>

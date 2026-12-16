@@ -31,6 +31,7 @@ return [
     'remove' => 'Remove',
     'yes' => 'yes',
     'no' => 'no',
+    'next' => 'Next',
     'noEntriesFound' => 'No entries found.',
     'filterBy' => 'Filter by',
     'licensedUnder' => 'Licensed under',

@@ -123,8 +123,8 @@ test('changing what was approved resets the approvals', function (string $proper
 })->with([
     'project' => ['projectName', 'Other project'],
     'description' => ['projectDescription', 'Other description'],
-    'end' => ['projectEnd', '2026-12-31'],
-    'return' => ['return', '2026-12-31T10:00'],
+    'end' => ['projectPeriod.end', '2026-12-31'],
+    'return' => ['lendingPeriod.end', '2026-12-31T10:00'],
 ]);
 
 test('changing contact details or nothing keeps the approvals', function (string $property, string $value): void {
@@ -140,7 +140,7 @@ test('changing contact details or nothing keeps the approvals', function (string
 })->with([
     'phone' => ['phoneNumber', '+49 351 123456'],
     'email' => ['email', 'new@example.org'],
-    'same date in browser format' => ['return', '2026-12-02T10:00'],
+    'same date in browser format' => ['lendingPeriod.end', '2026-12-02T10:00'],
 ]);
 
 test('the return date of issued items can be changed without a new approval', function (): void {
@@ -148,12 +148,30 @@ test('the return date of issued items can be changed without a new approval', fu
 
     Livewire::actingAs($this->officer)
         ->test(LendingsEdit::class, ['id' => $this->lending->id])
-        ->set('return', '2026-12-05T10:00')
+        ->set('lendingPeriod.end', '2026-12-05T10:00')
         ->call('save');
 
     expect((int) $this->lending->refresh()->status)->toBe(4)
         ->and($this->lending->hv_ok_date)->not->toBeNull();
 });
+
+test('an invalid period is not saved', function (string $property, ?array $period): void {
+    $before = $this->lending->refresh()->getAttributes();
+
+    Livewire::actingAs($this->officer)
+        ->test(LendingsEdit::class, ['id' => $this->lending->id])
+        ->set($property, $period)
+        ->call('save')
+        ->assertHasErrors($property.'.end')
+        ->assertNoRedirect();
+
+    expect($this->lending->refresh()->getAttributes())->toBe($before);
+})->with([
+    'no lending period' => ['lendingPeriod', null],
+    'no project period' => ['projectPeriod', null],
+    'end before begin' => ['projectPeriod', ['start' => '2026-12-02', 'end' => '2026-12-01']],
+    'return before pickup' => ['lendingPeriod', ['start' => '2026-12-02T10:00', 'end' => '2026-12-01T10:00']],
+]);
 
 test('changing the items resets the approvals', function (string $action): void {
     $this->lending->update($this->approved);

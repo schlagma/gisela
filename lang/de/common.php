@@ -37,6 +37,7 @@ return [
     'remove' => 'Entfernen',
     'yes' => 'ja',
     'no' => 'nein',
+    'next' => 'Weiter',
     'noEntriesFound' => 'Keine Einträge gefunden.',
     'legend' => 'Legende',
     'filterBy' => 'Filtern nach',

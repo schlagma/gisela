@@ -11,14 +11,14 @@
             <flux:input type="text" wire:model="projectName" x-model="project_name" />
         </flux:field>
 
-        <flux:field>
-            <flux:label>{{ __('lending.begin') }}</flux:label>
-            <flux:input type="date" wire:model="projectBegin" />
-        </flux:field>
-
-        <flux:field>
-            <flux:label>{{ __('lending.end') }}</flux:label>
-            <flux:input type="date" wire:model="projectEnd" />
+        <flux:field class="col-span-full">
+            <flux:label>{{ __('lending.projectPeriod') }}</flux:label>
+            <flux:date-picker
+                mode="range"
+                wire:model="projectPeriod"
+                placeholder="{{ __('lending.selectProjectPeriod') }}"
+            />
+            <flux:error name="projectPeriod" />
         </flux:field>
 
         <flux:field class="col-span-full">
@@ -63,14 +63,30 @@
             <flux:input wire:model="phoneNumber" placeholder="+49 1234 56789" />
         </flux:field>
 
-        <flux:field>
-            <flux:label>{{ __('lending.pickup') }}</flux:label>
-            <flux:input type="datetime-local" wire:model="pickup" />
+        <flux:field class="col-span-full">
+            <flux:label>{{ __('lending.lendingPeriod') }}</flux:label>
+            <flux:datetime-picker
+                mode="range"
+                wire:model="lendingPeriod"
+                placeholder="{{ __('lending.selectLendingPeriod') }}"
+            />
+            <flux:error name="lendingPeriod" />
         </flux:field>
 
-        <flux:field>
-            <flux:label>{{ __('lending.return') }}</flux:label>
-            <flux:input type="datetime-local" wire:model="return" />
+        <flux:field class="col-span-full">
+            <flux:label>{{ __('lending.pickupNotes') }}</flux:label>
+            <flux:editor
+                toolbar="bold italic underline strike | bullet ordered | subscript superscript | link"
+                wire:model="pickupNotes"
+            />
+        </flux:field>
+
+        <flux:field class="col-span-full">
+            <flux:label>{{ __('lending.returnNotes') }}</flux:label>
+            <flux:editor
+                toolbar="bold italic underline strike | bullet ordered | subscript superscript | link"
+                wire:model="returnNotes"
+            />
         </flux:field>
 
         <flux:field class="col-span-full">

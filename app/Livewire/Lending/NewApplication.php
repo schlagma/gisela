@@ -11,25 +11,35 @@ use App\Models\LendingRequest;
 use App\Models\User;
 use Flux\Flux;
 use Illuminate\Contracts\View\View;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Validation\ValidationException;
+use Livewire\Attributes\Locked;
 use Livewire\Attributes\Session;
 use Livewire\Attributes\Validate;
 use Livewire\Component;
 
 class NewApplication extends Component
 {
+    /**
+     * The steps of the form with the fields that have to be valid to leave them.
+     */
+    private const array STEPS = [
+        1 => [],
+        2 => ['projectName', 'projectPeriod.start', 'projectPeriod.end', 'projectDescription'],
+        3 => ['lendingPeriod.start', 'lendingPeriod.end'],
+        4 => ['address'],
+        5 => ['termsAccepted'],
+    ];
+
+    #[Locked]
+    #[Session]
+    public int $step = 1;
+
     /** @var list<list<\stdClass>> */
     public $items = [];
-
-    #[Session(key: 'name')]
-    #[Validate('required')]
-    public string $name = '';
-
-    #[Session(key: 'email')]
-    #[Validate('required')]
-    public string $email = '';
 
     /** @var string|null */
     #[Session]
@@ -54,25 +64,37 @@ class NewApplication extends Component
     #[Validate('required|min:300')]
     public $projectDescription;
 
-    /** @var string|null */
+    /**
+     * Begin and end of the event, as sent by the range picker.
+     *
+     * @var array{start?: string, end?: string}|null
+     */
     #[Session]
-    #[Validate('required|date')]
-    public $projectBegin;
+    #[Validate([
+        'projectPeriod.start' => 'required|date',
+        'projectPeriod.end' => 'required|date|after_or_equal:projectPeriod.start',
+    ])]
+    public $projectPeriod;
+
+    /**
+     * Pickup and return, as sent by the range picker.
+     *
+     * @var array{start?: string, end?: string}|null
+     */
+    #[Session]
+    #[Validate([
+        'lendingPeriod.start' => 'required|date',
+        'lendingPeriod.end' => 'required|date|after:lendingPeriod.start',
+    ])]
+    public $lendingPeriod;
 
     /** @var string|null */
     #[Session]
-    #[Validate('required|date')]
-    public $projectEnd;
+    public $pickupNotes;
 
     /** @var string|null */
     #[Session]
-    #[Validate('required|date')]
-    public $pickup;
-
-    /** @var string|null */
-    #[Session]
-    #[Validate('required|date')]
-    public $return;
+    public $returnNotes;
 
     /** @var string|null */
     #[Session]
@@ -111,6 +133,8 @@ class NewApplication extends Component
                     'groups.title as group_title',
                     'places.title as place_title',
                     'items.number',
+                    'items.borrowable',
+                    'items.date_of_retirement',
                 );
                 $items = $query->get();
 
@@ -153,13 +177,9 @@ class NewApplication extends Component
 
     public function mount(): void
     {
-        // Set the name and email of the user for the form
-        if (! session()->get('name')) {
-            $this->name = $this->currentUser()->name;
-        }
-        // Users from the OpenID Connect provider do not necessarily have an email address
-        if (! session()->get('email')) {
-            $this->email = $this->currentUser()->email ?? '';
+        // The remembered step is of no use once the cart is empty
+        if (! session()->get('cart')) {
+            $this->step = 1;
         }
     }
 
@@ -177,13 +197,99 @@ class NewApplication extends Component
 
         $selectableItems = Item::select('id', 'title')
             ->where('borrowable', true)
+            ->whereNull('date_of_retirement')
             ->whereNotIn('id', $itemsInCart)
             ->orderBy('title')
             ->get();
 
         return view('livewire.lending.new-application', [
             'selectableItems' => $selectableItems,
+            'steps' => [
+                1 => __('lending.items'),
+                2 => __('lending.event'),
+                3 => __('lending.pickupAndReturn'),
+                4 => __('lending.contactData'),
+                5 => __('lending.reviewAndSend'),
+            ],
+            'user' => $this->currentUser(),
         ])->title(__('lending.lendingRequestTitle'));
+    }
+
+    /**
+     * Livewire does not check the nested rules when a range picker sets the whole period.
+     */
+    public function updatedProjectPeriod(): void
+    {
+        $this->validateOnly('projectPeriod.start');
+        $this->validateOnly('projectPeriod.end');
+    }
+
+    public function updatedLendingPeriod(): void
+    {
+        $this->validateOnly('lendingPeriod.start');
+        $this->validateOnly('lendingPeriod.end');
+    }
+
+    /**
+     * Go to another step. Going forward stops at the first step that is incomplete.
+     */
+    public function goToStep(int $step): void
+    {
+        $step = max(1, min($step, count(self::STEPS)));
+
+        $this->resetErrorBag();
+        $this->updateCart();
+        for ($current = $this->step; $current < $step; $current++) {
+            $this->validateStep($current);
+        }
+
+        $this->step = $step;
+        $this->dispatch('step-changed');
+    }
+
+    /**
+     * Show the step and check its fields, so errors are always visible.
+     */
+    private function validateStep(int $step): void
+    {
+        $this->step = $step;
+
+        if ($step === 1) {
+            $this->validateCart();
+        }
+
+        if (self::STEPS[$step] !== []) {
+            $this->validate(Arr::only($this->getRules(), self::STEPS[$step]));
+        }
+
+        // Not every account of the OpenID Connect provider has an address
+        if ($step === 4 && in_array($this->currentUser()->email, [null, ''], true)) {
+            throw ValidationException::withMessages(['email' => __('lending.accountWithoutEmail')]);
+        }
+    }
+
+    /**
+     * Check the items against the inventory: the cart lives in the session,
+     * so the items can have changed, and the numbers come from the browser.
+     */
+    private function validateCart(): void
+    {
+        $errors = [];
+        foreach (array_merge(...$this->items) as $item) {
+            if (! $item->borrowable || $item->date_of_retirement !== null) {
+                $errors[] = __('lending.itemNotBorrowable', ['item' => $item->title]);
+            } elseif (filter_var($item->cart_number, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1, 'max_range' => $item->number]]) === false) {
+                $errors[] = __('lending.itemNumberInvalid', ['item' => $item->title, 'max' => $item->number]);
+            }
+        }
+
+        if ($this->items === []) {
+            $errors[] = __('lending.cartIsEmpty');
+        }
+
+        if ($errors !== []) {
+            throw ValidationException::withMessages(['items' => $errors]);
+        }
     }
 
     public function changeItemNumber(int|string $id, int|string $number): void
@@ -215,7 +321,7 @@ class NewApplication extends Component
     {
         foreach ($this->selectedItems ?? [] as $id) {
             $itemSelected = DB::table('items')->where('id', $id)->first();
-            if ($itemSelected?->borrowable == 1) {
+            if ($itemSelected?->borrowable == 1 && $itemSelected->date_of_retirement === null) {
                 $cart = session()->get('cart');
                 if (! $cart) {
                     $cart = [['id' => $id, 'number' => 1]];
@@ -239,24 +345,31 @@ class NewApplication extends Component
     {
         $this->updateCart();
 
-        $this->validate();
+        // Earlier steps can be incomplete again, e.g. after the cart was emptied in another tab
+        foreach (array_keys(self::STEPS) as $step) {
+            $this->validateStep($step);
+        }
 
         $phoneNumberFormatted = str_replace(['-', '/', ' '], '', $this->phoneNumber ?? '');
 
         foreach ($this->items as $subitems) {
             $request = LendingRequest::create([
                 'user_id' => auth()->id(),
-                'name' => $this->name,
-                'email' => $this->email,
+                'name' => $this->currentUser()->name,
+                // Notifications go to the address of the account, never to one entered
+                // in the form: otherwise anyone could have emails sent to strangers
+                'email' => $this->currentUser()->email,
                 'phone' => $phoneNumberFormatted,
                 'address' => $this->address,
                 'organization' => $this->organization,
                 'project_name' => $this->projectName,
                 'project_description' => $this->projectDescription,
-                'project_begin' => $this->projectBegin,
-                'project_end' => $this->projectEnd,
-                'pickup' => $this->pickup,
-                'return' => $this->return,
+                'project_begin' => $this->projectPeriod['start'] ?? null,
+                'project_end' => $this->projectPeriod['end'] ?? null,
+                'pickup' => $this->lendingPeriod['start'] ?? null,
+                'pickup_notes' => $this->pickupNotes,
+                'return' => $this->lendingPeriod['end'] ?? null,
+                'return_notes' => $this->returnNotes,
                 'notes' => $this->notes,
                 'terms_accepted' => $this->termsAccepted,
                 'group_id' => $subitems[0]->group,
@@ -289,6 +402,7 @@ class NewApplication extends Component
         }
 
         session()->forget('cart');
+        $this->step = 1;
         $this->redirect('/lending/my', navigate: true);
     }
 }

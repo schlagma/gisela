@@ -1,0 +1,22 @@
+{
+    "AM/PM": "AM/PM",
+    "Cancel": "Abbrechen",
+    "Clear date": "Datum löschen",
+    "Clear time": "Uhrzeit löschen",
+    "Day": "Tag",
+    "End": "Ende",
+    "End must be after start": "Das Ende muss nach dem Beginn liegen",
+    "Hour": "Stunde",
+    "Minute": "Minute",
+    "Month": "Monat",
+    "Next month": "Nächster Monat",
+    "Previous month": "Vorheriger Monat",
+    "Select": "Auswählen",
+    "Select a time": "Uhrzeit auswählen",
+    "Select date": "Datum auswählen",
+    "Select range": "Zeitraum auswählen",
+    "Start": "Beginn",
+    "Time": "Uhrzeit",
+    "Today": "Heute",
+    "Year": "Jahr"
+}

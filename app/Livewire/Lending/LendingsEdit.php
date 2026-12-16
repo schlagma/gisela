@@ -9,6 +9,7 @@ use Illuminate\Contracts\View\View;
 use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\Gate;
 use Livewire\Attributes\Locked;
+use Livewire\Attributes\Validate;
 use Livewire\Component;
 
 class LendingsEdit extends Component
@@ -21,6 +22,8 @@ class LendingsEdit extends Component
         'project_description',
         'organization',
         'name',
+        'pickup_notes',
+        'return_notes',
         'notes',
     ];
 
@@ -32,11 +35,16 @@ class LendingsEdit extends Component
     /** @var string|null */
     public $projectName;
 
-    /** @var string|null */
-    public $projectBegin;
-
-    /** @var string|null */
-    public $projectEnd;
+    /**
+     * Begin and end of the event, as sent by the range picker.
+     *
+     * @var array{start?: string, end?: string}|null
+     */
+    #[Validate([
+        'projectPeriod.start' => 'required|date',
+        'projectPeriod.end' => 'required|date|after_or_equal:projectPeriod.start',
+    ])]
+    public $projectPeriod;
 
     /** @var string|null */
     public $projectDescription;
@@ -59,11 +67,22 @@ class LendingsEdit extends Component
     /** @var string|null */
     public $phoneNumber;
 
-    /** @var string|null */
-    public $pickup;
+    /**
+     * Pickup and return, as sent by the range picker.
+     *
+     * @var array{start?: string, end?: string}|null
+     */
+    #[Validate([
+        'lendingPeriod.start' => 'required|date',
+        'lendingPeriod.end' => 'required|date|after:lendingPeriod.start',
+    ])]
+    public $lendingPeriod;
 
     /** @var string|null */
-    public $return;
+    public $pickupNotes;
+
+    /** @var string|null */
+    public $returnNotes;
 
     /** @var string|null */
     public $notes;
@@ -79,16 +98,22 @@ class LendingsEdit extends Component
 
         $this->projectName = $lending->project_name;
         $this->projectDescription = $lending->project_description;
-        $this->projectBegin = $lending->project_begin;
-        $this->projectEnd = $lending->project_end;
+        $this->projectPeriod = [
+            'start' => Date::parse($lending->project_begin)->format('Y-m-d'),
+            'end' => Date::parse($lending->project_end)->format('Y-m-d'),
+        ];
         $this->organization = $lending->organization;
         $this->name = $lending->name;
         $this->userId = $lending->user_id;
         $this->address = $lending->address;
         $this->email = $lending->email;
         $this->phoneNumber = $lending->phone;
-        $this->pickup = $lending->pickup;
-        $this->return = $lending->return;
+        $this->lendingPeriod = [
+            'start' => Date::parse($lending->pickup)->format('Y-m-d\TH:i'),
+            'end' => Date::parse($lending->return)->format('Y-m-d\TH:i'),
+        ];
+        $this->pickupNotes = $lending->pickup_notes;
+        $this->returnNotes = $lending->return_notes;
         $this->notes = $lending->notes;
     }
 
@@ -133,22 +158,40 @@ class LendingsEdit extends Component
         return array_any(self::APPROVED_DATES, fn (string $field): bool => ! Date::parse($lending->getAttribute($field))->equalTo(Date::parse($data[$field])));
     }
 
+    /**
+     * Livewire does not check the nested rules when a range picker sets the whole period.
+     */
+    public function updatedProjectPeriod(): void
+    {
+        $this->validateOnly('projectPeriod.start');
+        $this->validateOnly('projectPeriod.end');
+    }
+
+    public function updatedLendingPeriod(): void
+    {
+        $this->validateOnly('lendingPeriod.start');
+        $this->validateOnly('lendingPeriod.end');
+    }
+
     public function save(): void
     {
         $lending = $this->authorizeAccess();
+        $this->validate();
 
         $data = [
             'project_name' => $this->projectName,
             'project_description' => $this->projectDescription,
-            'project_begin' => $this->projectBegin,
-            'project_end' => $this->projectEnd,
+            'project_begin' => $this->projectPeriod['start'] ?? null,
+            'project_end' => $this->projectPeriod['end'] ?? null,
             'organization' => $this->organization,
             'name' => $this->name,
             'address' => $this->address,
             'email' => $this->email,
             'phone' => $this->phoneNumber,
-            'pickup' => $this->pickup,
-            'return' => $this->return,
+            'pickup' => $this->lendingPeriod['start'] ?? null,
+            'pickup_notes' => $this->pickupNotes,
+            'return' => $this->lendingPeriod['end'] ?? null,
+            'return_notes' => $this->returnNotes,
             'notes' => $this->notes,
         ];
 

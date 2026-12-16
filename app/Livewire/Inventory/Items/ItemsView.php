@@ -112,8 +112,14 @@ class ItemsView extends Component
         ])->title($item->title);
     }
 
-    public function addToCart(int $id): void
+    public function addToCart(): void
     {
+        $id = $this->id;
+        $item = Item::findOrFail($id);
+        if (! $item->borrowable || $item->date_of_retirement) {
+            abort(403);
+        }
+
         $cart = session()->get('cart');
         if (! $cart) {
             $cart = [['id' => $id, 'number' => 1]];

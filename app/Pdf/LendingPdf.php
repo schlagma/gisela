@@ -52,10 +52,17 @@ final class LendingPdf extends PdfDocument
             [__('lending.return'), $this->date($lending->return, 'Y-m-d H:i')],
         ]);
 
-        if (trim(strip_tags((string) $lending->notes)) !== '') {
-            $this->sectionHeading(__('lending.notes'), $this->lineHeight(self::BODY_FONT_SIZE));
-            $this->richParagraph(RichText::sanitize($lending->notes));
-            $this->cursorY -= self::PARAGRAPH_GAP;
+        $notesByTitle = [
+            'lending.pickupNotes' => $lending->pickup_notes,
+            'lending.returnNotes' => $lending->return_notes,
+            'lending.notes' => $lending->notes,
+        ];
+        foreach ($notesByTitle as $title => $notes) {
+            if (trim(strip_tags((string) $notes)) !== '') {
+                $this->sectionHeading(__($title), $this->lineHeight(self::BODY_FONT_SIZE));
+                $this->richParagraph(RichText::sanitize($notes));
+                $this->cursorY -= self::PARAGRAPH_GAP;
+            }
         }
 
         $this->itemsTable($items);

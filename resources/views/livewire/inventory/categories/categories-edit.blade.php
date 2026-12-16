@@ -22,7 +22,7 @@
             <flux:button icon="ban" wire:navigate href="{{ url()->previous() }}">
                 {{ __('common.cancel') }}
             </flux:button>
-            <flux:button variant="primary" icon="save" @click="sendNewPlaceData">
+            <flux:button type="submit" variant="primary" icon="save">
                 {{ __('common.save') }}
             </flux:button>
         </x-page-footer>

@@ -66,6 +66,8 @@ return [
     'projectPeriod' => 'Project Period',
     'selectProjectPeriod' => 'Select begin and end',
     'progress' => 'Progress of the request',
+    'removeItem' => 'Remove item',
+    'removeItemDialogQuestion' => 'Are you sure you want to remove “:item” from this lending?',
     'return' => 'Return',
     'returnNotes' => 'Return notes',
     'returnNotesPlaceholder' => 'Is there anything we should know about the return?',

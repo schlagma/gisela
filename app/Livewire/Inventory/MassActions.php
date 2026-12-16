@@ -53,6 +53,25 @@ class MassActions extends Component
         ])->title(__('inventory.massActionsTitle'));
     }
 
+    /**
+     * Apply the action, but ask first if it retires items.
+     */
+    public function confirmSave(): void
+    {
+        $this->authorize('items.mass-actions');
+
+        if ($this->action !== 'retirement') {
+            $this->save();
+
+            return;
+        }
+
+        $this->validate();
+        $this->validate(['retirement' => 'required|date'], attributes: ['retirement' => __('inventory.dateOfRetirement')]);
+
+        $this->modal('retire')->show();
+    }
+
     public function save(): void
     {
         $this->authorize('items.mass-actions');

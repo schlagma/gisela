@@ -30,7 +30,7 @@
                                         icon="x"
                                         size="sm"
                                         title="{{ __('inventory.removeRole') }}"
-                                        wire:click="removeRole({{ $role->id }})"
+                                        wire:click="prepareRemoveRole({{ $role->id }})"
                                         class="cursor-pointer"
                                     />
                                 @endcan
@@ -62,4 +62,14 @@
             {{ __('common.save') }}
         </flux:button>
     </x-page-footer>
+
+    @can('groups.update-roles')
+        <x-confirm-modal
+            name="remove-role"
+            :heading="__('inventory.removeRole')"
+            :question="__('inventory.removeRoleDialogQuestion', ['role' => $roleToRemoveName])"
+            :button="__('common.remove')"
+            action="removeRole({{ $roleToRemoveId }})"
+        />
+    @endcan
 </div>

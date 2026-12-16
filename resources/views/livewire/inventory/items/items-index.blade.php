@@ -186,7 +186,7 @@
             <flux:heading size="lg" class="modal-header">{{ __('inventory.retire') }}</flux:heading>
 
             <div class="overflow-y-auto">
-                <flux:text class="mb-6">{{ __('inventory.retireItemDialogQuestion') }}</flux:text>
+                <flux:text class="mb-6">{{ __('inventory.retireItemDialogQuestion', ['item' => $itemToRetireTitle]) }}</flux:text>
             </div>
 
             <div class="flex">

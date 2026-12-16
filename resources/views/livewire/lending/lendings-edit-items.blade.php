@@ -45,7 +45,7 @@
                     </flux:table.cell>
                     <flux:table.cell class="w-[3.5rem]">
                         <div class="flex items-center justify-end">
-                            <flux:button icon="trash-2" wire:click="removeItem({{ $item->id }})" />
+                            <flux:button icon="trash-2" wire:click="prepareRemoveItem({{ $item->id }})" title="{{ __('common.remove') }}" />
                         </div>
                     </flux:table.cell>
                 </flux:table.row>
@@ -76,4 +76,12 @@
             {{ __('common.save') }}
         </flux:button>
     </x-page-footer>
+
+    <x-confirm-modal
+        name="remove-item"
+        :heading="__('lending.removeItem')"
+        :question="__('lending.removeItemDialogQuestion', ['item' => $itemToRemoveTitle])"
+        :button="__('common.remove')"
+        action="removeItem({{ $itemToRemoveId }})"
+    />
 </div>

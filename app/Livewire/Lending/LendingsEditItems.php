@@ -28,6 +28,12 @@ class LendingsEditItems extends Component
     /** @var array<int, string>|null */
     public $selectedItems;
 
+    #[Locked]
+    public ?int $itemToRemoveId = null;
+
+    #[Locked]
+    public ?string $itemToRemoveTitle = null;
+
     /**
      * Load the lending request from the database, so authorization never relies on client state.
      */
@@ -188,6 +194,16 @@ class LendingsEditItems extends Component
         ]);
     }
 
+    public function prepareRemoveItem(int $id): void
+    {
+        $this->authorize('updateItems', $this->lendingRequest());
+
+        $item = Item::whereIn('id', LendingItem::where('lending', $this->id)->select('item'))->findOrFail($id);
+        $this->itemToRemoveId = $item->id;
+        $this->itemToRemoveTitle = $item->title;
+        $this->modal('remove-item')->show();
+    }
+
     public function removeItem(int|string $id): void
     {
         $lending = $this->lendingRequest();
@@ -206,5 +222,7 @@ class LendingsEditItems extends Component
             'action' => 'update',
             'date' => now(),
         ]);
+
+        $this->modal('remove-item')->close();
     }
 }

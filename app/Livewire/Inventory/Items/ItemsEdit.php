@@ -106,6 +106,15 @@ class ItemsEdit extends Component
     #[Validate(['attachmentsInput.*' => 'mimetypes:application/pdf'])]
     public $attachmentsInput = [];
 
+    #[Locked]
+    public ?string $imageToDelete = null;
+
+    #[Locked]
+    public ?string $attachmentToDelete = null;
+
+    #[Locked]
+    public ?string $attachmentToDeleteTitle = null;
+
     public function mount(int $id): void
     {
         $this->id = $id;
@@ -212,6 +221,14 @@ class ItemsEdit extends Component
         Flux::toast(variant: 'success', text: trans('inventory.imageUploaded'));
     }
 
+    public function prepareDeleteImage(string $filename): void
+    {
+        $this->authorize('update', Item::findOrFail($this->id));
+
+        $this->imageToDelete = InventoryImage::where('item_id', $this->id)->where('filename', $filename)->firstOrFail()->filename;
+        $this->modal('delete-image')->show();
+    }
+
     public function deleteImage(string $filename): void
     {
         $this->authorize('update', Item::findOrFail($this->id));
@@ -235,6 +252,7 @@ class ItemsEdit extends Component
         ]);
 
         Flux::toast(variant: 'success', text: trans('inventory.imageDeleted'));
+        $this->modal('delete-image')->close();
     }
 
     public function removeAttachmentFromInput(int $index): void
@@ -298,6 +316,21 @@ class ItemsEdit extends Component
         Flux::toast(variant: 'success', text: trans('inventory.attachmentTitleUpdated'));
     }
 
+    /**
+     * Save the form, but ask first if this retires the item.
+     */
+    public function confirmSave(): void
+    {
+        $item = Item::findOrFail($this->id);
+        $this->authorize('update', $item);
+
+        if ($this->dateOfRetirement && ! $item->date_of_retirement) {
+            $this->modal('retire')->show();
+        } else {
+            $this->save();
+        }
+    }
+
     public function save(): void
     {
         $this->authorize('update', Item::findOrFail($this->id));
@@ -348,11 +381,22 @@ class ItemsEdit extends Component
         ]);
 
         Flux::toast(variant: 'success', text: trans('inventory.itemUpdated'));
+        $this->modal('retire')->close();
     }
 
     public function downloadAttachment(string $filename): StreamedResponse
     {
         return Storage::download('attachments/'.$this->attachment($filename)->filename);
+    }
+
+    public function prepareDeleteAttachment(string $filename): void
+    {
+        $this->authorize('update', Item::findOrFail($this->id));
+
+        $attachment = $this->attachment($filename);
+        $this->attachmentToDelete = $attachment->filename;
+        $this->attachmentToDeleteTitle = $attachment->title;
+        $this->modal('delete-attachment')->show();
     }
 
     public function deleteAttachment(string $filename): void
@@ -377,6 +421,7 @@ class ItemsEdit extends Component
         } else {
             Flux::toast(variant: 'danger', text: trans('inventory.attachmentDeletionFailed'));
         }
+        $this->modal('delete-attachment')->close();
     }
 
     /**

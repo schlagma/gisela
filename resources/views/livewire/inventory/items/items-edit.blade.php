@@ -148,7 +148,7 @@
             </flux:field>
         </div>
         <div class="flex w-full justify-end gap-x-4 mt-6">
-            <flux:button variant="primary" icon="save" wire:click="save" class="cursor-pointer">
+            <flux:button variant="primary" icon="save" wire:click="confirmSave" class="cursor-pointer">
                 {{ __('common.save') }}
             </flux:button>
         </div>
@@ -168,7 +168,7 @@
                                     alt="{{ __('inventory.image') . ' ' . $index + 1 }}"
                                 />
                                 <button
-                                    wire:click="deleteImage('{{ $picture['filename'] }}')"
+                                    wire:click="prepareDeleteImage('{{ $picture['filename'] }}')"
                                     title="{{ __('inventory.deleteImage') }}"
                                     class="absolute flex items-center justify-center w-full h-full inset-0 opacity-0 hover:opacity-100 focus:opacity-100 bg-zinc-50/50 dark:bg-zinc-900/50 backdrop-blur-sm z-10 cursor-pointer ease-in-out duration-300"
                                 >
@@ -232,7 +232,7 @@
                                 />
                                 <flux:button
                                     icon="trash-2"
-                                    wire:click="deleteAttachment('{{ $file->filename }}')"
+                                    wire:click="prepareDeleteAttachment('{{ $file->filename }}')"
                                     title="{{ __('common.delete') }}: {{ $file->title }}"
                                     class="w-[2.5rem] cursor-pointer"
                                 />
@@ -273,6 +273,28 @@
             </div>
         </div>
     </div>
+
+    <x-confirm-modal
+        name="retire"
+        :heading="__('inventory.retire')"
+        :question="__('inventory.retireItemDialogQuestion', ['item' => $item->title])"
+        :button="__('inventory.retire')"
+        action="save"
+    />
+    <x-confirm-modal
+        name="delete-image"
+        :heading="__('inventory.deleteImage')"
+        :question="__('inventory.deleteImageDialogQuestion')"
+        :button="__('common.delete')"
+        action="deleteImage('{{ $imageToDelete }}')"
+    />
+    <x-confirm-modal
+        name="delete-attachment"
+        :heading="__('inventory.deleteAttachment')"
+        :question="__('inventory.deleteAttachmentDialogQuestion', ['attachment' => $attachmentToDeleteTitle])"
+        :button="__('common.delete')"
+        action="deleteAttachment('{{ $attachmentToDelete }}')"
+    />
 </div>
 
 @script

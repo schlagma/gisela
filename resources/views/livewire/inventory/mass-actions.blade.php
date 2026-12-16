@@ -77,8 +77,16 @@
         <flux:button icon="ban" wire:navigate href="{{ route('items-index') }}">
             {{ __('common.cancel') }}
         </flux:button>
-        <flux:button variant="primary" icon="save" wire:click="save">
+        <flux:button variant="primary" icon="save" wire:click="confirmSave">
             {{ __('common.apply') }}
         </flux:button>
     </x-page-footer>
+
+    <x-confirm-modal
+        name="retire"
+        :heading="__('inventory.retire')"
+        :question="trans_choice('inventory.retireItemsDialogQuestion', count($items), ['date' => $retirement])"
+        :button="__('inventory.retire')"
+        action="save"
+    />
 </div>

@@ -71,6 +71,8 @@ return [
     'pastLendingsTitle' => 'Vergangene Ausleihen',
     'pastLendingsText' => 'Eine Auflistung aller vergangener Ausleihen nach ihrem jeweiligen Bearbeitungsstatus.',
     'projectDescription' => 'Projekt-Beschreibung',
+    'removeItem' => 'Gegenstand entfernen',
+    'removeItemDialogQuestion' => 'Möchtest du „:item“ wirklich aus dieser Ausleihe entfernen?',
     'return' => 'Rückgabe',
     'returnNotes' => 'Anmerkungen zur Rückgabe',
     'returnNotesPlaceholder' => 'Gibt es etwas, das wir bei der Rückgabe beachten sollen?',

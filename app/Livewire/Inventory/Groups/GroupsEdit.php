@@ -29,6 +29,12 @@ class GroupsEdit extends Component
 
     public string $newRole = '';
 
+    #[Locked]
+    public ?int $roleToRemoveId = null;
+
+    #[Locked]
+    public ?string $roleToRemoveName = null;
+
     public function mount(int $id): void
     {
         $this->authorize('groups.update');
@@ -74,6 +80,16 @@ class GroupsEdit extends Component
         Flux::toast(variant: 'success', text: trans('inventory.roleAdded'));
     }
 
+    public function prepareRemoveRole(int $id): void
+    {
+        $this->authorize('groups.update-roles');
+
+        $role = GroupRoles::where('group', $this->id)->findOrFail($id);
+        $this->roleToRemoveId = $role->id;
+        $this->roleToRemoveName = $role->role;
+        $this->modal('remove-role')->show();
+    }
+
     public function removeRole(int $id): void
     {
         $this->authorize('groups.update-roles');
@@ -81,5 +97,6 @@ class GroupsEdit extends Component
         GroupRoles::where('group', $this->id)->where('id', $id)->delete();
 
         Flux::toast(variant: 'success', text: trans('inventory.roleRemoved'));
+        $this->modal('remove-role')->close();
     }
 }

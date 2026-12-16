@@ -15,7 +15,7 @@ jobs:
         uses: shivammathur/setup-php@v2
         with:
           php-version: '8.4'
-          extensions: ctype, dom, fileinfo, filter, gd, iconv, libxml, mbstring, openssl, pdo, pdo_sqlite, session, tokenizer, zlib
+          extensions: ctype, dom, exif, fileinfo, filter, gd, iconv, intl, libxml, mbstring, openssl, pdo, pdo_sqlite, session, tokenizer, zlib
           coverage: none
 
       - name: Configure Composer auth for Flux Pro
@@ -47,7 +47,7 @@ jobs:
         uses: shivammathur/setup-php@v2
         with:
           php-version: ${{ matrix.php }}
-          extensions: ctype, dom, fileinfo, filter, gd, iconv, libxml, mbstring, openssl, pdo, pdo_sqlite, session, tokenizer, zlib
+          extensions: ctype, dom, exif, fileinfo, filter, gd, iconv, intl, libxml, mbstring, openssl, pdo, pdo_sqlite, session, tokenizer, zlib
           coverage: none
 
       # pdftotext checks the text of the generated PDFs; without it those assertions are skipped
@@ -68,6 +68,9 @@ jobs:
 
       - name: Install Node dependencies
         run: npm ci
+
+      - name: Copy theme file
+        run: cp resources/css/theme.css.example resources/css/theme.css
 
       - name: Build assets
         run: npm run build

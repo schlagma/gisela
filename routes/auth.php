@@ -3,6 +3,7 @@
 use App\Models\OidcSession;
 use App\Models\User;
 use App\Support\OpenIdConnect;
+use App\Support\PreviousUrl;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -10,7 +11,7 @@ use Illuminate\Support\Facades\Route;
 
 Route::get('/auth/login', function (): RedirectResponse {
     // Store the requested URL in the session
-    session()->put('intended_url', url()->previous());
+    session()->put('intended_url', PreviousUrl::withinApp());
 
     // Redirect to the OpenID Connect provider for authentication
     return OpenIdConnect::provider()->redirect();
@@ -64,7 +65,7 @@ Route::get('/auth/callback', function () {
 Route::get('/auth/logout', function (Request $request): RedirectResponse {
     $idToken = $request->session()->get('oidc_id_token');
     $idToken = is_string($idToken) ? $idToken : null;
-    $redirectUrl = url()->previous();
+    $redirectUrl = PreviousUrl::withinApp();
 
     // Log out the user from the application
     OidcSession::where('session_id', $request->session()->getId())->delete();

@@ -77,3 +77,42 @@ test('the logout ends the session at the provider', function (): void {
 
     $this->assertGuest();
 });
+
+dataset('previous pages', [
+    'page of the application' => ['http://app.example.org/inventory/items?title=a', 'http://app.example.org/inventory/items?title=a'],
+    'start page' => ['http://app.example.org', 'http://app.example.org'],
+    'other website' => ['https://evil.example/phishing', 'http://app.example.org'],
+    'host starting with the own host' => ['http://app.example.org.evil.example/', 'http://app.example.org'],
+    'own host as user name' => ['http://app.example.org@evil.example/', 'http://app.example.org'],
+    'no referer' => [null, 'http://app.example.org'],
+]);
+
+test('the login only returns to pages of the application', function (?string $referer, string $expected): void {
+    config(['app.url' => 'http://app.example.org']);
+    fakeOidcUser([])->shouldReceive('redirect')->andReturn(redirect('https://idp.example.org/auth'));
+
+    $this->get('http://app.example.org/auth/login', $referer === null ? [] : ['referer' => $referer]);
+
+    expect($this->get('http://app.example.org/auth/callback')->headers->get('Location'))->toBe($expected);
+})->with('previous pages');
+
+test('the logout only returns to pages of the application', function (?string $referer, string $expected): void {
+    config(['app.url' => 'http://app.example.org']);
+    fakeOidcProvider()->shouldReceive('logout')
+        ->once()
+        ->with(null, $expected)
+        ->andReturn(redirect('https://idp.example.org/logout'));
+
+    $this->actingAs(User::factory()->create())
+        ->get('http://app.example.org/auth/logout', $referer === null ? [] : ['referer' => $referer])
+        ->assertRedirect('https://idp.example.org/logout');
+})->with('previous pages');
+
+test('the page that required the login is opened after it', function (): void {
+    fakeOidcUser([])->shouldReceive('redirect')->andReturn(redirect('https://idp.example.org/auth'));
+
+    $this->get(route('lending-my'))->assertRedirect(route('login'));
+    $this->get(route('login'), ['referer' => 'https://other.example/']);
+
+    $this->get('/auth/callback')->assertRedirect(route('lending-my'));
+});

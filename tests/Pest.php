@@ -31,7 +31,7 @@ function fakeOidcProvider(): MockInterface&Provider
 /**
  * @param  array<string, mixed>  $claims
  */
-function fakeOidcUser(array $claims): void
+function fakeOidcUser(array $claims): MockInterface&Provider
 {
     $claims += [
         'sub' => 'sub-123',
@@ -47,5 +47,8 @@ function fakeOidcUser(array $claims): void
         'email' => $claims['email'],
     ])->setAccessTokenResponseBody(['id_token' => 'id-token-value']);
 
-    fakeOidcProvider()->shouldReceive('user')->andReturn($user);
+    $provider = fakeOidcProvider();
+    $provider->shouldReceive('user')->andReturn($user);
+
+    return $provider;
 }

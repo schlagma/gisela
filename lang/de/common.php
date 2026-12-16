@@ -3,6 +3,7 @@
 return [
     'about' => 'Über',
     'add' => 'Hinzufügen',
+    'and' => 'und',
     'apply' => 'Anwenden',
     'back' => 'Zurück',
     'cancel' => 'Abbrechen',
@@ -20,7 +21,9 @@ return [
     'options' => 'Optionen',
     'title' => 'Titel',
     'category' => 'Kategorie',
+    'changesSaved' => 'Die Änderungen wurden gespeichert.',
     'group' => 'Gruppe',
+    'history' => 'Verlauf',
     'place' => 'Lagerort',
     'borrowable' => 'Ausleihbar',
     'view' => 'Anzeigen',
@@ -29,6 +32,8 @@ return [
     'privacyPolicy' => 'Datenschutz',
     'accessibility' => 'Barrierefreiheit',
     'close' => 'Schließen',
+    'contributors' => 'Mitwirkende',
+    'created' => 'Erstellt',
     'save' => 'Speichern',
     'saveAndClose' => 'Speichern und schließen',
     'selectAnOption' => 'Wähle eine Option aus',
@@ -46,4 +51,5 @@ return [
     'required' => 'erforderlich',
     'sourceCode' => 'Quelltext',
     'translate' => 'Übersetzen',
+    'updated' => 'Bearbeitet',
 ];

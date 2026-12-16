@@ -398,7 +398,7 @@ class NewApplication extends Component
                 Mail::to($recipient)->send(new \App\Mail\LendingRequest);
             }
 
-            Flux::toast(variant: 'success', text: 'Lending request successfully received.');
+            Flux::toast(variant: 'success', text: __('lending.lendingRequestReceived'));
         }
 
         session()->forget('cart');

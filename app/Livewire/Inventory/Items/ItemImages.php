@@ -23,6 +23,9 @@ class ItemImages extends Component
     #[Locked]
     public int $id;
 
+    #[Locked]
+    public bool $iconOnly = false;
+
     /** @var TemporaryUploadedFile|null */
     #[Validate(['required', 'file', 'mimes:jpg,jpeg,png,webp,avif', 'max:10240', 'dimensions:max_width=6000,max_height=6000'])]
     public $imageUpload;

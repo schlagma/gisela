@@ -25,6 +25,9 @@ class ItemAttachments extends Component
     #[Locked]
     public int $id;
 
+    #[Locked]
+    public bool $iconOnly = false;
+
     /** @var Collection<int, \stdClass>|null */
     public $attachments;
 

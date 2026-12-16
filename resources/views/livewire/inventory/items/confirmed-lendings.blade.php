@@ -1,6 +1,6 @@
 <div>
     <flux:modal.trigger name="confirmed-lendings">
-        <flux:button icon="calendar-range">{{ __('inventory.confirmedLendings') }}</flux:button>
+        <flux:button icon="calendar-range" title="{{ __('inventory.confirmedLendings') }}" aria-label="{{ __('inventory.confirmedLendings') }}" />
     </flux:modal.trigger>
 
     <flux:modal name="confirmed-lendings" variant="flyout" class="w-full sm:w-[56rem] p-6!">

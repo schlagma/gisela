@@ -16,8 +16,6 @@
             <flux:button icon="pencil" wire:navigate href="{{ route('items-edit', ['id' => $item->id]) }}">
                 {{ __('common.edit') }}
             </flux:button>
-            <livewire:inventory.items.item-images :id="$item->id" />
-            <livewire:inventory.items.item-attachments :id="$item->id" />
         @endcan
         @can('retire', $record)
             @if(!$item->date_of_retirement)
@@ -28,16 +26,12 @@
                 </flux:modal.trigger>
             @endif
         @endcan
-        @if($item->borrowable && !$item->date_of_retirement)
-            <livewire:inventory.items.confirmed-lendings :id="$item->id" />
-        @endif
-        @can('viewHistory', $record)
-            <flux:modal.trigger name="history">
-                <flux:button icon="history">{{ __('common.history') }}</flux:button>
-            </flux:modal.trigger>
-        @endcan
     </div>
-    <div class="grid md:grid-cols-[1fr_15rem] xl:grid-cols-[1fr_20rem] 2xl:grid-cols-[1fr_25rem] gap-8 mt-8">
+    <div @class([
+        'grid gap-8 mt-8',
+        'md:grid-cols-[1fr_18rem] xl:grid-cols-[1fr_23rem] 2xl:grid-cols-[1fr_28rem]' => count($pictures) > 0 || count($attachments) > 0,
+        'md:grid-cols-[1fr_auto]' => count($pictures) === 0 && count($attachments) === 0,
+    ])>
         <div>
             <div class="border-b border-black/10 dark:border-white/10">
                 <div class="grid sm:grid-cols-[12rem_1fr] border-t border-black/10 dark:border-white/10">
@@ -152,36 +146,52 @@
                 @endif
             </div>
         </div>
-        <div class="space-y-6">
-            @if(count($pictures) > 1)
-                <flux:carousel snap="mandatory" indicators aria-label="{{ __('inventory.images') }}">
-                    @foreach($pictures as $index => $picture)
-                        <flux:carousel.slide class="w-full" wire:key="picture-{{ $picture['filename'] }}">
-                            <img
-                                src="{{ $picture['url'] }}"
-                                class="w-full rounded-lg border border-black/10 dark:border-white/10"
-                                alt="{{ $item->title . ' (' . $index + 1 . '/' . count($pictures) . ')' }}"
-                            />
-                        </flux:carousel.slide>
-                    @endforeach
-                </flux:carousel>
-            @elseif(count($pictures) === 1)
-                <img class="w-full rounded-lg border border-black/10 dark:border-white/10" src="{{ $pictures[0]['url'] }}" alt="{{ $item->title }}" />
-            @endif
+        <div class="flex items-start gap-3">
+            <div class="flex-1 min-w-0 space-y-6">
+                @if(count($pictures) > 1)
+                    <flux:carousel snap="mandatory" indicators aria-label="{{ __('inventory.images') }}">
+                        @foreach($pictures as $index => $picture)
+                            <flux:carousel.slide class="w-full" wire:key="picture-{{ $picture['filename'] }}">
+                                <img
+                                    src="{{ $picture['url'] }}"
+                                    class="w-full rounded-lg border border-black/10 dark:border-white/10"
+                                    alt="{{ $item->title . ' (' . $index + 1 . '/' . count($pictures) . ')' }}"
+                                />
+                            </flux:carousel.slide>
+                        @endforeach
+                    </flux:carousel>
+                @elseif(count($pictures) === 1)
+                    <img class="w-full rounded-lg border border-black/10 dark:border-white/10" src="{{ $pictures[0]['url'] }}" alt="{{ $item->title }}" />
+                @endif
 
-            @if(count($attachments) > 0)
-                <div class="flex flex-col gap-3 mt-8">
-                    @foreach($attachments as $file)
-                        <button
-                            wire:click="downloadAttachment('{{ $file->filename }}')"
-                            class="flex items-center cursor-pointer font-medium gap-2 whitespace-nowrap disabled:opacity-75 dark:disabled:opacity-75 disabled:cursor-default disabled:pointer-events-none h-10 text-sm rounded-lg ps-3 pe-4 inline-flex  bg-white hover:bg-zinc-50 dark:bg-zinc-700 dark:hover:bg-zinc-600/75 text-zinc-800 dark:text-white border border-zinc-200 hover:border-zinc-200 border-b-zinc-300/80 dark:border-zinc-600 dark:hover:border-zinc-600 shadow-xs"
-                        >
-                            <span class="pr-1"><flux:icon.file-text variant="mini" /></span>
-                            <span class="flex-1 text-ellipsis overflow-hidden">{{ $file->title }}</span>
-                        </button>
-                    @endforeach
-                </div>
-            @endif
+                @if(count($attachments) > 0)
+                    <div class="flex flex-col gap-3 mt-8">
+                        @foreach($attachments as $file)
+                            <button
+                                wire:click="downloadAttachment('{{ $file->filename }}')"
+                                class="flex items-center cursor-pointer font-medium gap-2 whitespace-nowrap disabled:opacity-75 dark:disabled:opacity-75 disabled:cursor-default disabled:pointer-events-none h-10 text-sm rounded-lg ps-3 pe-4 inline-flex  bg-white hover:bg-zinc-50 dark:bg-zinc-700 dark:hover:bg-zinc-600/75 text-zinc-800 dark:text-white border border-zinc-200 hover:border-zinc-200 border-b-zinc-300/80 dark:border-zinc-600 dark:hover:border-zinc-600 shadow-xs"
+                            >
+                                <span class="pr-1"><flux:icon.file-text variant="mini" /></span>
+                                <span class="flex-1 text-ellipsis overflow-hidden">{{ $file->title }}</span>
+                            </button>
+                        @endforeach
+                    </div>
+                @endif
+            </div>
+            <div class="flex flex-col gap-2 not-has-[button]:hidden">
+                @can('update', $record)
+                    <livewire:inventory.items.item-images :id="$item->id" :icon-only="true" />
+                    <livewire:inventory.items.item-attachments :id="$item->id" :icon-only="true" />
+                @endcan
+                @if($item->borrowable && !$item->date_of_retirement)
+                    <livewire:inventory.items.confirmed-lendings :id="$item->id" />
+                @endif
+                @can('viewHistory', $record)
+                    <flux:modal.trigger name="history">
+                        <flux:button icon="history" title="{{ __('common.history') }}" aria-label="{{ __('common.history') }}" />
+                    </flux:modal.trigger>
+                @endcan
+            </div>
         </div>
     </div>
 

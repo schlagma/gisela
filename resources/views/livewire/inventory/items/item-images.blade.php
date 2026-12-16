@@ -1,6 +1,10 @@
 <div>
     <flux:modal.trigger name="item-images">
-        <flux:button icon="image">{{ __('inventory.images') }}</flux:button>
+        @if($iconOnly)
+            <flux:button icon="image" title="{{ __('inventory.images') }}" aria-label="{{ __('inventory.images') }}" />
+        @else
+            <flux:button icon="image">{{ __('inventory.images') }}</flux:button>
+        @endif
     </flux:modal.trigger>
 
     <flux:modal name="item-images" variant="flyout" class="w-full sm:w-[40rem] p-6!">

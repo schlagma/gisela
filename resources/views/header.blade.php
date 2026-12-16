@@ -11,7 +11,11 @@
         @endauth
 
         <flux:dropdown>
-            <flux:profile :chevron="false" avatar:name="{{ auth()->user()->name }}" />
+            @auth
+                <flux:profile :chevron="false" avatar:name="{{ auth()->user()->name }}" />
+            @else
+                <flux:profile :chevron="false" avatar:icon="user" avatar:icon:variant="outline" aria-label="{{ __('common.login') }}" />
+            @endauth
 
             <flux:navmenu class="w-64">
                 @auth
@@ -29,9 +33,9 @@
                             <p class="text-sm text-zinc-500 dark:text-zinc-400" role="none">{{ __('roles.user') }}</p>
                         @endif
                     </div>
-                @endauth
 
-                <flux:navmenu.separator />
+                    <flux:navmenu.separator />
+                @endauth
 
                 @guest
                     <flux:navmenu.item

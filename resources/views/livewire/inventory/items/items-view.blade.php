@@ -146,7 +146,7 @@
                 @endif
             </div>
         </div>
-        <div class="flex items-start gap-3">
+        <div class="flex flex-col md:flex-row md:items-start gap-3">
             <div class="flex-1 min-w-0 space-y-6">
                 @if(count($pictures) > 1)
                     <flux:carousel snap="mandatory" indicators aria-label="{{ __('inventory.images') }}">
@@ -178,7 +178,7 @@
                     </div>
                 @endif
             </div>
-            <div class="flex flex-col gap-2 not-has-[button]:hidden">
+            <div class="flex md:flex-col gap-2 max-md:order-first not-has-[button]:hidden">
                 @can('update', $record)
                     <livewire:inventory.items.item-images :id="$item->id" :icon-only="true" />
                     <livewire:inventory.items.item-attachments :id="$item->id" :icon-only="true" />

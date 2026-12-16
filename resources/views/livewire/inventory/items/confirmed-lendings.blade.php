@@ -10,7 +10,8 @@
     const calendarEl = document.getElementById('calendar');
     const calendar = new Calendar(calendarEl, {
         initialView: 'dayGridMonth',
-        locales: ['de', 'en'],
+        locales: calendarLocales,
+        locale: '{{ app()->getLocale() }}',
         firstDay: 1,
         events: @json($lendings),
     });

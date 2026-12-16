@@ -10,3 +10,5 @@ window.Cropper = Cropper;
 
 import { Calendar } from 'fullcalendar';
 window.Calendar = Calendar;
+import deLocale from '@fullcalendar/core/locales/de';
+window.calendarLocales = [deLocale];

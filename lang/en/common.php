@@ -7,6 +7,7 @@ return [
     'back' => 'Back',
     'cancel' => 'Cancel',
     'changesSaved' => 'The changes have been saved.',
+    'clear' => 'Clear',
     'currency' => 'Currency',
     'created' => 'Created',
     'documentation' => 'Documentation',

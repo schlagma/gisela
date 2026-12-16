@@ -128,7 +128,7 @@
                                     </flux:button>
                                 @endif
                                 <flux:dropdown>
-                                    <flux:button size="sm" icon="ellipsis-vertical" title="{{ __('common.options')" />
+                                    <flux:button size="sm" icon="ellipsis-vertical" title="{{ __('common.options') }}" />
                                     <flux:menu>
                                         <flux:menu.item
                                             wire:navigate

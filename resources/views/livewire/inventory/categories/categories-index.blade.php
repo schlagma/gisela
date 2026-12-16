@@ -48,7 +48,7 @@
                             <flux:table.cell class="flex justify-end gap-2">
                                 @canany(['categories.update', 'categories.delete'])
                                     <flux:dropdown>
-                                        <flux:button size="sm" icon="ellipsis-vertical" title="{{ __('common.options')" />
+                                        <flux:button size="sm" icon="ellipsis-vertical" title="{{ __('common.options') }}" />
                                         <flux:menu>
                                             <flux:menu.item
                                                 wire:navigate 

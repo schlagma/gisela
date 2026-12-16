@@ -43,6 +43,7 @@
         style: "{{ config('app.map.tiles') }}",
         center: [{{ $longitude }}, {{ $latitude }}],
         zoom: 13,
+        locale: @js(__('map')),
     });
     map.addControl(new maplibregl.NavigationControl())
     map.addControl(new maplibregl.GeolocateControl({
@@ -105,9 +106,11 @@
     };
     map.addControl(
         new MaplibreGeocoder(geocoderApi, {
-            maplibregl
+            maplibregl,
+            language: '{{ app()->getLocale() }}',
         }), 'top-left'
     );
+    map.getContainer().querySelector('.maplibregl-ctrl-geocoder--button')?.setAttribute('aria-label', @js(__('common.clear')));
 
     $js('save', () => {
         const lngLat = marker.getLngLat();

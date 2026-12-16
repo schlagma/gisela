@@ -62,6 +62,7 @@
         style: "{{ config('app.map.tiles') }}",
         center: [{{ $place->longitude }}, {{ $place->latitude }}],
         zoom: 13,
+        locale: @js(__('map')),
     });
     map.addControl(new maplibregl.NavigationControl())
     map.addControl(new maplibregl.GeolocateControl({

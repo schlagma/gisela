@@ -7,6 +7,7 @@ return [
     'apply' => 'Anwenden',
     'back' => 'Zurück',
     'cancel' => 'Abbrechen',
+    'clear' => 'Leeren',
     'documentation' => 'Handbuch',
     'name' => 'Name',
     'description' => 'Beschreibung',

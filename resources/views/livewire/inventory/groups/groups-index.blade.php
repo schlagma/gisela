@@ -50,20 +50,18 @@
                                 <flux:link href="mailto:{{ $group->email }}">{{ $group->email }}</flux:link>
                             </flux:table.cell>
                             <flux:table.cell class="flex justify-end gap-2">
-                                <flux:button
-                                    variant="primary"
-                                    size="sm"
-                                    wire:navigate 
-                                    href="{{ route('groups-view', ['id' => $group->id]) }}"
-                                    icon="eye"
-                                    title="{{ __('common.view') }}"
-                                >
-                                    {{ __('common.view') }}
-                                </flux:button>
-                                @canany(['groups.update', 'groups.delete'])
-                                    <flux:dropdown>
-                                        <flux:button size="sm" icon="ellipsis-vertical" title="{{ __('common.options') }}" />
-                                        <flux:menu>
+                                <flux:dropdown>
+                                    <flux:button size="sm" icon="ellipsis-vertical" title="{{ __('common.options') }}" />
+                                    <flux:menu>
+                                        <flux:menu.item
+                                            wire:navigate
+                                            href="{{ route('groups-view', ['id' => $group->id]) }}"
+                                            icon="eye"
+                                            title="{{ __('common.view') }}"
+                                        >
+                                            {{ __('common.view') }}
+                                        </flux:menu.item>
+                                        @can('groups.update')
                                             <flux:menu.item
                                                 wire:navigate 
                                                 href="{{ route('groups-edit', ['id' => $group->id]) }}"
@@ -72,6 +70,8 @@
                                             >
                                                 {{ __('common.edit') }}
                                             </flux:menu.item>
+                                        @endcan
+                                        @can('groups.delete')
                                             <flux:menu.item
                                                 variant="danger"
                                                 wire:navigate
@@ -81,9 +81,9 @@
                                             >
                                                 {{ __('common.delete') }}
                                             </flux:menu.item>
-                                        </flux:menu>
-                                    </flux:dropdown>
-                                @endcanany
+                                        @endcan
+                                    </flux:menu>
+                                </flux:dropdown>
                             </flux:table.cell>
                         </flux:table.row>
                     @endforeach

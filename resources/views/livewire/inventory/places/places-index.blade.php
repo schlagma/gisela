@@ -39,20 +39,18 @@
                             </flux:table.cell>
                             <flux:table.cell>{{ $place->description }}</flux:table.cell>
                             <flux:table.cell class="flex justify-end gap-2">
-                                <flux:button
-                                    variant="primary"
-                                    size="sm"
-                                    wire:navigate 
-                                    href="{{ route('places-view', ['id' => $place->id]) }}"
-                                    icon="eye"
-                                    title="{{ __('common.view') }}"
-                                >
-                                    {{ __('common.view') }}
-                                </flux:button>
-                                @canany(['places.update', 'places.delete'])
-                                    <flux:dropdown>
-                                        <flux:button size="sm" icon="ellipsis-vertical" title="{{ __('common.options') }}" />
-                                        <flux:menu>
+                                <flux:dropdown>
+                                    <flux:button size="sm" icon="ellipsis-vertical" title="{{ __('common.options') }}" />
+                                    <flux:menu>
+                                        <flux:menu.item
+                                            wire:navigate
+                                            href="{{ route('places-view', ['id' => $place->id]) }}"
+                                            icon="eye"
+                                            title="{{ __('common.view') }}"
+                                        >
+                                            {{ __('common.view') }}
+                                        </flux:menu.item>
+                                        @can('places.update')
                                             <flux:menu.item
                                                 wire:navigate 
                                                 href="{{ route('places-edit', ['id' => $place->id]) }}"
@@ -61,6 +59,8 @@
                                             >
                                                 {{ __('common.edit') }}
                                             </flux:menu.item>
+                                        @endcan
+                                        @can('places.delete')
                                             <flux:menu.item
                                                 variant="danger"
                                                 wire:click="checkUsage({{ $place->id }})"
@@ -69,9 +69,9 @@
                                             >
                                                 {{ __('common.delete') }}
                                             </flux:menu.item>
-                                        </flux:menu>
-                                    </flux:dropdown>
-                                @endcanany
+                                        @endcan
+                                    </flux:menu>
+                                </flux:dropdown>
                             </flux:table.cell>
                         </flux:table.row>
                     @endforeach

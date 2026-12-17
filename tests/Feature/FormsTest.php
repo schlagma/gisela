@@ -76,6 +76,21 @@ test('unsaved group input survives adding a role', function (): void {
         ->assertSet('title', 'Changed');
 });
 
+test('the language of the mails to a group can be chosen', function (): void {
+    $page = Livewire::actingAs($this->admin)
+        ->test(GroupsEdit::class, ['id' => $this->group->id])
+        ->assertSet('locale', '')
+        ->set('locale', 'en')
+        ->call('save')
+        ->assertHasNoErrors();
+    expect($this->group->refresh()->locale)->toBe('en');
+
+    $page->set('locale', 'fr')->call('save')->assertHasErrors('locale');
+
+    $page->set('locale', '')->call('save')->assertHasNoErrors();
+    expect($this->group->refresh()->locale)->toBeNull();
+});
+
 test('the rejection reason and deposit survive a re-render', function (): void {
     Livewire::actingAs($this->admin)
         ->test(LendingsView::class, ['id' => $this->lending->id])

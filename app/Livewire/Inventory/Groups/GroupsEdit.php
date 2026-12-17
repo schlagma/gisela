@@ -7,6 +7,7 @@ use App\Models\GroupRoles;
 use Flux\Flux;
 use Illuminate\Contracts\View\View;
 use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Validation\Rule;
 use Livewire\Attributes\Locked;
 use Livewire\Component;
 
@@ -23,6 +24,8 @@ class GroupsEdit extends Component
 
     /** @var string|null */
     public $email;
+
+    public string $locale = '';
 
     /** @var Collection<int, GroupRoles>|null */
     public $roles;
@@ -46,6 +49,7 @@ class GroupsEdit extends Component
         $this->title = $group->title;
         $this->description = $group->description;
         $this->email = $group->email;
+        $this->locale = $group->locale ?? '';
     }
 
     public function render(): View
@@ -59,10 +63,13 @@ class GroupsEdit extends Component
     {
         $this->authorize('groups.update');
 
+        $this->validate(['locale' => Rule::in(['', ...config('app.available_locales')])]);
+
         Group::where('id', $this->id)->update([
             'title' => $this->title,
             'description' => $this->description,
             'email' => $this->email,
+            'locale' => $this->locale ?: null,
         ]);
 
         Flux::toast(variant: 'success', text: trans('inventory.groupUpdated'));

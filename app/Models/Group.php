@@ -11,6 +11,7 @@ use Illuminate\Database\Eloquent\Model;
     'title',
     'description',
     'email',
+    'locale',
 ])]
 #[Table(name: 'groups')]
 class Group extends Model {}

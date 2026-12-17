@@ -162,6 +162,8 @@ test('a deposit can be removed with zero', function (): void {
 });
 
 test('the applicant is notified once both approvals are given', function (array $order): void {
+    $this->applicant->update(['locale' => 'en']);
+
     foreach ($order as $index => [$user, $action]) {
         Mail::assertNothingSent();
         Livewire::actingAs($this->{$user})
@@ -172,7 +174,7 @@ test('the applicant is notified once both approvals are given', function (array 
     }
 
     Mail::assertSentCount(1);
-    Mail::assertSent(LendingReady::class, 'applicant@example.org');
+    Mail::assertSent(LendingReady::class, fn (LendingReady $mail): bool => $mail->hasTo('applicant@example.org') && $mail->locale === 'en');
 })->with([
     'lending officer first' => [[['officer', 'setAbOk'], ['hv', 'setHvOk']]],
     'budget officer first' => [[['hv', 'setHvOk'], ['officer', 'setAbOk']]],
@@ -195,6 +197,22 @@ test('a message is stored and sent to everyone involved', function (): void {
     Mail::assertSentCount(3);
     foreach (['applicant@example.org', 'group@example.org', 'hv@example.org'] as $recipient) {
         Mail::assertSent(LendingMessageMail::class, $recipient);
+    }
+});
+
+test('every recipient gets the message in their language', function (): void {
+    $this->applicant->update(['locale' => 'en']);
+    $this->group->update(['locale' => 'de']);
+    config(['app.emails.kv' => 'kv@example.org', 'app.email_locales.hv' => 'en', 'app.email_locales.kv' => null]);
+
+    Livewire::actingAs($this->applicant)
+        ->test(LendingsView::class, ['id' => $this->lending->id])
+        ->set('newMessageText', 'Hello')
+        ->call('sendMessage');
+
+    $locales = ['applicant@example.org' => 'en', 'group@example.org' => 'de', 'hv@example.org' => 'en', 'kv@example.org' => null];
+    foreach ($locales as $recipient => $locale) {
+        Mail::assertSent(LendingMessageMail::class, fn (LendingMessageMail $mail): bool => $mail->hasTo($recipient) && $mail->locale === $locale);
     }
 });
 

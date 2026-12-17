@@ -393,9 +393,17 @@ class NewApplication extends Component
                 'date' => now(),
             ]);
 
-            $abEmail = Group::select('email')->where('id', $subitems[0]->group)->first()?->email;
-            foreach (array_filter([$abEmail, config('app.emails.hv')]) as $recipient) {
-                Mail::to($recipient)->send(new \App\Mail\LendingRequest);
+            $group = Group::select('email', 'locale')->where('id', $subitems[0]->group)->first();
+            $recipients = [
+                [$group?->email, $group?->locale],
+                [config('app.emails.hv'), config('app.email_locales.hv')],
+            ];
+            foreach ($recipients as [$email, $locale]) {
+                if (! $email) {
+                    continue;
+                }
+
+                Mail::to($email)->locale($locale)->send(new \App\Mail\LendingRequest);
             }
 
             Flux::toast(variant: 'success', text: __('lending.lendingRequestReceived'));

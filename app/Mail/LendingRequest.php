@@ -2,22 +2,8 @@
 
 namespace App\Mail;
 
-use Illuminate\Bus\Queueable;
-use Illuminate\Mail\Mailable;
-use Illuminate\Mail\Mailables\Attachment;
-use Illuminate\Mail\Mailables\Content;
-use Illuminate\Mail\Mailables\Envelope;
-use Illuminate\Queue\SerializesModels;
-
-class LendingRequest extends Mailable
+class LendingRequest extends LocalizedMailable
 {
-    use Queueable, SerializesModels;
-
-    /**
-     * @var string
-     */
-    public $link;
-
     /**
      * Create a new message instance.
      */
@@ -26,34 +12,8 @@ class LendingRequest extends Mailable
         $this->link = config('app.url').'/lending/current';
     }
 
-    /**
-     * Get the message envelope.
-     */
-    public function envelope(): Envelope
+    protected function textKey(): string
     {
-        return new Envelope(
-            subject: 'Ausleihe-Anfrage | Lending Request',
-        );
-    }
-
-    /**
-     * Get the message content definition.
-     */
-    public function content(): Content
-    {
-        return new Content(
-            view: 'emails.lending-request-html',
-            text: 'emails.lending-request-text',
-        );
-    }
-
-    /**
-     * Get the attachments for the message.
-     *
-     * @return array<int, Attachment>
-     */
-    public function attachments(): array
-    {
-        return [];
+        return 'lendingRequest';
     }
 }

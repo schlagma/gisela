@@ -36,6 +36,16 @@ test('an existing user is found by sub even if the username changed', function (
     $this->assertAuthenticatedAs($user);
 });
 
+test('the language of the browser is stored at every login', function (): void {
+    fakeOidcUser([]);
+
+    $this->get('/auth/callback', ['Accept-Language' => 'en-GB,de;q=0.5']);
+    expect(User::sole()->locale)->toBe('en');
+
+    $this->get('/auth/callback', ['Accept-Language' => 'de-DE,en;q=0.5']);
+    expect(User::sole()->locale)->toBe('de');
+});
+
 test('a user without sub is linked by username on the first login', function (): void {
     $user = User::factory()->create(['sub' => null, 'username' => 'jdoe']);
 

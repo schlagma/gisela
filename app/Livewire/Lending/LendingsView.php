@@ -182,7 +182,7 @@ class LendingsView extends Component
                 'ab_name' => $this->currentUser()->name,
                 'ab_user_id' => auth()->id(),
             ]);
-            Mail::to($lending->email)->send(new LendingReady($this->id, $lending->project_name));
+            Mail::to($lending->email)->locale($lending->user?->locale)->send(new LendingReady($this->id, $lending->project_name));
         } else {
             LendingRequest::where('id', $this->id)->update([
                 'status' => 2,
@@ -216,7 +216,7 @@ class LendingsView extends Component
                 'hv_name' => $this->currentUser()->name,
                 'hv_user_id' => auth()->id(),
             ]);
-            Mail::to($lending->email)->send(new LendingReady($this->id, $lending->project_name));
+            Mail::to($lending->email)->locale($lending->user?->locale)->send(new LendingReady($this->id, $lending->project_name));
         } else {
             LendingRequest::where('id', $this->id)->update([
                 'status' => 2,
@@ -409,10 +409,19 @@ class LendingsView extends Component
             // Clear the message input
             $this->newMessageText = '';
 
-            $abEmail = Group::select('email')->where('id', $lending->group_id)->first()?->email;
-            $recipients = [$lending->email, $abEmail, config('app.emails.hv'), config('app.emails.kv')];
-            foreach (array_filter($recipients) as $recipient) {
-                Mail::to($recipient)->send(new \App\Mail\LendingMessage($this->id, $lending->project_name, []));
+            $group = Group::select('email', 'locale')->where('id', $lending->group_id)->first();
+            $recipients = [
+                [$lending->email, $lending->user?->locale],
+                [$group?->email, $group?->locale],
+                [config('app.emails.hv'), config('app.email_locales.hv')],
+                [config('app.emails.kv'), config('app.email_locales.kv')],
+            ];
+            foreach ($recipients as [$email, $locale]) {
+                if (! $email) {
+                    continue;
+                }
+
+                Mail::to($email)->locale($locale)->send(new \App\Mail\LendingMessage($this->id, $lending->project_name, []));
             }
 
             // Refresh the page

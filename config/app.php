@@ -164,4 +164,12 @@ return [
         'hv' => env('EMAIL_HV'),
         'kv' => env('EMAIL_KV'),
     ],
+
+    /* Languages of the mails, the default one is used if the one of the recipient is unknown */
+
+    'email_locales' => [
+        'default' => env('EMAIL_LOCALE') ?: 'de',
+        'hv' => env('EMAIL_HV_LOCALE'),
+        'kv' => env('EMAIL_KV_LOCALE'),
+    ],
 ];

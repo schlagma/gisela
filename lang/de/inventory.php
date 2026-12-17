@@ -53,6 +53,12 @@ return [
     'editPlace' => 'Ort bearbeiten',
     'editGroup' => 'Gruppe bearbeiten',
     'emailAddress' => 'E-Mail-Adresse',
+    'emailLanguage' => 'Sprache der E-Mails',
+    'defaultLanguage' => 'Standard (:language)',
+    'languages' => [
+        'de' => 'Deutsch',
+        'en' => 'Englisch',
+    ],
     'exportAsCSV' => 'Als CSV exportieren',
     'exportAsPDF' => 'Als PDF exportieren',
     'exportDataTitle' => 'Daten exportieren',

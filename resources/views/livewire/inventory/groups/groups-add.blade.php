@@ -20,6 +20,17 @@
                         <flux:input type="email" wire:model.live="email" />
                         <flux:error name="email" />
                     </flux:field>
+
+                    <flux:field class="col-span-full">
+                        <flux:label>{{ __('inventory.emailLanguage') }}</flux:label>
+                        <flux:select variant="listbox" wire:model="locale">
+                            <flux:select.option value="">{{ __('inventory.defaultLanguage', ['language' => __('inventory.languages.'.config('app.email_locales.default'))]) }}</flux:select.option>
+                            @foreach(config('app.available_locales') as $availableLocale)
+                                <flux:select.option value="{{ $availableLocale }}">{{ __('inventory.languages.'.$availableLocale) }}</flux:select.option>
+                            @endforeach
+                        </flux:select>
+                        <flux:error name="locale" />
+                    </flux:field>
                 </div>
             </div>
         </div>

@@ -38,6 +38,7 @@ Route::get('/auth/callback', function () {
         'username' => $claims['preferred_username'] ?? $oidcUser->getNickname() ?? $oidcUser->getId(),
         'name' => $oidcUser->getName(),
         'email' => $oidcUser->getEmail(),
+        'locale' => app()->getLocale(),
         'groups' => json_encode($claims['groups'] ?? []),
     ])->save();
 

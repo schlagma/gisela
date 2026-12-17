@@ -15,6 +15,7 @@ use InvalidArgumentException;
     'username',
     'name',
     'email',
+    'locale',
     'groups',
 ])]
 class User extends Authenticatable

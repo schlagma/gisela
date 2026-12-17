@@ -36,12 +36,6 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Routing\Redirector;
 use Illuminate\Support\Facades\Route;
 
-$availableLanguages = Config::get('app.available_locales');
-$lang = Request::getPreferredLanguage($availableLanguages);
-if ($lang) {
-    Config::set('app.locale', $lang);
-}
-
 Route::group(['middleware' => ['auth']], function (): void {
     Route::get('/', fn () => to_route('items-index'))->name('home');
 

@@ -27,11 +27,11 @@
         @if(count($items) > 0)
             <flux:table>
                 <flux:table.columns>
-                    <flux:table.column class="min-w-[6.5rem]">{{ __('inventory.inventoryNumberShort') }}</flux:table.column>
-                    <flux:table.column class="min-w-[12rem]">{{ __('inventory.title') }}</flux:table.column>
-                    <flux:table.column class="min-w-[10rem]">{{ __('inventory.place') }}</flux:table.column>
-                    <flux:table.column class="min-w-[10rem]">{{ __('inventory.group') }}</flux:table.column>
-                    <flux:table.column class="min-w-[12.5rem]">{{ __('inventory.technicalInspection') }}</flux:table.column>
+                    <flux:table.column class="min-w-[6.5rem]" sortable :sorted="$this->currentSort() === 'id'" :direction="$sortDirection" wire:click="sort('id')">{{ __('inventory.inventoryNumberShort') }}</flux:table.column>
+                    <flux:table.column class="min-w-[12rem]" sortable :sorted="$this->currentSort() === 'title'" :direction="$sortDirection" wire:click="sort('title')">{{ __('inventory.title') }}</flux:table.column>
+                    <flux:table.column class="min-w-[10rem]" sortable :sorted="$this->currentSort() === 'place'" :direction="$sortDirection" wire:click="sort('place')">{{ __('inventory.place') }}</flux:table.column>
+                    <flux:table.column class="min-w-[10rem]" sortable :sorted="$this->currentSort() === 'group'" :direction="$sortDirection" wire:click="sort('group')">{{ __('inventory.group') }}</flux:table.column>
+                    <flux:table.column class="min-w-[12.5rem]" sortable :sorted="$this->currentSort() === 'inspection'" :direction="$sortDirection" wire:click="sort('inspection')">{{ __('inventory.technicalInspection') }}</flux:table.column>
                     <flux:table.column><span class="sr-only">{{ __('inventory.options') }}</span></flux:table.column>
                 </flux:table.columns>
                 <flux:table.rows>

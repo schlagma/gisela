@@ -2,6 +2,7 @@
 
 namespace App\Livewire\Inventory\Places;
 
+use App\Livewire\Concerns\WithSorting;
 use App\Models\Item;
 use App\Models\Place;
 use Flux\Flux;
@@ -15,6 +16,7 @@ use Livewire\WithPagination;
 class PlacesIndex extends Component
 {
     use WithPagination;
+    use WithSorting;
 
     /** @var string|null */
     #[Url]
@@ -27,9 +29,17 @@ class PlacesIndex extends Component
     /** @var Collection<int, Item>|array{} */
     public $items = [];
 
+    protected function sortableColumns(): array
+    {
+        return [
+            'title' => 'title',
+            'description' => 'description',
+        ];
+    }
+
     public function render(): View
     {
-        $query = Place::orderBy('title', 'asc');
+        $query = Place::query();
 
         $search = trim((string) $this->search);
         if ($search !== '') {
@@ -38,6 +48,7 @@ class PlacesIndex extends Component
                 ->orWhereLike('description', '%'.$search.'%'));
         }
 
+        $this->applySorting($query, 'id');
         $places = $query->paginate(10);
 
         return view('livewire.inventory.places.places-index', [

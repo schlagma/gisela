@@ -2,6 +2,7 @@
 
 namespace App\Livewire\Inventory\Categories;
 
+use App\Livewire\Concerns\WithSorting;
 use App\Models\Category;
 use App\Models\Item;
 use Flux\Flux;
@@ -15,6 +16,7 @@ use Livewire\WithPagination;
 class CategoriesIndex extends Component
 {
     use WithPagination;
+    use WithSorting;
 
     /** @var string|null */
     #[Url]
@@ -27,9 +29,17 @@ class CategoriesIndex extends Component
     /** @var Collection<int, Item>|array{} */
     public $items = [];
 
+    protected function sortableColumns(): array
+    {
+        return [
+            'title' => 'title',
+            'description' => 'description',
+        ];
+    }
+
     public function render(): View
     {
-        $query = Category::orderBy('title', 'asc');
+        $query = Category::query();
 
         $search = trim((string) $this->search);
         if ($search !== '') {
@@ -38,6 +48,7 @@ class CategoriesIndex extends Component
                 ->orWhereLike('description', '%'.$search.'%'));
         }
 
+        $this->applySorting($query, 'id');
         $categories = $query->paginate(10);
 
         return view('livewire.inventory.categories.categories-index', [

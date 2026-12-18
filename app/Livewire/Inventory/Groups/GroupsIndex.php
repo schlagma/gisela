@@ -2,6 +2,7 @@
 
 namespace App\Livewire\Inventory\Groups;
 
+use App\Livewire\Concerns\WithSorting;
 use App\Models\Group;
 use App\Models\Item;
 use App\Models\LendingRequest;
@@ -16,6 +17,7 @@ use Livewire\WithPagination;
 class GroupsIndex extends Component
 {
     use WithPagination;
+    use WithSorting;
 
     /** @var string|null */
     #[Url]
@@ -31,9 +33,18 @@ class GroupsIndex extends Component
     /** @var Collection<int, LendingRequest>|array{} */
     public $lendings = [];
 
+    protected function sortableColumns(): array
+    {
+        return [
+            'title' => 'title',
+            'description' => 'description',
+            'email' => 'email',
+        ];
+    }
+
     public function render(): View
     {
-        $query = Group::orderBy('title', 'asc');
+        $query = Group::query();
 
         $search = trim((string) $this->search);
         if ($search !== '') {
@@ -43,6 +54,7 @@ class GroupsIndex extends Component
                 ->orWhereLike('email', '%'.$search.'%'));
         }
 
+        $this->applySorting($query, 'id');
         $groups = $query->paginate(10);
 
         return view('livewire.inventory.groups.groups-index', ['groups' => $groups])->title(__('inventory.groupsTitle'));

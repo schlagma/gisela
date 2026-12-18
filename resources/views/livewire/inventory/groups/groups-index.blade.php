@@ -30,9 +30,9 @@
         @if(count($groups) > 0)
             <flux:table>
                 <flux:table.columns>
-                    <flux:table.column>{{ __('inventory.title') }}</flux:table.column>
-                    <flux:table.column>{{ __('inventory.description') }}</flux:table.column>
-                    <flux:table.column>{{ __('inventory.emailAddress') }}</flux:table.column>
+                    <flux:table.column sortable :sorted="$this->currentSort() === 'title'" :direction="$sortDirection" wire:click="sort('title')">{{ __('inventory.title') }}</flux:table.column>
+                    <flux:table.column sortable :sorted="$this->currentSort() === 'description'" :direction="$sortDirection" wire:click="sort('description')">{{ __('inventory.description') }}</flux:table.column>
+                    <flux:table.column sortable :sorted="$this->currentSort() === 'email'" :direction="$sortDirection" wire:click="sort('email')">{{ __('inventory.emailAddress') }}</flux:table.column>
                     <flux:table.column>
                         <span class="sr-only">{{ __('common.options') }}</span>
                     </flux:table.column>

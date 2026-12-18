@@ -28,12 +28,12 @@
         @if(count($items) > 0)
             <flux:table>
                 <flux:table.columns>
-                        <flux:table.column>{{ __('inventory.inventoryNumberShort') }}</flux:table.column>
-                        <flux:table.column>{{ __('inventory.title') }}</flux:table.column>
-                        <flux:table.column>{{ __('inventory.category') }}</flux:table.column>
-                        <flux:table.column>{{ __('inventory.place') }}</flux:table.column>
-                        <flux:table.column>{{ __('inventory.group') }}</flux:table.column>
-                        <flux:table.column>{{ __('inventory.borrowable') }}</flux:table.column>
+                        <flux:table.column sortable :sorted="$this->currentSort() === 'id'" :direction="$sortDirection" wire:click="sort('id')">{{ __('inventory.inventoryNumberShort') }}</flux:table.column>
+                        <flux:table.column sortable :sorted="$this->currentSort() === 'title'" :direction="$sortDirection" wire:click="sort('title')">{{ __('inventory.title') }}</flux:table.column>
+                        <flux:table.column sortable :sorted="$this->currentSort() === 'category'" :direction="$sortDirection" wire:click="sort('category')">{{ __('inventory.category') }}</flux:table.column>
+                        <flux:table.column sortable :sorted="$this->currentSort() === 'place'" :direction="$sortDirection" wire:click="sort('place')">{{ __('inventory.place') }}</flux:table.column>
+                        <flux:table.column sortable :sorted="$this->currentSort() === 'group'" :direction="$sortDirection" wire:click="sort('group')">{{ __('inventory.group') }}</flux:table.column>
+                        <flux:table.column sortable :sorted="$this->currentSort() === 'borrowable'" :direction="$sortDirection" wire:click="sort('borrowable')">{{ __('inventory.borrowable') }}</flux:table.column>
                         <flux:table.column>
                             <span class="sr-only">{{ __('common.options') }}</span>
                         </flux:table.column>

@@ -2,6 +2,7 @@
 
 namespace App\Livewire\Inventory\Items;
 
+use App\Livewire\Concerns\WithSorting;
 use App\Livewire\Inventory\Items\Concerns\FiltersItems;
 use App\Models\Category;
 use App\Models\Group;
@@ -16,10 +17,23 @@ class ItemsRetired extends Component
 {
     use FiltersItems;
     use WithPagination;
+    use WithSorting;
 
     /** @var string|null */
     #[Url]
     public $borrowable = '';
+
+    protected function sortableColumns(): array
+    {
+        return [
+            'id' => 'items.id',
+            'title' => 'items.title',
+            'category' => 'categories.title',
+            'place' => 'places.title',
+            'group' => 'groups.title',
+            'borrowable' => 'items.borrowable',
+        ];
+    }
 
     public function render(): View
     {
@@ -38,6 +52,7 @@ class ItemsRetired extends Component
             'places.title as place',
             'items.borrowable',
         );
+        $this->applySorting($query, 'items.id');
         $items = $query->paginate(10);
 
         $categories = Category::get();

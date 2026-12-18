@@ -228,3 +228,43 @@ test('officers still see the reason of a rejection', function (): void {
         ->test(LendingsView::class, ['id' => $this->lending->id])
         ->assertSee('Already lent');
 });
+
+test('the status flow offers the changes the user may make', function (string $user, array $state, array $actions): void {
+    $this->lending->update($state);
+    $users = ['officer' => $this->officer, 'hv' => $this->hv, 'applicant' => User::findOrFail($this->lending->user_id)];
+    $this->actingAs($users[$user]);
+
+    $view = $this->blade('<x-lending-status-flow :lending="$lending" />', ['lending' => $this->lending->refresh()]);
+
+    foreach (['setAbOk', 'setHvOk', 'setStatusBorrowed', 'setStatusReturned', 'setStatusWithdrawn', 'setStatusRejected'] as $action) {
+        in_array($action, $actions, true)
+            ? $view->assertSee('wire:click="'.$action.'"', false)
+            : $view->assertDontSee('wire:click="'.$action.'"', false);
+    }
+})->with([
+    'lending officer, submitted' => ['officer', [], ['setAbOk', 'setStatusRejected']],
+    'budget officer, submitted' => ['hv', [], ['setHvOk', 'setStatusRejected']],
+    'applicant, submitted' => ['applicant', [], ['setStatusWithdrawn']],
+    'lending officer, ready' => ['officer', ['status' => '3', 'ab_ok_date' => '2026-11-01', 'hv_ok_date' => '2026-11-02'], ['setStatusBorrowed', 'setStatusRejected']],
+    'lending officer, borrowed' => ['officer', ['status' => '4', 'ab_ok_date' => '2026-11-01', 'hv_ok_date' => '2026-11-02'], ['setStatusReturned']],
+    'lending officer, returned' => ['officer', ['status' => '5', 'ab_ok_date' => '2026-11-01', 'hv_ok_date' => '2026-11-02'], []],
+]);
+
+test('the status flow waits for the deposit before issuing', function (): void {
+    $this->lending->update(['status' => '3', 'ab_ok_date' => '2026-11-01', 'hv_ok_date' => '2026-11-02', 'deposit' => 50]);
+
+    $this->actingAs($this->officer)
+        ->blade('<x-lending-status-flow :lending="$lending" />', ['lending' => $this->lending->refresh()])
+        ->assertSee(__('lending.depositNotPaid'))
+        ->assertDontSee('wire:click="setStatusBorrowed"', false);
+});
+
+test('the status flow shows where an ended lending stopped', function (): void {
+    $this->lending->update(['status' => '7', 'ab_ok_date' => '2026-11-01']);
+
+    $this->actingAs($this->officer)
+        ->blade('<x-lending-status-flow :lending="$lending" />', ['lending' => $this->lending->refresh()])
+        ->assertSee(__('lending.endedAs', ['status' => __('lending.rejected')]))
+        ->assertSeeInOrder([__('lending.submitted'), __('lending.stepDone'), __('lending.inProcess'), __('lending.stepDone'), __('lending.ready'), __('lending.stepSkipped')])
+        ->assertDontSee('wire:click', false);
+});

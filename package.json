@@ -19,10 +19,10 @@
     },
     "dependencies": {
         "@fontsource/adwaita-sans": "^5.3.1",
-        "@fullcalendar/core": "^6.1.22",
         "@maplibre/maplibre-gl-geocoder": "^1.9.4",
         "cropperjs": "^2.3.1",
-        "fullcalendar": "^6.1.19",
-        "maplibre-gl": "^5.24.0"
+        "fullcalendar": "^7.2.0",
+        "maplibre-gl": "^5.24.0",
+        "temporal-polyfill": "^1.0.9"
     }
 }

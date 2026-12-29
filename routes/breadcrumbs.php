@@ -208,6 +208,12 @@ Breadcrumbs::for('accessibility', function (BreadcrumbTrail $trail): void {
     $trail->push(trans('common.accessibility'));
 });
 
+// Home > Administration > Activity log
+Breadcrumbs::for('activity-log', function (BreadcrumbTrail $trail): void {
+    $trail->push(trans('activity_log.administration'));
+    $trail->push(trans('activity_log.title'), route('activity-log'));
+});
+
 // Home > Legal > Edit texts
 Breadcrumbs::for('legal.edit', function (BreadcrumbTrail $trail): void {
     $trail->push(trans('legal.legal'));

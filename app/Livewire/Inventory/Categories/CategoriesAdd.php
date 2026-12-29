@@ -29,7 +29,7 @@ class CategoriesAdd extends Component
         Category::create([
             'title' => $this->title,
             'description' => $this->description,
-        ]);
+        ])->recordAction('created');
 
         Flux::toast(variant: 'success', text: trans('inventory.categoryAdded', ['category' => $this->title]));
 

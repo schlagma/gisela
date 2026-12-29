@@ -7,7 +7,6 @@ use App\Livewire\Inventory\Items\Concerns\FiltersItems;
 use App\Models\Category;
 use App\Models\Group;
 use App\Models\Item;
-use App\Models\ItemEditHistory;
 use App\Models\Place;
 use Flux\Flux;
 use Illuminate\Contracts\View\View;
@@ -129,13 +128,7 @@ class ItemsIndex extends Component
             'date_of_retirement' => date('Y-m-d'),
         ]);
 
-        ItemEditHistory::create([
-            'item' => $item->id,
-            'name' => auth()->user()?->name,
-            'user_id' => auth()->id(),
-            'action' => 'retire',
-            'date' => now(),
-        ]);
+        $item->recordAction('retired', ['date_of_retirement' => $item->date_of_retirement]);
 
         Flux::toast(variant: 'success', text: trans('inventory.itemRetired'));
         $this->modal('retire')->close();

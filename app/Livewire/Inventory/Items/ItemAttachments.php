@@ -4,7 +4,6 @@ namespace App\Livewire\Inventory\Items;
 
 use App\Models\InventoryAttachment;
 use App\Models\Item;
-use App\Models\ItemEditHistory;
 use Flux\Flux;
 use Illuminate\Contracts\View\View;
 use Illuminate\Support\Collection;
@@ -80,7 +79,8 @@ class ItemAttachments extends Component
 
     public function uploadAttachments(): void
     {
-        $this->authorize('update', Item::findOrFail($this->id));
+        $item = Item::findOrFail($this->id);
+        $this->authorize('update', $item);
 
         $this->validateOnly('attachmentsInput.*');
 
@@ -92,15 +92,8 @@ class ItemAttachments extends Component
                 'title' => $file->getClientOriginalName(),
                 'filename' => $filename,
             ]);
+            $item->recordAction('attachment_added', ['attachment' => $file->getClientOriginalName()]);
         }
-
-        ItemEditHistory::create([
-            'item' => $this->id,
-            'name' => auth()->user()?->name,
-            'user_id' => auth()->id(),
-            'action' => 'add_attachment',
-            'date' => now(),
-        ]);
 
         $this->attachmentsInput = [];
         $this->loadAttachments();
@@ -111,7 +104,8 @@ class ItemAttachments extends Component
 
     public function updateAttachmentTitle(int $key): void
     {
-        $this->authorize('update', Item::findOrFail($this->id));
+        $item = Item::findOrFail($this->id);
+        $this->authorize('update', $item);
 
         $attachment = $this->attachments?->get($key);
         if ($attachment === null) {
@@ -119,18 +113,14 @@ class ItemAttachments extends Component
         }
 
         // The list comes from the browser: only update an existing attachment of this item
-        InventoryAttachment::where('item_id', $this->id)
-            ->findOrFail((int) $attachment->id)
-            ->update(['title' => $attachment->title]);
+        $record = InventoryAttachment::where('item_id', $this->id)->findOrFail((int) $attachment->id);
+        $oldTitle = $record->title;
+        $record->update(['title' => $attachment->title]);
         $this->dispatch('item-files-changed');
 
-        ItemEditHistory::create([
-            'item' => $this->id,
-            'name' => auth()->user()?->name,
-            'user_id' => auth()->id(),
-            'action' => 'update_attachment',
-            'date' => now(),
-        ]);
+        if ($oldTitle !== $record->title) {
+            $item->recordAction('attachment_updated', ['attachment' => ['old' => $oldTitle, 'new' => $record->title]]);
+        }
 
         Flux::toast(variant: 'success', text: trans('inventory.attachmentTitleUpdated'));
     }
@@ -152,7 +142,8 @@ class ItemAttachments extends Component
 
     public function deleteAttachment(string $filename): void
     {
-        $this->authorize('update', Item::findOrFail($this->id));
+        $item = Item::findOrFail($this->id);
+        $this->authorize('update', $item);
 
         $attachment = $this->attachment($filename);
         $deletedStorage = Storage::delete('attachments/'.$attachment->filename);
@@ -160,13 +151,9 @@ class ItemAttachments extends Component
         $this->loadAttachments();
         $this->dispatch('item-files-changed');
 
-        ItemEditHistory::create([
-            'item' => $this->id,
-            'name' => auth()->user()?->name,
-            'user_id' => auth()->id(),
-            'action' => 'remove_attachment',
-            'date' => now(),
-        ]);
+        if ($deletedDB) {
+            $item->recordAction('attachment_removed', ['attachment' => $attachment->title]);
+        }
 
         if ($deletedDB && $deletedStorage) {
             Flux::toast(variant: 'success', text: trans('inventory.attachmentDeleted'));

@@ -38,7 +38,6 @@ return [
     'accessibility' => 'Barrierefreiheit',
     'close' => 'Schließen',
     'contributors' => 'Mitwirkende',
-    'created' => 'Erstellt',
     'save' => 'Speichern',
     'saveAndClose' => 'Speichern und schließen',
     'selectAnOption' => 'Wähle eine Option aus',
@@ -56,5 +55,4 @@ return [
     'required' => 'erforderlich',
     'sourceCode' => 'Quelltext',
     'translate' => 'Übersetzen',
-    'updated' => 'Bearbeitet',
 ];

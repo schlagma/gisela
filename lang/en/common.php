@@ -10,7 +10,6 @@ return [
     'changesSaved' => 'The changes have been saved.',
     'clear' => 'Clear',
     'currency' => 'Currency',
-    'created' => 'Created',
     'documentation' => 'Documentation',
     'edit' => 'Edit',
     'delete' => 'Delete',
@@ -46,6 +45,5 @@ return [
     'dropFilesHere' => 'Drop files here or click to browse',
     'and' => 'and',
     'contributors' => 'contributors',
-    'updated' => 'Updated',
     'stayOnPage' => 'Stay on this page',
 ];

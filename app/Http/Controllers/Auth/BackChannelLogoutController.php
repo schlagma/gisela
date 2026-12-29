@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Auth;
 
 use App\Models\OidcSession;
 use App\Models\User;
+use App\Support\ActivityLogger;
 use App\Support\OpenIdConnect;
 use DomainException;
 use Illuminate\Http\Request;
@@ -48,9 +49,12 @@ class BackChannelLogoutController
         }
 
         $handler = Session::getHandler();
-        foreach ($sessions->get() as $session) {
+        foreach ($sessions->with('user')->get() as $session) {
             $handler->destroy($session->session_id);
             $session->delete();
+            if ($session->user !== null) {
+                resolve(ActivityLogger::class)->record('auth.backchannel_logout', $session->user, label: $session->user->name);
+            }
         }
 
         return $this->response(200);

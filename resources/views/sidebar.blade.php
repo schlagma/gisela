@@ -102,6 +102,18 @@
                     {{ __('legal.editLegalTexts') }}
                 </flux:sidebar.item>
             @endcan
+
+            @can('activity-log.view')
+                <div class="font-semibold leading-6 text-zinc-600 dark:text-zinc-300 mt-6 mb-2">{{ __('activity_log.administration') }}</div>
+                <flux:sidebar.item
+                    icon="history"
+                    wire:navigate
+                    href="{{ route('activity-log') }}"
+                    :current="request()->is('activity-log*')"
+                >
+                    {{ __('activity_log.title') }}
+                </flux:sidebar.item>
+            @endcan
         @endauth
     </flux:sidebar.nav>
 </flux:sidebar>

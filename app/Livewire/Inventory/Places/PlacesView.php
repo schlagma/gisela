@@ -63,7 +63,9 @@ class PlacesView extends Component
 
         // Read before deleting, as Livewire loads the model on first access
         $title = $this->place->title;
-        Place::where('id', $this->id)->delete();
+        $place = Place::findOrFail($this->id);
+        $place->delete();
+        $place->recordAction('deleted');
         Flux::toast(variant: 'success', text: trans('inventory.placeDeleted', ['place' => $title]));
         $this->redirect('/inventory/places', navigate: true);
     }

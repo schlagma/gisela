@@ -2,7 +2,6 @@
 
 namespace App\Livewire\Lending;
 
-use App\Models\LendingEditHistory;
 use App\Models\LendingRequest;
 use App\Models\User;
 use Illuminate\Contracts\View\View;
@@ -200,19 +199,19 @@ class LendingsEdit extends Component
             $data['user_id'] = User::findOrFail($this->userId)->id;
         }
 
+        // The same point in time in another format is no change
+        foreach (self::APPROVED_DATES as $field) {
+            if ($data[$field] !== null && Date::parse($lending->getAttribute($field))->equalTo(Date::parse($data[$field]))) {
+                $data[$field] = $lending->getAttribute($field);
+            }
+        }
+
         $approvedDataChanged = $this->changesApprovedData($lending, $data);
         $lending->update($data);
+        $lending->recordAction('updated');
         if ($approvedDataChanged) {
             $lending->resetApprovals($this->currentUser());
         }
-
-        LendingEditHistory::create([
-            'lending' => $this->id,
-            'name' => $this->currentUser()->name,
-            'user_id' => auth()->id(),
-            'action' => 'update',
-            'date' => now(),
-        ]);
 
         to_route('lending-view', ['id' => $this->id]);
     }

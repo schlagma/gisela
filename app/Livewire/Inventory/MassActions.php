@@ -5,7 +5,6 @@ namespace App\Livewire\Inventory;
 use App\Models\Category;
 use App\Models\Group;
 use App\Models\Item;
-use App\Models\ItemEditHistory;
 use App\Models\Place;
 use Illuminate\Contracts\View\View;
 use Livewire\Attributes\Validate;
@@ -78,40 +77,19 @@ class MassActions extends Component
 
         $this->validate();
 
-        if ($this->action == 'category') {
-            $item = Item::whereIn('id', $this->items)->update([
-                'category' => $this->category,
-            ]);
-        } elseif ($this->action == 'place') {
-            $item = Item::whereIn('id', $this->items)->update([
-                'place' => $this->place,
-            ]);
-        } elseif ($this->action == 'group') {
-            $item = Item::whereIn('id', $this->items)->update([
-                'group' => $this->group,
-            ]);
-        } elseif ($this->action == 'inspection') {
-            $item = Item::whereIn('id', $this->items)->update([
-                'next_technical_inspection' => $this->inspection,
-            ]);
-        } elseif ($this->action == 'borrowability') {
-            $item = Item::whereIn('id', $this->items)->update([
-                'borrowable' => $this->borrowability,
-            ]);
-        } elseif ($this->action == 'retirement') {
-            $item = Item::whereIn('id', $this->items)->update([
-                'date_of_retirement' => $this->retirement,
-            ]);
-        }
+        $data = match ($this->action) {
+            'category' => ['category' => $this->category],
+            'place' => ['place' => $this->place],
+            'group' => ['group' => $this->group],
+            'inspection' => ['next_technical_inspection' => $this->inspection],
+            'borrowability' => ['borrowable' => $this->borrowability],
+            'retirement' => ['date_of_retirement' => $this->retirement],
+            default => abort(422),
+        };
 
-        foreach ($this->items as $item) {
-            ItemEditHistory::create([
-                'item' => $item,
-                'name' => auth()->user()?->name,
-                'user_id' => auth()->id(),
-                'action' => 'update',
-                'date' => now(),
-            ]);
+        foreach (Item::whereIn('id', $this->items)->get() as $item) {
+            $item->update($data);
+            $item->recordAction('updated');
         }
 
         $this->redirect('/inventory/items', navigate: true);

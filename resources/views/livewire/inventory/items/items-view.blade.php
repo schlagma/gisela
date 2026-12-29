@@ -200,49 +200,7 @@
             <div class="space-y-8">
                 <flux:heading size="lg" class="modal-header">{{ __('common.history') }}</flux:heading>
 
-                <div class="flex flex-col -mt-5 -mb-4 -mx-2 divide-y divide-zinc-200 dark:divide-zinc-700">
-                    @foreach($history as $hitem)
-                        <div class="flex gap-4 py-2">
-                            <div class="flex items-center">
-                                @if($hitem->action === 'create')
-                                    <flux:icon name="plus" variant="mini" />
-                                @elseif($hitem->action === 'add_image')
-                                    <flux:icon name="image-plus" variant="mini" />
-                                @elseif($hitem->action === 'add_attachment')
-                                    <flux:icon name="file-plus-corner" variant="mini" />
-                                @elseif($hitem->action === 'remove_image')
-                                    <flux:icon name="image-minus" variant="mini" />
-                                @elseif($hitem->action === 'remove_attachment')
-                                    <flux:icon name="file-minus-corner" variant="mini" />
-                                @elseif($hitem->action === 'retire')
-                                    <flux:icon name="trash-2" variant="mini" />
-                                @else
-                                    <flux:icon name="pencil" variant="mini" />
-                                @endif
-                            </div>
-                            <div class="flex-1">
-                                <div>
-                                    @if($hitem->action === 'create')
-                                        <strong>{{ __('common.created') }}</strong>
-                                    @elseif($hitem->action === 'add_image')
-                                        <strong>{{ __('inventory.imageAdded') }}</strong>
-                                    @elseif($hitem->action === 'add_attachment')
-                                        <strong>{{ __('inventory.attachmentAdded') }}</strong>
-                                    @elseif($hitem->action === 'remove_image')
-                                        <strong>{{ __('inventory.imageRemoved') }}</strong>
-                                    @elseif($hitem->action === 'remove_attachment')
-                                        <strong>{{ __('inventory.attachmentRemoved') }}</strong>
-                                    @elseif($hitem->action === 'retire')
-                                        <strong>{{ __('inventory.retiredHistory') }}</strong>
-                                    @else
-                                        <strong>{{ __('common.updated') }}</strong>
-                                    @endif
-                                </div>
-                                <div class="text-sm">{{ $hitem->name }} &middot; {{ \Carbon\Carbon::parse($hitem->date)->format('Y-m-d H:i') }}</div>
-                            </div>
-                        </div>
-                    @endforeach
-                </div>
+                <x-activity-log-history :entries="$history" />
             </div>
         </flux:modal>
     @endcan

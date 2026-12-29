@@ -2,6 +2,7 @@
 
 use App\Models\OidcSession;
 use App\Models\User;
+use App\Support\ActivityLogger;
 use App\Support\OpenIdConnect;
 use App\Support\PreviousUrl;
 use Illuminate\Http\RedirectResponse;
@@ -45,6 +46,7 @@ Route::get('/auth/callback', function () {
     // Log the user in
     Auth::login($user);
     session()->regenerate();
+    resolve(ActivityLogger::class)->record('auth.login', $user, label: $user->name);
 
     // The id_token belongs to this login, not to the user: it is sent back
     // as id_token_hint when this session logs out at the provider
@@ -69,6 +71,10 @@ Route::get('/auth/logout', function (Request $request): RedirectResponse {
     $redirectUrl = PreviousUrl::withinApp();
 
     // Log out the user from the application
+    $user = $request->user();
+    if ($user instanceof User) {
+        resolve(ActivityLogger::class)->record('auth.logout', $user, label: $user->name);
+    }
     OidcSession::where('session_id', $request->session()->getId())->delete();
     Auth::logout();
     $request->session()->invalidate();

@@ -2,7 +2,14 @@
 
 namespace App\Providers;
 
+use App\Models\Category;
+use App\Models\Group;
+use App\Models\Item;
+use App\Models\LegalText;
+use App\Models\LendingRequest;
+use App\Models\Place;
 use App\Models\User;
+use Illuminate\Database\Eloquent\Relations\Relation;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\ServiceProvider;
 
@@ -21,6 +28,17 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        // The subject types of the activity log, which outlive renamed classes
+        Relation::morphMap([
+            'item' => Item::class,
+            'lending' => LendingRequest::class,
+            'group' => Group::class,
+            'place' => Place::class,
+            'category' => Category::class,
+            'legal_text' => LegalText::class,
+            'user' => User::class,
+        ]);
+
         // Register a gate for every action in config/permissions.php, e.g. "items.create"
         foreach (config('permissions') as $subject => $actions) {
             foreach (array_keys($actions) as $action) {

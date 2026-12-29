@@ -5,7 +5,6 @@ namespace App\Livewire\Inventory\Items;
 use App\Models\Category;
 use App\Models\Group;
 use App\Models\Item;
-use App\Models\ItemEditHistory;
 use App\Models\Place;
 use Illuminate\Contracts\View\View;
 use Livewire\Attributes\Validate;
@@ -145,13 +144,7 @@ class ItemsAdd extends Component
             'image' => json_encode([]),
         ]);
 
-        ItemEditHistory::create([
-            'item' => $item->id,
-            'name' => auth()->user()?->name,
-            'user_id' => auth()->id(),
-            'action' => 'create',
-            'date' => now(),
-        ]);
+        $item->recordAction('created');
 
         $this->modal('add-another-item')->show();
     }

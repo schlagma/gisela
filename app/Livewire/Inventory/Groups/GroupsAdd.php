@@ -42,7 +42,7 @@ class GroupsAdd extends Component
             'description' => $this->description,
             'email' => $this->email,
             'locale' => $this->locale ?: null,
-        ]);
+        ])->recordAction('created');
 
         Flux::toast(variant: 'success', text: trans('inventory.groupAdded', ['group' => $this->title]));
 

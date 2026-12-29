@@ -75,7 +75,7 @@ class Edit extends Component
                 'text_en' => $this->imprintText_en,
                 'text_nl' => $this->imprintText_nl,
             ],
-        );
+        )->recordAction('saved');
 
         LegalText::updateOrCreate(
             ['type' => 'privacy'],
@@ -84,7 +84,7 @@ class Edit extends Component
                 'text_en' => $this->privacyText_en,
                 'text_nl' => $this->privacyText_nl,
             ],
-        );
+        )->recordAction('saved');
 
         LegalText::updateOrCreate(
             ['type' => 'accessibility'],
@@ -93,7 +93,7 @@ class Edit extends Component
                 'text_en' => $this->accessibilityText_en,
                 'text_nl' => $this->accessibilityText_nl,
             ],
-        );
+        )->recordAction('saved');
 
         Flux::toast(variant: 'success', text: __('common.changesSaved'));
     }

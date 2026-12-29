@@ -5,7 +5,6 @@ namespace App\Livewire\Inventory\Items;
 use App\Models\Category;
 use App\Models\Group;
 use App\Models\Item;
-use App\Models\ItemEditHistory;
 use App\Models\Place;
 use Flux\Flux;
 use Illuminate\Contracts\View\View;
@@ -146,7 +145,8 @@ class ItemsEdit extends Component
 
     public function save(): void
     {
-        $this->authorize('update', Item::findOrFail($this->id));
+        $item = Item::findOrFail($this->id);
+        $this->authorize('update', $item);
 
         $projectArray = [];
         if ($this->project !== null && $this->project !== '') {
@@ -164,7 +164,7 @@ class ItemsEdit extends Component
             }
         }
 
-        Item::where('id', $this->id)->update([
+        $item->update([
             'title' => $this->title,
             'description' => $this->description,
             'condition' => $this->condition,
@@ -185,13 +185,7 @@ class ItemsEdit extends Component
             'next_technical_inspection' => ($this->nextInspection !== '') ? $this->nextInspection : null,
         ]);
 
-        ItemEditHistory::create([
-            'item' => $this->id,
-            'name' => auth()->user()?->name,
-            'user_id' => auth()->id(),
-            'action' => 'update',
-            'date' => now(),
-        ]);
+        $item->recordAction('updated');
 
         Flux::toast(variant: 'success', text: trans('inventory.itemUpdated'));
         $this->modal('retire')->close();

@@ -54,12 +54,14 @@ class PlacesEdit extends Component
     {
         $this->authorize('places.update');
 
-        Place::where('id', $this->id)->update([
+        $place = Place::findOrFail($this->id);
+        $place->update([
             'title' => $this->title,
             'description' => $this->description,
             'latitude' => $this->latitude,
             'longitude' => $this->longitude,
         ]);
+        $place->recordAction('updated');
 
         Flux::toast(variant: 'success', text: trans('inventory.placeUpdated'));
 

@@ -1,5 +1,6 @@
 <?php
 
+use App\Livewire\ActivityLog\ActivityLogIndex;
 use App\Livewire\Inventory\Categories\CategoriesAdd;
 use App\Livewire\Inventory\Categories\CategoriesEdit;
 use App\Livewire\Inventory\Categories\CategoriesIndex;
@@ -75,6 +76,8 @@ Route::group(['middleware' => ['auth']], function (): void {
     Route::get('/stocktaking', StocktakingIndex::class)->name('stocktaking')->can('items.stocktaking');
 
     Route::get('/legal/edit', Edit::class)->name('legal.edit')->can('legal.update');
+
+    Route::get('/activity-log', ActivityLogIndex::class)->name('activity-log')->can('activity-log.view');
 });
 
 Route::get('/imprint', Imprint::class)->name('imprint');

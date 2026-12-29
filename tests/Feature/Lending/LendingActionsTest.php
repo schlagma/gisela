@@ -4,11 +4,11 @@ use App\Livewire\Lending\LendingsMyPast;
 use App\Livewire\Lending\LendingsView;
 use App\Mail\LendingMessage as LendingMessageMail;
 use App\Mail\LendingReady;
+use App\Models\ActivityLog;
 use App\Models\Category;
 use App\Models\Group;
 use App\Models\GroupRoles;
 use App\Models\Item;
-use App\Models\LendingEditHistory;
 use App\Models\LendingItem;
 use App\Models\LendingMessage;
 use App\Models\LendingRequest;
@@ -72,7 +72,11 @@ test('a lending request is rejected with a reason', function (): void {
         ->and($this->lending->reject_reason)->toBe('<p>Already lent</p>')
         ->and($this->lending->reject_name)->toBe('Olivia Officer')
         ->and($this->lending->reject_date)->not->toBeNull()
-        ->and(LendingEditHistory::where('lending', $this->lending->id)->pluck('action')->all())->toBe(['change_status']);
+        ->and(ActivityLog::about($this->lending)->pluck('action')->all())->toBe(['lending.rejected'])
+        ->and(ActivityLog::sole()->details)->toBe([
+            'status' => ['old' => '1', 'new' => 7],
+            'reject_reason' => ['old' => null, 'new' => 'Already lent'],
+        ]);
 });
 
 test('the reason of a rejection can be saved without rejecting', function (): void {
@@ -123,7 +127,7 @@ test('the deposit can be entered with a decimal comma', function (): void {
         ->assertOk();
 
     expect((float) $this->lending->refresh()->deposit)->toBe(12.5)
-        ->and(LendingEditHistory::where('lending', $this->lending->id)->pluck('action')->all())->toBe(['set_deposit']);
+        ->and(ActivityLog::about($this->lending)->pluck('action')->all())->toBe(['lending.deposit_set']);
 });
 
 test('an invalid deposit is not saved', function (mixed $deposit, string $rule): void {
@@ -137,7 +141,7 @@ test('an invalid deposit is not saved', function (mixed $deposit, string $rule):
         ->assertSee(__('lending.depositInvalid'));
 
     expect((float) $this->lending->refresh()->deposit)->toBe(20.0)
-        ->and(LendingEditHistory::count())->toBe(0);
+        ->and(ActivityLog::count())->toBe(0);
 })->with([
     'empty' => ['', 'required'],
     'null' => [null, 'required'],
@@ -247,7 +251,6 @@ test('deleting a lending request deletes everything belonging to it, but no othe
     LendingItem::create(['lending' => $other->id, 'item' => $this->item->id, 'number' => 2]);
     foreach ([$this->lending, $other] as $lending) {
         LendingMessage::create(['lending' => $lending->id, 'name' => 'Applicant', 'user_id' => $this->applicant->id, 'date' => now(), 'text' => 'Hello']);
-        LendingEditHistory::create(['lending' => $lending->id, 'name' => 'Applicant', 'user_id' => $this->applicant->id, 'action' => 'create', 'date' => now()]);
     }
 
     Livewire::actingAs($this->admin)
@@ -258,7 +261,9 @@ test('deleting a lending request deletes everything belonging to it, but no othe
     expect(LendingRequest::pluck('id')->all())->toBe([$other->id])
         ->and(LendingItem::pluck('lending')->all())->toBe([$other->id])
         ->and(LendingMessage::pluck('lending')->all())->toBe([$other->id])
-        ->and(LendingEditHistory::pluck('lending')->all())->toBe([$other->id]);
+        // the activity log keeps the deletion, with the name the request had
+        ->and(ActivityLog::sole()->only(['action', 'subject_id', 'subject_label', 'actor_name']))
+        ->toBe(['action' => 'lending.deleted', 'subject_id' => (string) $this->lending->id, 'subject_label' => 'Project', 'actor_name' => $this->admin->name]);
 });
 
 test('my past lendings only list finished requests of the current user', function (): void {

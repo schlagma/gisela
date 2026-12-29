@@ -2,10 +2,10 @@
 
 namespace App\Livewire\Inventory\Items;
 
+use App\Models\ActivityLog;
 use App\Models\InventoryAttachment;
 use App\Models\InventoryImage;
 use App\Models\Item;
-use App\Models\ItemEditHistory;
 use App\Pdf\ItemPdf;
 use App\Support\RichText;
 use Flux\Flux;
@@ -102,7 +102,7 @@ class ItemsView extends Component
         // Get edit history if the user may view it
         $history = null;
         if (Gate::allows('viewHistory', $record)) {
-            $history = ItemEditHistory::where('item', $this->id)->get();
+            $history = ActivityLog::about($record)->get();
         }
 
         return view('livewire.inventory.items.items-view', [
@@ -145,25 +145,15 @@ class ItemsView extends Component
 
     public function retireItem(): void
     {
-        $this->authorize('retire', Item::findOrFail($this->id));
+        $item = Item::findOrFail($this->id);
+        $this->authorize('retire', $item);
 
-        $item = Item::where('id', $this->id)->update([
+        $item->update([
             'date_of_retirement' => date('Y-m-d'),
         ]);
+        $item->recordAction('retired', ['date_of_retirement' => $item->date_of_retirement]);
 
-        if ($item) {
-            Flux::toast(variant: 'success', text: trans('inventory.itemRetired'));
-        } else {
-            Flux::toast(variant: 'danger', text: trans('inventory.itemRetirementFailed'));
-        }
-
-        ItemEditHistory::create([
-            'item' => $this->id,
-            'name' => auth()->user()?->name,
-            'user_id' => auth()->id(),
-            'action' => 'retire',
-            'date' => now(),
-        ]);
+        Flux::toast(variant: 'success', text: trans('inventory.itemRetired'));
 
         $this->modal('retire-item')->close();
     }

@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\RecordsActions;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Model;
@@ -28,4 +29,30 @@ use Illuminate\Database\Eloquent\Model;
     'parent_item',
 ])]
 #[Table(name: 'items')]
-class Item extends Model {}
+class Item extends Model
+{
+    use RecordsActions;
+
+    protected function activityLogName(): string
+    {
+        return 'item';
+    }
+
+    /** @return list<string> */
+    protected function activityLogExcept(): array
+    {
+        // unused, the images live in inventory_images
+        return ['image'];
+    }
+
+    /** @return array<string, class-string<Model>> */
+    protected function activityLogReferences(): array
+    {
+        return [
+            'group' => Group::class,
+            'category' => Category::class,
+            'place' => Place::class,
+            'parent_item' => Item::class,
+        ];
+    }
+}

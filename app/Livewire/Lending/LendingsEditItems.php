@@ -4,7 +4,6 @@ namespace App\Livewire\Lending;
 
 use App\Models\InventoryImage;
 use App\Models\Item;
-use App\Models\LendingEditHistory;
 use App\Models\LendingItem;
 use App\Models\LendingRequest;
 use App\Models\User;
@@ -139,26 +138,19 @@ class LendingsEditItems extends Component
         }
         Validator::make(Arr::undot($data), $rules)->validate();
 
-        $changed = 0;
+        $changes = [];
         foreach ($this->items ?? [] as $item) {
-            $changed += LendingItem::where('lending', $this->id)
-                ->where('item', $item->id)
-                ->where('number', '!=', $item->number)
-                ->update([
-                    'number' => $item->number,
-                ]);
+            $lendingItem = LendingItem::where('lending', $this->id)->where('item', $item->id)->first();
+            if ($lendingItem === null || (int) $lendingItem->number === (int) $item->number) {
+                continue;
+            }
+            $changes[$item->title] = ['old' => (int) $lendingItem->number, 'new' => (int) $item->number];
+            LendingItem::where('lending', $this->id)->where('item', $item->id)->update(['number' => $item->number]);
         }
-        if ($changed > 0) {
+        if ($changes !== []) {
+            $lending->recordAction('items_changed', ['numbers' => $changes]);
             $lending->resetApprovals($this->currentUser());
         }
-
-        LendingEditHistory::create([
-            'lending' => $this->id,
-            'name' => $this->currentUser()->name,
-            'user_id' => auth()->id(),
-            'action' => 'update',
-            'date' => now(),
-        ]);
     }
 
     public function addItems(): void
@@ -171,27 +163,22 @@ class LendingsEditItems extends Component
             ->where('borrowable', true)
             ->pluck('id');
 
-        $added = false;
+        $added = [];
         foreach ($itemIds as $item) {
             $lendingItem = LendingItem::firstOrCreate(
                 ['lending' => $this->id, 'item' => $item],
                 ['number' => 1],
             );
-            $added = $added || $lendingItem->wasRecentlyCreated;
+            if ($lendingItem->wasRecentlyCreated) {
+                $added[] = $item;
+            }
         }
-        if ($added) {
+        if ($added !== []) {
+            $lending->recordAction('items_added', ['items' => Item::whereIn('id', $added)->orderBy('title')->pluck('title')->all()]);
             $lending->resetApprovals($this->currentUser());
         }
 
         $this->loadItems();
-
-        LendingEditHistory::create([
-            'lending' => $this->id,
-            'name' => $this->currentUser()->name,
-            'user_id' => auth()->id(),
-            'action' => 'update',
-            'date' => now(),
-        ]);
     }
 
     public function prepareRemoveItem(int $id): void
@@ -209,19 +196,13 @@ class LendingsEditItems extends Component
         $lending = $this->lendingRequest();
         $this->authorize('updateItems', $lending);
 
+        $title = Item::whereKey($id)->value('title');
         if (LendingItem::where('lending', $this->id)->where('item', $id)->delete() > 0) {
+            $lending->recordAction('items_removed', ['items' => [$title]]);
             $lending->resetApprovals($this->currentUser());
         }
 
         $this->loadItems();
-
-        LendingEditHistory::create([
-            'lending' => $this->id,
-            'name' => $this->currentUser()->name,
-            'user_id' => auth()->id(),
-            'action' => 'update',
-            'date' => now(),
-        ]);
 
         $this->modal('remove-item')->close();
     }

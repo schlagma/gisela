@@ -2,9 +2,9 @@
 
 namespace App\Livewire\Inventory\Places;
 
+use App\Models\Place;
 use Flux\Flux;
 use Illuminate\Contracts\View\View;
-use Illuminate\Support\Facades\DB;
 use Livewire\Component;
 
 class PlacesAdd extends Component
@@ -34,12 +34,15 @@ class PlacesAdd extends Component
     {
         $this->authorize('places.create');
 
-        DB::table('places')->updateOrInsert([
+        $place = Place::firstOrCreate([
             'title' => $this->title,
             'description' => $this->description,
             'latitude' => $this->latitude,
             'longitude' => $this->longitude,
         ]);
+        if ($place->wasRecentlyCreated) {
+            $place->recordAction('created');
+        }
 
         Flux::toast(variant: 'success', text: trans('inventory.placeAdded', ['place' => $this->title]));
 

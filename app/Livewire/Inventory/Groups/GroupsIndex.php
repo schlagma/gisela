@@ -98,7 +98,11 @@ class GroupsIndex extends Component
             return;
         }
 
-        Group::where('id', $this->groupToDeleteID)->delete();
+        $group = Group::find($this->groupToDeleteID);
+        if ($group !== null) {
+            $group->delete();
+            $group->recordAction('deleted');
+        }
         Flux::toast(variant: 'success', text: trans('inventory.groupDeleted', ['group' => $this->groupToDeleteTitle]));
         $this->modal('delete')->close();
     }

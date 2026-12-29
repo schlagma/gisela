@@ -65,12 +65,14 @@ class GroupsEdit extends Component
 
         $this->validate(['locale' => Rule::in(['', ...config('app.available_locales')])]);
 
-        Group::where('id', $this->id)->update([
+        $group = Group::findOrFail($this->id);
+        $group->update([
             'title' => $this->title,
             'description' => $this->description,
             'email' => $this->email,
             'locale' => $this->locale ?: null,
         ]);
+        $group->recordAction('updated');
 
         Flux::toast(variant: 'success', text: trans('inventory.groupUpdated'));
     }
@@ -79,10 +81,11 @@ class GroupsEdit extends Component
     {
         $this->authorize('groups.update-roles');
 
-        GroupRoles::create([
+        $role = GroupRoles::create([
             'group' => $this->id,
             'role' => trim($this->newRole),
         ]);
+        Group::findOrFail($this->id)->recordAction('role_added', ['role' => $role->role]);
 
         Flux::toast(variant: 'success', text: trans('inventory.roleAdded'));
     }
@@ -101,7 +104,11 @@ class GroupsEdit extends Component
     {
         $this->authorize('groups.update-roles');
 
-        GroupRoles::where('group', $this->id)->where('id', $id)->delete();
+        $role = GroupRoles::where('group', $this->id)->where('id', $id)->first();
+        if ($role !== null) {
+            $role->delete();
+            Group::findOrFail($this->id)->recordAction('role_removed', ['role' => $role->role]);
+        }
 
         Flux::toast(variant: 'success', text: trans('inventory.roleRemoved'));
         $this->modal('remove-role')->close();

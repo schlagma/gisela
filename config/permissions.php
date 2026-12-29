@@ -84,4 +84,8 @@ return [
         'update' => ['admin'],
     ],
 
+    'activity-log' => [
+        'view' => ['admin'],
+    ],
+
 ];

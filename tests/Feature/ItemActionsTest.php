@@ -2,10 +2,10 @@
 
 use App\Livewire\Inventory\Items\ItemsIndex;
 use App\Livewire\Inventory\Items\ItemsView;
+use App\Models\ActivityLog;
 use App\Models\Category;
 use App\Models\Group;
 use App\Models\Item;
-use App\Models\ItemEditHistory;
 use App\Models\Place;
 use App\Models\User;
 use Livewire\Livewire;
@@ -87,8 +87,8 @@ test('an item is retired from the list after confirmation', function (): void {
     expect($this->item->refresh()->date_of_retirement)->toBe(date('Y-m-d'))
         ->and($other->refresh()->date_of_retirement)->toBeNull()
         ->and($page->viewData('items')->pluck('title')->all())->toBe(['Mixer'])
-        ->and(ItemEditHistory::sole()->only(['item', 'action', 'name']))
-        ->toBe(['item' => $this->item->id, 'action' => 'retire', 'name' => 'Ada Admin']);
+        ->and(ActivityLog::sole()->only(['subject_type', 'subject_id', 'action', 'actor_name', 'subject_label']))
+        ->toBe(['subject_type' => 'item', 'subject_id' => (string) $this->item->id, 'action' => 'item.retired', 'actor_name' => 'Ada Admin', 'subject_label' => 'Projector']);
 });
 
 test('an item is retired from its page', function (): void {
@@ -98,7 +98,7 @@ test('an item is retired from its page', function (): void {
         ->assertDispatched('modal-close', name: 'retire-item');
 
     expect($this->item->refresh()->date_of_retirement)->toBe(date('Y-m-d'))
-        ->and(ItemEditHistory::sole()->action)->toBe('retire');
+        ->and(ActivityLog::sole()->action)->toBe('item.retired');
 });
 
 test('users without permission cannot retire items', function (): void {

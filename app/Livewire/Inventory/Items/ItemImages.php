@@ -4,7 +4,6 @@ namespace App\Livewire\Inventory\Items;
 
 use App\Models\InventoryImage;
 use App\Models\Item;
-use App\Models\ItemEditHistory;
 use Flux\Flux;
 use Illuminate\Contracts\View\View;
 use Illuminate\Support\Facades\Image;
@@ -60,7 +59,8 @@ class ItemImages extends Component
 
     public function uploadImage(int $x, int $y, int $width, int $height): void
     {
-        $this->authorize('update', Item::findOrFail($this->id));
+        $item = Item::findOrFail($this->id);
+        $this->authorize('update', $item);
 
         $this->validateOnly('imageUpload');
         $upload = $this->imageUpload;
@@ -88,13 +88,7 @@ class ItemImages extends Component
             'filename' => $imgID,
         ]);
 
-        ItemEditHistory::create([
-            'item' => $this->id,
-            'name' => auth()->user()?->name,
-            'user_id' => auth()->id(),
-            'action' => 'add_image',
-            'date' => now(),
-        ]);
+        $item->recordAction('image_added');
 
         $this->reset('imageUpload');
         $this->dispatch('item-files-changed');
@@ -126,7 +120,8 @@ class ItemImages extends Component
 
     public function deleteImage(string $filename): void
     {
-        $this->authorize('update', Item::findOrFail($this->id));
+        $item = Item::findOrFail($this->id);
+        $this->authorize('update', $item);
 
         // Only images of this item, using the stored filename for the files
         $image = InventoryImage::where('item_id', $this->id)->where('filename', $filename)->firstOrFail();
@@ -139,13 +134,7 @@ class ItemImages extends Component
         $image->delete();
         $this->dispatch('item-files-changed');
 
-        ItemEditHistory::create([
-            'item' => $this->id,
-            'name' => auth()->user()?->name,
-            'user_id' => auth()->id(),
-            'action' => 'remove_image',
-            'date' => now(),
-        ]);
+        $item->recordAction('image_removed');
 
         Flux::toast(variant: 'success', text: trans('inventory.imageDeleted'));
         $this->modal('delete-image')->close();

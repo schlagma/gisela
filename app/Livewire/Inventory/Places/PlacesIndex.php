@@ -93,7 +93,11 @@ class PlacesIndex extends Component
             return;
         }
 
-        Place::where('id', $this->placeToDeleteID)->delete();
+        $place = Place::find($this->placeToDeleteID);
+        if ($place !== null) {
+            $place->delete();
+            $place->recordAction('deleted');
+        }
         Flux::toast(variant: 'success', text: trans('inventory.placeDeleted', ['place' => $this->placeToDeleteTitle]));
         $this->modal('delete')->close();
     }

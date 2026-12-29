@@ -2,6 +2,8 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\RecordsActions;
+use App\Support\ActivityLogger;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Builder;
@@ -56,6 +58,42 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 #[Table(name: 'lending_requests')]
 class LendingRequest extends Model
 {
+    use RecordsActions;
+
+    protected function activityLogName(): string
+    {
+        return 'lending';
+    }
+
+    public function activityLogLabel(): ?string
+    {
+        return $this->getAttribute('project_name');
+    }
+
+    /** @return list<string> */
+    protected function activityLogExcept(): array
+    {
+        // who approved, issued and so on, and when, is the actor and time of the entry
+        return [
+            'ab_ok_date', 'ab_name', 'ab_user_id',
+            'hv_ok_date', 'hv_name', 'hv_user_id',
+            'deposit_paid_date', 'deposit_paid_name', 'deposit_paid_user_id',
+            'issued_date', 'issued_name', 'issued_user_id',
+            'returned_date', 'returned_name', 'returned_user_id',
+            'reject_date', 'reject_name',
+            'items', 'messages',
+        ];
+    }
+
+    /** @return array<string, class-string<Model>> */
+    protected function activityLogReferences(): array
+    {
+        return [
+            'group_id' => Group::class,
+            'user_id' => User::class,
+        ];
+    }
+
     /**
      * The user this record belongs to.
      *
@@ -84,6 +122,7 @@ class LendingRequest extends Model
             return;
         }
 
+        $before = $this->activityLogSnapshot();
         $this->update([
             'status' => 1,
             'ab_ok_date' => null,
@@ -94,13 +133,7 @@ class LendingRequest extends Model
             'hv_user_id' => null,
         ]);
 
-        LendingEditHistory::create([
-            'lending' => $this->id,
-            'name' => $user->name,
-            'user_id' => $user->id,
-            'action' => 'change_status',
-            'date' => now(),
-        ]);
+        resolve(ActivityLogger::class)->record('lending.approvals_reset', $this, ActivityLogger::diff($before, $this->activityLogSnapshot()), actor: $user);
     }
 
     /**

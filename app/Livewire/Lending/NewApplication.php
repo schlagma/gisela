@@ -5,7 +5,6 @@ namespace App\Livewire\Lending;
 use App\Models\Group;
 use App\Models\InventoryImage;
 use App\Models\Item;
-use App\Models\LendingEditHistory;
 use App\Models\LendingItem;
 use App\Models\LendingRequest;
 use App\Models\User;
@@ -385,12 +384,8 @@ class NewApplication extends Component
                 ]);
             }
 
-            LendingEditHistory::create([
-                'lending' => $request->id,
-                'name' => $this->currentUser()->name,
-                'user_id' => auth()->id(),
-                'action' => 'create',
-                'date' => now(),
+            $request->recordAction('created', [
+                'items' => collect($subitems)->map(fn (object $item): string => $item->cart_number.' × '.$item->title)->all(),
             ]);
 
             $group = Group::select('email', 'locale')->where('id', $subitems[0]->group)->first();

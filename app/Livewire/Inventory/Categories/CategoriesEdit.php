@@ -40,10 +40,12 @@ class CategoriesEdit extends Component
     {
         $this->authorize('categories.update');
 
-        Category::where('id', $this->id)->update([
+        $category = Category::findOrFail($this->id);
+        $category->update([
             'title' => $this->title,
             'description' => $this->description,
         ]);
+        $category->recordAction('updated');
         $this->redirect('/inventory/categories', navigate: true);
     }
 }

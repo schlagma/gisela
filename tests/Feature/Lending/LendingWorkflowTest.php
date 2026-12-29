@@ -4,11 +4,11 @@ use App\Livewire\Inventory\Groups\GroupsEdit;
 use App\Livewire\Lending\LendingsEdit;
 use App\Livewire\Lending\LendingsEditItems;
 use App\Livewire\Lending\LendingsView;
+use App\Models\ActivityLog;
 use App\Models\Category;
 use App\Models\Group;
 use App\Models\GroupRoles;
 use App\Models\Item;
-use App\Models\LendingEditHistory;
 use App\Models\LendingItem;
 use App\Models\LendingRequest;
 use App\Models\Place;
@@ -66,7 +66,7 @@ function expectApprovalsReset(LendingRequest $lending): void
     expect((int) $lending->status)->toBe(1)
         ->and($lending->ab_ok_date)->toBeNull()
         ->and($lending->hv_ok_date)->toBeNull()
-        ->and(LendingEditHistory::where('lending', $lending->id)->where('action', 'change_status')->count())->toBe(1);
+        ->and(ActivityLog::about($lending)->where('action', 'lending.approvals_reset')->count())->toBe(1);
 }
 
 test('a lending goes through all steps in order', function (): void {

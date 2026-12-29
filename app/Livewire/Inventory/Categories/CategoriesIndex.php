@@ -93,7 +93,11 @@ class CategoriesIndex extends Component
             return;
         }
 
-        Category::where('id', $this->categoryToDeleteID)->delete();
+        $category = Category::find($this->categoryToDeleteID);
+        if ($category !== null) {
+            $category->delete();
+            $category->recordAction('deleted');
+        }
         Flux::toast(variant: 'success', text: trans('inventory.categoryDeleted', ['category' => $this->categoryToDeleteTitle]));
         $this->modal('delete')->close();
     }

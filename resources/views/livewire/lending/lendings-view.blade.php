@@ -349,26 +349,13 @@
                             @if($message['action'])
                                 <flux:timeline.item>
                                     <flux:timeline.indicator>
-                                        @if($message['action'] === 'create')
-                                            <flux:icon name="plus" variant="micro" />
-                                        @elseif($message['action'] === 'change_status')
-                                            <flux:icon name="chevrons-right" variant="micro" />
-                                        @elseif($message['action'] === 'set_deposit')
-                                            <flux:icon name="coins" variant="micro" />
-                                        @endif
+                                        <flux:icon :name="\App\Support\ActivityLogFormatter::icon($message['action'])" variant="micro" />
                                     </flux:timeline.indicator>
                                     <flux:timeline.content>
                                         <flux:heading>
-                                            {{ $message['name'] }}
+                                            {{ $message['name'] ?? __('activity_log.system') }}
                                             <flux:text inline>
-                                                ·
-                                                @if($message['action'] === 'create')
-                                                    {{ __('common.created') }}
-                                                @elseif($message['action'] === 'change_status')
-                                                    {{ __('lending.statusChanged') }}
-                                                @elseif($message['action'] === 'set_deposit')
-                                                    {{ __('lending.depositSet') }}
-                                                @endif
+                                                · {{ \App\Support\ActivityLogFormatter::action($message['action']) }}
                                                 · {{ \Carbon\Carbon::parse($message['date'])->format('Y-m-d H:i') }}
                                             </flux:text>
                                         </flux:heading>
@@ -430,37 +417,7 @@
             <div class="space-y-8">
                 <flux:heading size="lg" class="modal-header">{{ __('common.history') }}</flux:heading>
 
-                <div class="flex flex-col -mt-5 -mb-4 -mx-2 divide-y divide-zinc-200 dark:divide-zinc-700">
-                    @foreach($history as $hitem)
-                        <div class="flex gap-4 py-2">
-                            <div class="flex items-center">
-                                @if($hitem->action === 'create')
-                                    <flux:icon name="plus" variant="mini" />
-                                @elseif($hitem->action === 'change_status')
-                                    <flux:icon name="chevrons-right" variant="mini" />
-                                @elseif($hitem->action === 'set_deposit')
-                                    <flux:icon name="coins" variant="mini" />
-                                @else
-                                    <flux:icon name="pencil" variant="mini" />
-                                @endif
-                            </div>
-                            <div class="flex-1">
-                                <div>
-                                    @if($hitem->action === 'create')
-                                        <strong>{{ __('common.created') }}</strong>
-                                    @elseif($hitem->action === 'change_status')
-                                        <strong>{{ __('lending.statusChanged') }}</strong>
-                                    @elseif($hitem->action === 'set_deposit')
-                                        <strong>{{ __('lending.depositSet') }}</strong>
-                                    @else
-                                        <strong>{{ __('common.updated') }}</strong>
-                                    @endif
-                                </div>
-                                <div class="text-sm">{{ $hitem->name }} &middot;  {{ \Carbon\Carbon::parse($hitem->date)->format('Y-m-d H:i') }}</div>
-                            </div>
-                        </div>
-                    @endforeach
-                </div>
+                <x-activity-log-history :entries="$history" />
             </div>
         </flux:modal>
     @endcan

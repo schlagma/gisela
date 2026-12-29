@@ -73,7 +73,9 @@ class GroupsView extends Component
 
         // Read before deleting, as Livewire loads the model on first access
         $title = $this->group->title;
-        Group::where('id', $this->id)->delete();
+        $group = Group::findOrFail($this->id);
+        $group->delete();
+        $group->recordAction('deleted');
         Flux::toast(variant: 'success', text: trans('inventory.groupDeleted', ['group' => $title]));
         $this->redirect('/inventory/groups', navigate: true);
     }
